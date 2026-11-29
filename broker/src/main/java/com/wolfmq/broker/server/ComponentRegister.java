@@ -95,6 +95,7 @@ public class ComponentRegister {
         BrokerRegister register = context.getBean(BrokerRegister.class);
         RouteLoader loader = new RouteLoader(register.getRegistryClient());
         manager.register(loader);
+        context.register(loader);
     }
 
     private void registerTask() {
