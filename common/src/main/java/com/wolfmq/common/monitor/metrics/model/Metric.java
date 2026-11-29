@@ -1,4 +1,4 @@
-package com.wolfmq.common.monitor.model;
+package com.wolfmq.common.monitor.metrics.model;
 
 import java.io.Serializable;
 import lombok.Data;

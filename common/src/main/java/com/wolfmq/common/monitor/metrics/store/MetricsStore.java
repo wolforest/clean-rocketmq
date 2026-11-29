@@ -1,4 +1,4 @@
-package com.wolfmq.common.monitor.store;
+package com.wolfmq.common.monitor.metrics.store;
 
 public interface MetricsStore {
 }

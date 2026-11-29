@@ -1,4 +1,4 @@
-package com.wolfmq.common.monitor.handler;
+package com.wolfmq.common.monitor.metrics.handler;
 
 public class CounterHandler {
 }

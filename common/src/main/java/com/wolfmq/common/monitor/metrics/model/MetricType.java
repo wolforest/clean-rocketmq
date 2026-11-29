@@ -1,4 +1,4 @@
-package com.wolfmq.common.monitor.model;
+package com.wolfmq.common.monitor.metrics.model;
 
 public enum MetricType {
     COUNTER,
