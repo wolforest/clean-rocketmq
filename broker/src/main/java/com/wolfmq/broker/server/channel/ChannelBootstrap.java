@@ -5,6 +5,7 @@ import cn.coderule.common.convention.service.Lifecycle;
 import com.wolfmq.broker.api.ConsumerController;
 import com.wolfmq.broker.api.ProducerController;
 import com.wolfmq.common.config.server.BrokerConfig;
+import com.wolfmq.common.core.constant.ContextNamespace;
 
 public class ChannelBootstrap implements Lifecycle {
     private final ApplicationContext context;
@@ -25,8 +26,8 @@ public class ChannelBootstrap implements Lifecycle {
     @Override
     public void start() throws Exception {
         channelScheduler.inject(
-            context.getBean(ProducerController.class),
-            context.getBean(ConsumerController.class)
+            context.getBean(ProducerController.class, ContextNamespace.API),
+            context.getBean(ConsumerController.class, ContextNamespace.API)
         );
         channelScheduler.start();
     }
