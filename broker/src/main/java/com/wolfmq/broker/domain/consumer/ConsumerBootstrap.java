@@ -79,6 +79,12 @@ public class ConsumerBootstrap implements Lifecycle {
     private void initAck() throws Exception {
         ackBootstrap = new AckBootstrap(context);
         ackBootstrap.initialize();
+
+        // InvisibleService is produced by initAck and consumed by renewListener,
+        // inject it after ack is initialized
+        renewBootstrap.inject(
+            context.getBean(InvisibleService.class)
+        );
     }
 
     private void initPop() throws Exception {

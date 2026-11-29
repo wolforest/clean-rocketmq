@@ -39,6 +39,13 @@ public class RenewBootstrap implements Lifecycle {
         receiptHandler.start();
     }
 
+    /**
+     * inject InvisibleService after AckBootstrap is initialized
+     */
+    public void inject(InvisibleService invisibleService) {
+        renewListener.inject(invisibleService);
+    }
+
     @Override
     public void shutdown() throws Exception {
         renewService.shutdown();
@@ -46,8 +53,9 @@ public class RenewBootstrap implements Lifecycle {
     }
 
     private void initRenewListener() {
-        InvisibleService invisibleService = context.getBean(InvisibleService.class);
-        renewListener = new RenewListener(invisibleService);
+        // InvisibleService is produced by AckBootstrap which is initialized after renew,
+        // ConsumerBootstrap injects it into the listener to break the initialization cycle
+        renewListener = new RenewListener();
     }
 
     private void initReceiptHandler() {

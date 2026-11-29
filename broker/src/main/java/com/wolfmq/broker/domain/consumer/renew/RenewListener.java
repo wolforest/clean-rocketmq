@@ -9,16 +9,32 @@ import com.wolfmq.common.domain.consumer.receipt.MessageReceipt;
 import com.wolfmq.common.domain.consumer.receipt.ReceiptHandleGroupKey;
 import com.wolfmq.common.domain.consumer.revive.RenewEvent;
 import java.util.concurrent.CompletableFuture;
+import lombok.extern.slf4j.Slf4j;
 
+@Slf4j
 public class RenewListener implements EventListener<RenewEvent> {
-    private final InvisibleService invisibleService;
+    private InvisibleService invisibleService;
+
+    public RenewListener() {
+    }
 
     public RenewListener(InvisibleService invisibleService) {
         this.invisibleService = invisibleService;
     }
 
+    public void inject(InvisibleService invisibleService) {
+        this.invisibleService = invisibleService;
+    }
+
     @Override
     public void fire(RenewEvent event) {
+        if (invisibleService == null) {
+            IllegalStateException error = new IllegalStateException("InvisibleService is not injected yet");
+            log.error("handle renew event failed", error);
+            event.getFuture().completeExceptionally(error);
+            return;
+        }
+
         RequestContext context = createContext(event);
         InvisibleRequest request = createInvisibleRequest(event, context);
 

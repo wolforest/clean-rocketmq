@@ -2,7 +2,6 @@ package com.wolfmq.common.monitor.model;
 
 import java.io.Serializable;
 import lombok.Data;
-import org.springframework.jmx.support.MetricType;
 
 @Data
 public class Metric implements Serializable {
