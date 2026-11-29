@@ -24,7 +24,6 @@ public class RemoteStoreBootstrap implements Lifecycle {
     public void initialize() throws Exception {
         this.brokerConfig = context.getBean(BrokerConfig.class);
         if (!this.brokerConfig.isEnableRemoteStore()) {
-            context.register(NoopMQStore.INSTANCE, RemoteMQStore.class);
             return;
         }
 

@@ -35,7 +35,13 @@ public class StoreBootstrap implements Lifecycle {
         embedManager.initialize();
         remoteManager.initialize();
 
+        // remote services may not exist
+        boolean isThrowOnNotFound = context.isThrowOnNotFound();
+        context.setThrowOnNotFound(false);
+
         initServices();
+
+        context.setThrowOnNotFound(isThrowOnNotFound);
     }
 
     @Override

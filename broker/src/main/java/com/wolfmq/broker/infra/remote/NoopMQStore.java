@@ -17,6 +17,7 @@ import com.wolfmq.rpc.common.rpc.RpcClient;
 import com.wolfmq.rpc.store.facade.MQFacade;
 import java.util.concurrent.CompletableFuture;
 
+@Deprecated
 public class NoopMQStore extends RemoteMQStore implements MQFacade {
     public static final RemoteMQStore INSTANCE = new NoopMQStore(null, null, null);
 
