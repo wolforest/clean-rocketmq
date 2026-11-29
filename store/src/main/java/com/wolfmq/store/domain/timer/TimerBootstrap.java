@@ -32,6 +32,7 @@ public class TimerBootstrap implements Lifecycle {
 
         TimerStore timerStore = new TimerStoreImpl(timerService);
         context.register(timerStore, TimerStore.class, ContextNamespace.API);
+        context.register(timerStore, TimerStore.class);
     }
 
     @Override
