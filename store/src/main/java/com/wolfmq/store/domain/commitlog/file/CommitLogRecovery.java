@@ -1,8 +1,8 @@
 package com.wolfmq.store.domain.commitlog.file;
 
 import com.wolfmq.common.domain.message.MessageBO;
-import com.wolfmq.common.core.mmap.MappedFile;
-import com.wolfmq.common.core.mmap.MappedFileQueue;
+import com.wolfmq.common.foundation.mmap.MappedFile;
+import com.wolfmq.common.foundation.mmap.MappedFileQueue;
 import com.wolfmq.common.domain.offset.QueueProgress;
 import java.util.ArrayList;
 import java.util.List;

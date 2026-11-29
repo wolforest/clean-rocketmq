@@ -1,7 +1,7 @@
 package com.wolfmq.common.domain.cluster;
 
 import com.wolfmq.common.server.broker.ClientChannelInfo;
-import com.wolfmq.common.core.constant.code.LanguageCode;
+import com.wolfmq.common.foundation.constant.code.LanguageCode;
 import io.netty.channel.Channel;
 import org.junit.jupiter.api.Test;
 

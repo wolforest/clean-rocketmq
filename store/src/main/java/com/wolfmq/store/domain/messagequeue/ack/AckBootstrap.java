@@ -3,7 +3,7 @@ package com.wolfmq.store.domain.messagequeue.ack;
 import cn.coderule.common.convention.service.Lifecycle;
 import com.wolfmq.common.config.business.MessageConfig;
 import com.wolfmq.common.config.server.StoreConfig;
-import com.wolfmq.common.core.lock.queue.DequeueLock;
+import com.wolfmq.common.foundation.lock.queue.DequeueLock;
 import com.wolfmq.common.domain.consumer.ack.AckBuffer;
 import com.wolfmq.common.domain.consumer.consume.InflightCounter;
 import com.wolfmq.common.domain.meta.service.ConsumeOrderService;

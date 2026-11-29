@@ -1,6 +1,6 @@
 package com.wolfmq.broker.domain.consumer.renew;
 
-import com.wolfmq.common.core.event.ConsumerEvent;
+import com.wolfmq.common.foundation.event.ConsumerEvent;
 import com.wolfmq.common.domain.consumer.receipt.ReceiptHandler;
 import org.junit.jupiter.api.Test;
 

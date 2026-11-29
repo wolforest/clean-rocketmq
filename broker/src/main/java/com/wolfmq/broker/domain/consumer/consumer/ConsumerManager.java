@@ -3,7 +3,7 @@ package com.wolfmq.broker.domain.consumer.consumer;
 import com.wolfmq.common.config.server.BrokerConfig;
 import com.wolfmq.common.domain.consumer.ConsumerInfo;
 import com.wolfmq.common.domain.consumer.running.ConsumerGroupInfo;
-import com.wolfmq.common.core.event.ConsumerEvent;
+import com.wolfmq.common.foundation.event.ConsumerEvent;
 import com.wolfmq.common.server.broker.ClientChannelInfo;
 import com.wolfmq.common.server.registry.heartbeat.SubscriptionData;
 import com.wolfmq.common.domain.consumer.hook.ConsumerListener;

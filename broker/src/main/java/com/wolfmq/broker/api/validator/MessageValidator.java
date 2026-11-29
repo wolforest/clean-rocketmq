@@ -3,13 +3,13 @@ package com.wolfmq.broker.api.validator;
 import cn.coderule.common.util.lang.string.StringUtil;
 import com.wolfmq.common.config.business.MessageConfig;
 import com.wolfmq.common.config.server.BrokerConfig;
-import com.wolfmq.common.core.constant.MQConstants;
+import com.wolfmq.common.foundation.constant.MQConstants;
 import com.wolfmq.common.domain.message.property.MessageConst;
-import com.wolfmq.common.core.constant.code.InvalidCode;
+import com.wolfmq.common.foundation.constant.code.InvalidCode;
 import com.wolfmq.common.domain.message.MessageBO;
 import com.wolfmq.common.domain.message.codec.MessageEncoder;
 import com.wolfmq.common.domain.meta.topic.utils.TopicValidator;
-import com.wolfmq.common.core.exception.InvalidRequestException;
+import com.wolfmq.common.foundation.exception.InvalidRequestException;
 
 import static cn.coderule.common.util.lang.string.StringUtil.containControlCharacter;
 

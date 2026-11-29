@@ -7,7 +7,7 @@ import com.wolfmq.broker.domain.transaction.service.PrepareService;
 import com.wolfmq.broker.domain.transaction.service.RollbackService;
 import com.wolfmq.broker.domain.transaction.service.SubscribeService;
 import com.wolfmq.common.domain.transaction.TransactionType;
-import com.wolfmq.common.core.exception.InvalidRequestException;
+import com.wolfmq.common.foundation.exception.InvalidRequestException;
 import com.wolfmq.common.domain.messagequeue.dto.EnqueueResult;
 import com.wolfmq.common.server.broker.RequestContext;
 import com.wolfmq.common.domain.message.MessageBO;

@@ -1,6 +1,6 @@
 package com.wolfmq.common.domain.timer.model;
 
-import com.wolfmq.common.core.constant.MQConstants;
+import com.wolfmq.common.foundation.constant.MQConstants;
 import com.wolfmq.common.domain.message.property.MessageConst;
 import com.wolfmq.common.domain.meta.topic.utils.TopicValidator;
 

@@ -117,7 +117,7 @@ class TimerHookTest {
         ProduceContext context = new ProduceContext();
         context.setMessageBO(message);
 
-        assertThrows(com.wolfmq.common.core.exception.InvalidRequestException.class, () -> {
+        assertThrows(com.wolfmq.common.foundation.exception.InvalidRequestException.class, () -> {
             timerHook.preProduce(context);
         });
     }

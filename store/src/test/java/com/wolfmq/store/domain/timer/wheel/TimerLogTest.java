@@ -1,6 +1,6 @@
 package com.wolfmq.store.domain.timer.wheel;
 
-import com.wolfmq.common.core.mmap.SelectedMappedBuffer;
+import com.wolfmq.common.foundation.mmap.SelectedMappedBuffer;
 import com.wolfmq.common.domain.timer.wheel.Block;
 import java.nio.file.Path;
 import org.junit.jupiter.api.Test;

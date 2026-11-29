@@ -1,7 +1,7 @@
 
 package com.wolfmq.common.domain.meta.subscription;
 
-import com.wolfmq.common.core.constant.MQConstants;
+import com.wolfmq.common.foundation.constant.MQConstants;
 import com.google.common.base.MoreObjects;
 import java.io.Serializable;
 import java.util.HashMap;

@@ -1,6 +1,6 @@
 package com.wolfmq.store.domain.messagequeue.ack;
 
-import com.wolfmq.common.core.lock.queue.DequeueLock;
+import com.wolfmq.common.foundation.lock.queue.DequeueLock;
 import com.wolfmq.common.domain.offset.ConsumerOffsetService;
 import com.wolfmq.common.domain.meta.service.ConsumeOrderService;
 import com.wolfmq.common.domain.consumer.ack.AckConverter;

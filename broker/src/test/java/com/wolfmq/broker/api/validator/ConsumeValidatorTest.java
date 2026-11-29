@@ -2,8 +2,8 @@ package com.wolfmq.broker.api.validator;
 
 import com.wolfmq.common.config.business.MessageConfig;
 import com.wolfmq.common.config.server.BrokerConfig;
-import com.wolfmq.common.core.exception.InvalidRequestException;
-import com.wolfmq.common.core.exception.InvalidParameterException;
+import com.wolfmq.common.foundation.exception.InvalidRequestException;
+import com.wolfmq.common.foundation.exception.InvalidParameterException;
 import com.wolfmq.common.domain.consumer.ack.broker.AckRequest;
 import com.wolfmq.common.domain.consumer.consume.pop.PopRequest;
 import org.junit.jupiter.api.BeforeEach;

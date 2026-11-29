@@ -1,7 +1,7 @@
 package com.wolfmq.common.config.base;
 
 import cn.coderule.common.util.lang.bean.BeanUtil;
-import com.wolfmq.common.core.constant.MQConstants;
+import com.wolfmq.common.foundation.constant.MQConstants;
 import java.io.Serializable;
 import lombok.Data;
 

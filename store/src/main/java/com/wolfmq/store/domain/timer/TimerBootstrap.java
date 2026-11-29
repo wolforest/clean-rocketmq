@@ -8,7 +8,7 @@ import com.wolfmq.store.domain.messagequeue.queue.MessageService;
 import com.wolfmq.store.domain.timer.service.CheckpointService;
 import com.wolfmq.store.domain.timer.service.TimerService;
 import cn.coderule.common.convention.container.ApplicationContext;
-import com.wolfmq.common.core.constant.ContextNamespace;
+import com.wolfmq.common.foundation.constant.ContextNamespace;
 
 public class TimerBootstrap implements Lifecycle {
     private final ApplicationContext context;

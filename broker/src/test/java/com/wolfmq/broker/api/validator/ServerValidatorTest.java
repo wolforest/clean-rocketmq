@@ -1,7 +1,7 @@
 package com.wolfmq.broker.api.validator;
 
 import com.wolfmq.common.config.server.BrokerConfig;
-import com.wolfmq.common.core.exception.InvalidParameterException;
+import com.wolfmq.common.foundation.exception.InvalidParameterException;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 

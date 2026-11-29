@@ -3,7 +3,7 @@ package com.wolfmq.store.domain.offset;
 import cn.coderule.common.convention.container.ApplicationContext;
 import cn.coderule.common.convention.service.Lifecycle;
 import com.wolfmq.common.config.server.StoreConfig;
-import com.wolfmq.common.core.constant.ContextNamespace;
+import com.wolfmq.common.foundation.constant.ContextNamespace;
 import com.wolfmq.common.domain.offset.ConsumerOffsetService;
 import com.wolfmq.common.domain.offset.DefaultQueueProgress;
 import com.wolfmq.common.domain.offset.QueueProgress;

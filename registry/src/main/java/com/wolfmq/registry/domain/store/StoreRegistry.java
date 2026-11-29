@@ -4,7 +4,7 @@ import cn.coderule.common.convention.service.Lifecycle;
 import cn.coderule.common.util.lang.string.StringUtil;
 import cn.coderule.common.util.lang.collection.CollectionUtil;
 import com.wolfmq.common.config.server.RegistryConfig;
-import com.wolfmq.common.core.constant.MQConstants;
+import com.wolfmq.common.foundation.constant.MQConstants;
 import com.wolfmq.common.domain.meta.topic.constant.PermName;
 import com.wolfmq.common.domain.meta.topic.Topic;
 import com.wolfmq.registry.domain.store.model.Route;

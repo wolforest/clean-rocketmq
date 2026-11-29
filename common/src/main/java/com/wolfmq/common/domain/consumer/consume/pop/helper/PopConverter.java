@@ -1,6 +1,6 @@
 package com.wolfmq.common.domain.consumer.consume.pop.helper;
 
-import com.wolfmq.common.core.constant.MQConstants;
+import com.wolfmq.common.foundation.constant.MQConstants;
 import com.wolfmq.common.domain.message.property.MessageConst;
 import com.wolfmq.common.domain.consumer.consume.pop.PopConstants;
 import com.wolfmq.common.domain.consumer.consume.constant.PopStatus;

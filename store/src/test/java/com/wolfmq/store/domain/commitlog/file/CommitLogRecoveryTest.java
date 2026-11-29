@@ -1,6 +1,6 @@
 package com.wolfmq.store.domain.commitlog.file;
 
-import com.wolfmq.common.core.mmap.MappedFileQueue;
+import com.wolfmq.common.foundation.mmap.MappedFileQueue;
 import com.wolfmq.common.domain.offset.QueueProgress;
 import com.wolfmq.common.domain.offset.commitlog.OffsetCodec;
 import org.junit.jupiter.api.BeforeEach;

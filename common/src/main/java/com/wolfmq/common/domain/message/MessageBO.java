@@ -2,7 +2,7 @@ package com.wolfmq.common.domain.message;
 
 import cn.coderule.common.util.encrypt.HashUtil;
 import cn.coderule.common.util.lang.collection.MapUtil;
-import com.wolfmq.common.core.constant.MQConstants;
+import com.wolfmq.common.foundation.constant.MQConstants;
 import com.wolfmq.common.domain.message.enums.MessageStatus;
 import com.wolfmq.common.domain.message.enums.MessageVersion;
 import com.wolfmq.common.domain.meta.topic.constant.TagMode;

@@ -5,7 +5,7 @@ import cn.coderule.common.convention.service.Lifecycle;
 import com.wolfmq.broker.api.ConsumerController;
 import com.wolfmq.broker.api.ProducerController;
 import com.wolfmq.common.config.server.BrokerConfig;
-import com.wolfmq.common.core.constant.ContextNamespace;
+import com.wolfmq.common.foundation.constant.ContextNamespace;
 
 public class ChannelBootstrap implements Lifecycle {
     private final ApplicationContext context;

@@ -3,7 +3,7 @@ package com.wolfmq.store.domain.messagequeue.queue;
 import com.wolfmq.common.config.server.StoreConfig;
 import com.wolfmq.common.domain.messagequeue.dto.EnqueueResult;
 import com.wolfmq.common.domain.messagequeue.dto.EnqueueFuture;
-import com.wolfmq.common.core.lock.queue.EnqueueLock;
+import com.wolfmq.common.foundation.lock.queue.EnqueueLock;
 import com.wolfmq.common.domain.message.MessageBO;
 import com.wolfmq.store.domain.commitlog.CommitLogFacade;
 import com.wolfmq.store.domain.consumequeue.service.ConsumeQueueFacade;

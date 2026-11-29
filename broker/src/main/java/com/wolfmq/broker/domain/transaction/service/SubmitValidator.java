@@ -2,8 +2,8 @@ package com.wolfmq.broker.domain.transaction.service;
 
 import com.wolfmq.common.config.business.TransactionConfig;
 import com.wolfmq.common.domain.message.property.MessageConst;
-import com.wolfmq.common.core.constant.code.InvalidCode;
-import com.wolfmq.common.core.exception.InvalidRequestException;
+import com.wolfmq.common.foundation.constant.code.InvalidCode;
+import com.wolfmq.common.foundation.exception.InvalidRequestException;
 import com.wolfmq.common.domain.message.MessageBO;
 import com.wolfmq.common.domain.transaction.SubmitRequest;
 

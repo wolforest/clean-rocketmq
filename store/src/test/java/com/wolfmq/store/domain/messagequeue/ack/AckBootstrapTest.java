@@ -7,7 +7,7 @@ import cn.coderule.common.convention.container.ApplicationContext;
 
 import com.wolfmq.common.config.server.StoreConfig;
 import com.wolfmq.common.domain.consumer.consume.InflightCounter;
-import com.wolfmq.common.core.lock.queue.DequeueLock;
+import com.wolfmq.common.foundation.lock.queue.DequeueLock;
 import com.wolfmq.common.testing.ConfigMock;
 import com.wolfmq.common.domain.meta.service.ConsumeOrderService;
 import com.wolfmq.common.domain.offset.ConsumerOffsetService;

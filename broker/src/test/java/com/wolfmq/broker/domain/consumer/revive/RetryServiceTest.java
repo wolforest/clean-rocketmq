@@ -9,7 +9,7 @@ import com.wolfmq.common.domain.meta.topic.dto.TopicRequest;
 import com.wolfmq.common.domain.messagequeue.dto.EnqueueRequest;
 import com.wolfmq.common.domain.messagequeue.dto.EnqueueResult;
 import com.wolfmq.common.domain.messagequeue.dto.EnqueueStatus;
-import com.wolfmq.common.core.mmap.InsertResult;
+import com.wolfmq.common.foundation.mmap.InsertResult;
 import com.wolfmq.rpc.store.facade.ConsumeOffsetFacade;
 import com.wolfmq.rpc.store.facade.MQFacade;
 import com.wolfmq.rpc.store.facade.TopicFacade;

@@ -2,7 +2,7 @@ package com.wolfmq.store.domain.timer.wheel;
 
 import com.wolfmq.common.config.business.TimerConfig;
 import com.wolfmq.common.config.server.StoreConfig;
-import com.wolfmq.common.core.mmap.SelectedMappedBuffer;
+import com.wolfmq.common.foundation.mmap.SelectedMappedBuffer;
 import com.wolfmq.common.domain.timer.model.ScanResult;
 import com.wolfmq.common.domain.timer.model.TimerEvent;
 import com.wolfmq.common.domain.timer.wheel.Slot;

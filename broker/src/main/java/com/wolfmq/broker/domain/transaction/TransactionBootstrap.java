@@ -1,6 +1,6 @@
 package com.wolfmq.broker.domain.transaction;
 
-import com.wolfmq.common.core.constant.ContextNamespace;
+import com.wolfmq.common.foundation.constant.ContextNamespace;
 
 import cn.coderule.common.convention.container.ApplicationContext;
 

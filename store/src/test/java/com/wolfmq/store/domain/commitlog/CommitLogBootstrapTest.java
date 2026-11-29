@@ -2,7 +2,7 @@ package com.wolfmq.store.domain.commitlog;
 
 import com.wolfmq.common.domain.offset.checkpoint.bakeup.CheckPoint;
 
-import com.wolfmq.common.core.constant.ContextNamespace;
+import com.wolfmq.common.foundation.constant.ContextNamespace;
 
 import cn.coderule.common.convention.container.ApplicationContext;
 

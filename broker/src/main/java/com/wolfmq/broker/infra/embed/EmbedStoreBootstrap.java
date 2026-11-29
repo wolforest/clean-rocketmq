@@ -5,7 +5,7 @@ import cn.coderule.common.convention.container.ApplicationContext;
 import cn.coderule.common.convention.service.Lifecycle;
 import com.wolfmq.common.config.cli.StoreArgument;
 import com.wolfmq.common.config.server.BrokerConfig;
-import com.wolfmq.common.core.constant.ContextNamespace;
+import com.wolfmq.common.foundation.constant.ContextNamespace;
 import com.wolfmq.common.server.store.api.MQStore;
 import com.wolfmq.common.server.store.api.TimerStore;
 import com.wolfmq.common.server.store.api.ConsumeOffsetStore;

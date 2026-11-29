@@ -1,7 +1,7 @@
 package com.wolfmq.store.domain.commitlog.file.flush.flusher;
 
 import com.wolfmq.common.config.store.CommitConfig;
-import com.wolfmq.common.core.mmap.MappedFileQueue;
+import com.wolfmq.common.foundation.mmap.MappedFileQueue;
 import lombok.extern.slf4j.Slf4j;
 
 @Slf4j

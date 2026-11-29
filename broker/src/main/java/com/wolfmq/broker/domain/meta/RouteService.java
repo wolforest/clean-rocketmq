@@ -4,7 +4,7 @@ import cn.coderule.common.util.lang.collection.CollectionUtil;
 import cn.coderule.common.util.net.Address;
 import cn.coderule.common.util.net.NetworkUtil;
 import com.wolfmq.common.config.server.BrokerConfig;
-import com.wolfmq.common.core.exception.InvalidConfigException;
+import com.wolfmq.common.foundation.exception.InvalidConfigException;
 import com.wolfmq.common.server.broker.MessageQueueView;
 import com.wolfmq.common.server.registry.GroupInfo;
 import com.wolfmq.common.server.registry.route.RouteInfo;

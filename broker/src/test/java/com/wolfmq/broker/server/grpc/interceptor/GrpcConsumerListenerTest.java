@@ -3,7 +3,7 @@ package com.wolfmq.broker.server.grpc.interceptor;
 import apache.rocketmq.v2.Settings;
 import com.wolfmq.broker.server.grpc.service.channel.ChannelManager;
 import com.wolfmq.broker.server.grpc.service.channel.SettingManager;
-import com.wolfmq.common.core.event.ConsumerEvent;
+import com.wolfmq.common.foundation.event.ConsumerEvent;
 import com.wolfmq.common.server.broker.ClientChannelInfo;
 import com.wolfmq.rpc.common.core.channel.ChannelHelper;
 import com.wolfmq.rpc.common.grpc.channel.GrpcChannel;

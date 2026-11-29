@@ -1,7 +1,7 @@
 package com.wolfmq.common.domain.store.infra;
 
-import com.wolfmq.common.core.mmap.MappedFile;
-import com.wolfmq.common.core.mmap.SelectedMappedFile;
+import com.wolfmq.common.foundation.mmap.MappedFile;
+import com.wolfmq.common.foundation.mmap.SelectedMappedFile;
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.*;

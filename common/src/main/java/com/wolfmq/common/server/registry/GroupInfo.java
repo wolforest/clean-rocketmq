@@ -1,6 +1,6 @@
 package com.wolfmq.common.server.registry;
 
-import com.wolfmq.common.core.constant.MQConstants;
+import com.wolfmq.common.foundation.constant.MQConstants;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.HashMap;

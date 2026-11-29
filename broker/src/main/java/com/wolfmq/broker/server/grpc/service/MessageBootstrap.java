@@ -29,7 +29,7 @@ import com.wolfmq.broker.server.grpc.activity.ConsumerActivity;
 import com.wolfmq.broker.server.grpc.activity.ProducerActivity;
 import com.wolfmq.broker.server.grpc.activity.RouteActivity;
 import cn.coderule.common.convention.container.ApplicationContext;
-import com.wolfmq.common.core.constant.ContextNamespace;
+import com.wolfmq.common.foundation.constant.ContextNamespace;
 import com.wolfmq.common.config.network.GrpcConfig;
 import java.util.concurrent.ThreadPoolExecutor;
 import java.util.concurrent.TimeUnit;

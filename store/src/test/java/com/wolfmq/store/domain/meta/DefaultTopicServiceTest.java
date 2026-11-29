@@ -1,7 +1,7 @@
 package com.wolfmq.store.domain.meta;
 
 import com.wolfmq.common.config.server.StoreConfig;
-import com.wolfmq.common.core.constant.MQConstants;
+import com.wolfmq.common.foundation.constant.MQConstants;
 import com.wolfmq.common.domain.offset.ConsumerOffsetService;
 import com.wolfmq.common.domain.meta.topic.utils.KeyBuilder;
 import com.wolfmq.common.domain.meta.topic.Topic;

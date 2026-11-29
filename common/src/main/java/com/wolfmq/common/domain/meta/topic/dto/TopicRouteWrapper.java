@@ -1,6 +1,6 @@
 package com.wolfmq.common.domain.meta.topic.dto;
 
-import com.wolfmq.common.core.constant.MQConstants;
+import com.wolfmq.common.foundation.constant.MQConstants;
 import com.wolfmq.common.server.registry.GroupInfo;
 import com.wolfmq.common.server.registry.route.QueueInfo;
 import com.wolfmq.common.server.registry.route.RouteInfo;

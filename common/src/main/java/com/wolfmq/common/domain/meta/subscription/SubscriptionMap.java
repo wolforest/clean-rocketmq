@@ -1,7 +1,7 @@
 package com.wolfmq.common.domain.meta.subscription;
 
 import com.wolfmq.common.domain.meta.DataVersion;
-import com.wolfmq.common.core.attribute.AttributeUtils;
+import com.wolfmq.common.foundation.attribute.AttributeUtils;
 import com.google.common.collect.ImmutableMap;
 import java.io.Serializable;
 import java.util.HashMap;

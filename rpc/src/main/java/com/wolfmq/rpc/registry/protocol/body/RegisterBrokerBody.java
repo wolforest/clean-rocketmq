@@ -1,7 +1,7 @@
 
 package com.wolfmq.rpc.registry.protocol.body;
 
-import com.wolfmq.common.core.constant.MQConstants;
+import com.wolfmq.common.foundation.constant.MQConstants;
 import com.wolfmq.common.domain.meta.topic.Topic;
 import com.wolfmq.common.domain.meta.DataVersion;
 import com.wolfmq.rpc.common.rpc.protocol.codec.RpcSerializable;

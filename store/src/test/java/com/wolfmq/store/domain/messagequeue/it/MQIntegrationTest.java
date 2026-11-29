@@ -2,7 +2,7 @@ package com.wolfmq.store.domain.messagequeue.it;
 
 import com.wolfmq.common.config.server.StoreConfig;
 import com.wolfmq.common.domain.message.enums.MessageStatus;
-import com.wolfmq.common.core.lock.queue.DequeueLock;
+import com.wolfmq.common.foundation.lock.queue.DequeueLock;
 import com.wolfmq.common.domain.consumer.consume.InflightCounter;
 import com.wolfmq.common.domain.consumer.consume.dto.MessageRequest;
 import com.wolfmq.common.domain.consumer.consume.dto.MessageResult;
@@ -368,7 +368,7 @@ class MQIntegrationTest extends BaseMQIntegrationTest {
 
     @Test
     void testAckOffsetAckAndNack() {
-        com.wolfmq.common.core.lock.queue.DequeueLock dequeueLock = new com.wolfmq.common.core.lock.queue.DequeueLock();
+        com.wolfmq.common.foundation.lock.queue.DequeueLock dequeueLock = new com.wolfmq.common.foundation.lock.queue.DequeueLock();
         InflightCounter inflightCounter = new InflightCounter();
 
         ConsumerOffsetService consumerOffsetService =

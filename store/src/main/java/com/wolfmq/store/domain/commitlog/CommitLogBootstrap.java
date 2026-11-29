@@ -10,7 +10,7 @@ import com.wolfmq.store.domain.commitlog.file.CommitLogFactory;
 import com.wolfmq.store.domain.commitlog.file.CommitLogManager;
 import com.wolfmq.store.infra.file.AllocateMappedFileService;
 import cn.coderule.common.convention.container.ApplicationContext;
-import com.wolfmq.common.core.constant.ContextNamespace;
+import com.wolfmq.common.foundation.constant.ContextNamespace;
 
 /**
  * depend on:

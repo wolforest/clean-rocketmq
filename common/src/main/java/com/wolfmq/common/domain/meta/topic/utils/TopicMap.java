@@ -1,7 +1,7 @@
 package com.wolfmq.common.domain.meta.topic.utils;
 
 import com.wolfmq.common.domain.meta.DataVersion;
-import com.wolfmq.common.core.attribute.AttributeUtils;
+import com.wolfmq.common.foundation.attribute.AttributeUtils;
 import com.google.common.collect.ImmutableMap;
 import com.wolfmq.common.domain.meta.topic.Topic;
 import com.wolfmq.common.domain.meta.topic.constant.TopicAttributes;

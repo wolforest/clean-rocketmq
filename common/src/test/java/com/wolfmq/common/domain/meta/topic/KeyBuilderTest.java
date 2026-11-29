@@ -3,7 +3,7 @@ package com.wolfmq.common.domain.meta.topic;
 import com.wolfmq.common.domain.meta.topic.utils.KeyBuilder;
 import org.junit.jupiter.api.Test;
 
-import static com.wolfmq.common.core.constant.MQConstants.RETRY_GROUP_TOPIC_PREFIX;
+import static com.wolfmq.common.foundation.constant.MQConstants.RETRY_GROUP_TOPIC_PREFIX;
 import static org.junit.jupiter.api.Assertions.*;
 
 class KeyBuilderTest {

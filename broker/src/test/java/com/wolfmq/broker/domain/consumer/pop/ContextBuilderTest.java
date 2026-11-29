@@ -3,7 +3,7 @@ package com.wolfmq.broker.domain.consumer.pop;
 import com.wolfmq.broker.domain.consumer.consumer.ConsumerManager;
 import com.wolfmq.common.config.business.MessageConfig;
 import com.wolfmq.common.config.server.BrokerConfig;
-import com.wolfmq.common.core.exception.InvalidRequestException;
+import com.wolfmq.common.foundation.exception.InvalidRequestException;
 import com.wolfmq.common.server.broker.RequestContext;
 import com.wolfmq.common.server.registry.heartbeat.SubscriptionData;
 import com.wolfmq.common.domain.consumer.consume.pop.PopContext;

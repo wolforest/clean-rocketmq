@@ -12,9 +12,9 @@ import com.wolfmq.common.config.store.CommitConfig;
 import com.wolfmq.common.domain.commitlog.flush.FlushType;
 import com.wolfmq.common.domain.messagequeue.dto.EnqueueResult;
 import com.wolfmq.common.domain.messagequeue.dto.EnqueueFuture;
-import com.wolfmq.common.core.mmap.InsertResult;
+import com.wolfmq.common.foundation.mmap.InsertResult;
 import com.wolfmq.common.domain.message.MessageBO;
-import com.wolfmq.common.core.mmap.MappedFileQueue;
+import com.wolfmq.common.foundation.mmap.MappedFileQueue;
 import java.util.concurrent.CompletableFuture;
 
 /**

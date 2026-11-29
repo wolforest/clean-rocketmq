@@ -1,6 +1,6 @@
 package com.wolfmq.common.server.broker;
 
-import com.wolfmq.common.core.constant.code.LanguageCode;
+import com.wolfmq.common.foundation.constant.code.LanguageCode;
 import io.netty.channel.Channel;
 import java.io.Serializable;
 import lombok.AllArgsConstructor;

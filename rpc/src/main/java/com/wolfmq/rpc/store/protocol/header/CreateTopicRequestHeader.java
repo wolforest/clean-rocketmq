@@ -6,7 +6,7 @@
 
 import com.wolfmq.common.domain.meta.topic.constant.TagMode;
 import com.wolfmq.common.domain.meta.topic.Topic;
-import com.wolfmq.common.core.attribute.AttributeParser;
+import com.wolfmq.common.foundation.attribute.AttributeParser;
 import com.wolfmq.rpc.common.rpc.core.annotation.CFNotNull;
 import com.wolfmq.rpc.common.rpc.core.annotation.CFNullable;
 import com.wolfmq.rpc.common.rpc.core.annotation.RocketMQAction;

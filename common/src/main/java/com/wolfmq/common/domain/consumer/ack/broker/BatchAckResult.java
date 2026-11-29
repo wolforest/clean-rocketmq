@@ -1,7 +1,7 @@
 
 package com.wolfmq.common.domain.consumer.ack.broker;
 
-import com.wolfmq.common.core.exception.BrokerException;
+import com.wolfmq.common.foundation.exception.BrokerException;
 import com.wolfmq.common.domain.consumer.receipt.MessageIdReceipt;
 
 public class BatchAckResult {

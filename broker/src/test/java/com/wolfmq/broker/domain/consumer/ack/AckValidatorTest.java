@@ -1,6 +1,6 @@
 package com.wolfmq.broker.domain.consumer.ack;
 
-import com.wolfmq.common.core.exception.InvalidRequestException;
+import com.wolfmq.common.foundation.exception.InvalidRequestException;
 import com.wolfmq.common.domain.consumer.ack.AckInfo;
 import com.wolfmq.common.domain.consumer.ack.store.AckMessage;
 import com.wolfmq.common.domain.consumer.consume.dto.QueueRequest;

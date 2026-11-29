@@ -1,7 +1,7 @@
 package com.wolfmq.broker.domain.consumer.pop;
 
-import com.wolfmq.common.core.constant.code.BrokerExceptionCode;
-import com.wolfmq.common.core.exception.BrokerException;
+import com.wolfmq.common.foundation.constant.code.BrokerExceptionCode;
+import com.wolfmq.common.foundation.exception.BrokerException;
 import com.wolfmq.common.domain.consumer.consume.pop.PopContext;
 import com.wolfmq.common.domain.consumer.consume.pop.PopRequest;
 import com.wolfmq.common.domain.consumer.consume.pop.PopResult;

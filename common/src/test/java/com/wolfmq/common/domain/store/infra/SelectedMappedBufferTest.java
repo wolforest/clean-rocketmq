@@ -1,7 +1,7 @@
 package com.wolfmq.common.domain.store.infra;
 
-import com.wolfmq.common.core.mmap.MappedFile;
-import com.wolfmq.common.core.mmap.SelectedMappedBuffer;
+import com.wolfmq.common.foundation.mmap.MappedFile;
+import com.wolfmq.common.foundation.mmap.SelectedMappedBuffer;
 import org.junit.jupiter.api.Test;
 
 import java.nio.ByteBuffer;

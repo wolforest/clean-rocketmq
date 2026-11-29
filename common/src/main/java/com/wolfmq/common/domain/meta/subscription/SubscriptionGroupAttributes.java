@@ -1,6 +1,6 @@
 package com.wolfmq.common.domain.meta.subscription;
 
-import com.wolfmq.common.core.attribute.Attribute;
+import com.wolfmq.common.foundation.attribute.Attribute;
 import java.util.HashMap;
 import java.util.Map;
 

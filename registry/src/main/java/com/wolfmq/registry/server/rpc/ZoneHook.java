@@ -2,7 +2,7 @@ package com.wolfmq.registry.server.rpc;
 
 import cn.coderule.common.util.lang.string.StringUtil;
 import cn.coderule.common.util.lang.collection.MapUtil;
-import com.wolfmq.common.core.constant.MQConstants;
+import com.wolfmq.common.foundation.constant.MQConstants;
 import com.wolfmq.rpc.common.rpc.RpcHook;
 import com.wolfmq.rpc.common.rpc.core.invoke.RpcCommand;
 import com.wolfmq.rpc.common.rpc.core.invoke.RpcContext;

@@ -5,7 +5,7 @@ import cn.coderule.common.convention.service.Lifecycle;
 import cn.coderule.common.lang.concurrent.thread.ServiceThread;
 import cn.coderule.common.util.lang.ThreadUtil;
 import com.wolfmq.common.config.server.StoreConfig;
-import com.wolfmq.common.core.mmap.MappedFile;
+import com.wolfmq.common.foundation.mmap.MappedFile;
 import java.io.IOException;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ConcurrentMap;

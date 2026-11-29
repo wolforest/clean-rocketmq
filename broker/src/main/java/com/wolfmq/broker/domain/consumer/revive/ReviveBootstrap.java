@@ -11,7 +11,7 @@ import com.wolfmq.broker.infra.store.SubscriptionStore;
 import com.wolfmq.broker.infra.store.TopicStore;
 import com.wolfmq.common.config.server.BrokerConfig;
 import com.wolfmq.common.domain.meta.topic.utils.KeyBuilder;
-import com.wolfmq.common.core.event.ServerEvent;
+import com.wolfmq.common.foundation.event.ServerEvent;
 import java.util.ArrayList;
 import java.util.List;
 

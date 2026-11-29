@@ -1,7 +1,7 @@
 package com.wolfmq.common.domain.messagequeue.dto;
 
 import com.wolfmq.common.domain.message.MessageBO;
-import com.wolfmq.common.core.mmap.InsertResult;
+import com.wolfmq.common.foundation.mmap.InsertResult;
 import java.io.Serializable;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ExecutionException;

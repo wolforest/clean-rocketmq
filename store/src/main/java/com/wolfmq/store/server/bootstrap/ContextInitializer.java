@@ -3,17 +3,9 @@ package com.wolfmq.store.server.bootstrap;
 import cn.coderule.common.convention.container.ApplicationContext;
 import com.wolfmq.common.config.cli.StoreArgument;
 import com.wolfmq.common.config.cli.StoreConfigLoader;
-import com.wolfmq.common.core.constant.ContextNamespace;
+import com.wolfmq.common.foundation.constant.ContextNamespace;
 import com.wolfmq.common.server.store.StoreState;
-import com.wolfmq.common.config.network.RpcClientConfig;
-import com.wolfmq.common.config.store.CommitConfig;
-import com.wolfmq.common.config.store.ConsumeQueueConfig;
-import com.wolfmq.common.config.business.MessageConfig;
 import com.wolfmq.common.config.server.StoreConfig;
-import com.wolfmq.common.config.business.TimerConfig;
-import com.wolfmq.common.config.business.TopicConfig;
-import com.wolfmq.common.config.store.IndexConfig;
-import com.wolfmq.common.config.store.MetaConfig;
 import java.io.IOException;
 
 public class ContextInitializer {

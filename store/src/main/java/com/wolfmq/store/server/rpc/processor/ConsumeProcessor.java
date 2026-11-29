@@ -1,7 +1,7 @@
 package com.wolfmq.store.server.rpc.processor;
 
 import cn.coderule.common.util.lang.string.StringUtil;
-import com.wolfmq.common.core.constant.MQConstants;
+import com.wolfmq.common.foundation.constant.MQConstants;
 import com.wolfmq.common.server.store.api.ConsumeOffsetStore;
 import com.wolfmq.rpc.common.rpc.RpcProcessor;
 import com.wolfmq.rpc.common.rpc.core.exception.RemotingCommandException;

@@ -4,9 +4,9 @@ import com.wolfmq.common.domain.offset.QueueProgress;
 import com.wolfmq.store.domain.commitlog.vo.GroupCommitRequest;
 import cn.coderule.common.util.lang.ThreadUtil;
 import com.wolfmq.common.domain.messagequeue.dto.EnqueueStatus;
-import com.wolfmq.common.core.mmap.MappedFileQueue;
-import com.wolfmq.common.core.lock.commitlog.CommitLogLock;
-import com.wolfmq.common.core.lock.commitlog.CommitLogSpinLock;
+import com.wolfmq.common.foundation.mmap.MappedFileQueue;
+import com.wolfmq.common.foundation.lock.commitlog.CommitLogLock;
+import com.wolfmq.common.foundation.lock.commitlog.CommitLogSpinLock;
 import java.util.LinkedList;
 import lombok.extern.slf4j.Slf4j;
 

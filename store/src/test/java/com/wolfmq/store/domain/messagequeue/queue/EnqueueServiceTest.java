@@ -3,11 +3,11 @@ package com.wolfmq.store.domain.messagequeue.queue;
 import cn.coderule.common.convention.container.ApplicationContext;
 
 import com.wolfmq.common.config.server.StoreConfig;
-import com.wolfmq.common.core.mmap.InsertStatus;
+import com.wolfmq.common.foundation.mmap.InsertStatus;
 import com.wolfmq.common.domain.message.MessageBO;
 import com.wolfmq.common.domain.messagequeue.dto.EnqueueFuture;
 import com.wolfmq.common.domain.messagequeue.dto.EnqueueResult;
-import com.wolfmq.common.core.mmap.InsertResult;
+import com.wolfmq.common.foundation.mmap.InsertResult;
 import com.wolfmq.common.testing.MessageMock;
 import com.wolfmq.store.domain.commitlog.CommitLogFacade;
 import com.wolfmq.store.domain.consumequeue.service.ConsumeQueueFacade;

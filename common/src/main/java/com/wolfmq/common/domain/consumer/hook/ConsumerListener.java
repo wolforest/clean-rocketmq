@@ -1,6 +1,6 @@
 package com.wolfmq.common.domain.consumer.hook;
 
-import com.wolfmq.common.core.event.ConsumerEvent;
+import com.wolfmq.common.foundation.event.ConsumerEvent;
 
 public interface ConsumerListener {
 

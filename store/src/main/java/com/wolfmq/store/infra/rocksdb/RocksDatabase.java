@@ -1,8 +1,8 @@
 package com.wolfmq.store.infra.rocksdb;
 
 import com.wolfmq.common.config.store.KVConfig;
-import com.wolfmq.common.core.kv.KVDatabase;
-import com.wolfmq.common.core.kv.KVTable;
+import com.wolfmq.common.foundation.kv.KVDatabase;
+import com.wolfmq.common.foundation.kv.KVTable;
 import lombok.Getter;
 import org.rocksdb.RocksDB;
 

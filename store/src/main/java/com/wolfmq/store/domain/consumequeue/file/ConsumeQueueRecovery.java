@@ -2,8 +2,8 @@ package com.wolfmq.store.domain.consumequeue.file;
 
 import com.wolfmq.common.config.store.ConsumeQueueConfig;
 import com.wolfmq.common.domain.consumequeue.QueueUnit;
-import com.wolfmq.common.core.mmap.MappedFile;
-import com.wolfmq.common.core.mmap.MappedFileQueue;
+import com.wolfmq.common.foundation.mmap.MappedFile;
+import com.wolfmq.common.foundation.mmap.MappedFileQueue;
 import com.wolfmq.common.domain.offset.checkpoint.bakeup.CheckPoint;
 import com.wolfmq.common.domain.offset.checkpoint.bakeup.Offset;
 import com.wolfmq.store.domain.consumequeue.service.ConsumeQueueRegistry;

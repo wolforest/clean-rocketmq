@@ -3,7 +3,7 @@ package com.wolfmq.store.domain.messagequeue.queue;
 import com.wolfmq.common.config.business.MessageConfig;
 import com.wolfmq.common.config.server.StoreConfig;
 import com.wolfmq.common.domain.message.enums.MessageStatus;
-import com.wolfmq.common.core.lock.queue.DequeueLock;
+import com.wolfmq.common.foundation.lock.queue.DequeueLock;
 import com.wolfmq.common.domain.consumer.consume.InflightCounter;
 import com.wolfmq.common.domain.message.MessageBO;
 import com.wolfmq.common.domain.messagequeue.dto.DequeueRequest;

@@ -1,7 +1,7 @@
 package com.wolfmq.common.domain.store.infra;
 
-import com.wolfmq.common.core.mmap.InsertResult;
-import com.wolfmq.common.core.mmap.InsertStatus;
+import com.wolfmq.common.foundation.mmap.InsertResult;
+import com.wolfmq.common.foundation.mmap.InsertStatus;
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.*;

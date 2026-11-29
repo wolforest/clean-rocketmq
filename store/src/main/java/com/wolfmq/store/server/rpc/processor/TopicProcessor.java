@@ -2,7 +2,7 @@ package com.wolfmq.store.server.rpc.processor;
 
 import cn.coderule.common.util.lang.string.StringUtil;
 import com.wolfmq.common.config.business.TopicConfig;
-import com.wolfmq.common.core.constant.MQConstants;
+import com.wolfmq.common.foundation.constant.MQConstants;
 import com.wolfmq.common.domain.message.enums.MessageType;
 import com.wolfmq.common.domain.meta.topic.Topic;
 import com.wolfmq.common.server.store.api.meta.TopicStore;

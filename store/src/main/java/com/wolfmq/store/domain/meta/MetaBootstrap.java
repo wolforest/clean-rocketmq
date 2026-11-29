@@ -12,7 +12,7 @@ import com.wolfmq.common.domain.meta.service.TopicService;
 import com.wolfmq.store.api.SubscriptionStoreImpl;
 import com.wolfmq.store.api.TopicStoreImpl;
 import cn.coderule.common.convention.container.ApplicationContext;
-import com.wolfmq.common.core.constant.ContextNamespace;
+import com.wolfmq.common.foundation.constant.ContextNamespace;
 import com.wolfmq.common.server.store.StoreState;
 import com.wolfmq.store.server.bootstrap.StoreRegister;
 

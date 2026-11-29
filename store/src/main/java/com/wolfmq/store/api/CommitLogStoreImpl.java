@@ -1,7 +1,7 @@
 package com.wolfmq.store.api;
 
-import com.wolfmq.common.core.mmap.InsertResult;
-import com.wolfmq.common.core.mmap.SelectedMappedBuffer;
+import com.wolfmq.common.foundation.mmap.InsertResult;
+import com.wolfmq.common.foundation.mmap.SelectedMappedBuffer;
 import com.wolfmq.common.server.store.api.CommitLogStore;
 import com.wolfmq.store.domain.commitlog.CommitLogFacade;
 

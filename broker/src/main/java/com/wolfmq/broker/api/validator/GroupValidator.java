@@ -1,9 +1,9 @@
 package com.wolfmq.broker.api.validator;
 
 import cn.coderule.common.util.lang.string.StringUtil;
-import com.wolfmq.common.core.constant.MQConstants;
-import com.wolfmq.common.core.constant.code.InvalidCode;
-import com.wolfmq.common.core.exception.InvalidParameterException;
+import com.wolfmq.common.foundation.constant.MQConstants;
+import com.wolfmq.common.foundation.constant.code.InvalidCode;
+import com.wolfmq.common.foundation.exception.InvalidParameterException;
 
 import static com.wolfmq.common.domain.meta.topic.utils.TopicValidator.isTopicOrGroupIllegal;
 

@@ -3,8 +3,8 @@ package com.wolfmq.common.domain.commitlog;
 import cn.coderule.common.convention.service.Lifecycle;
 import com.wolfmq.common.domain.message.MessageBO;
 import com.wolfmq.common.domain.messagequeue.dto.EnqueueFuture;
-import com.wolfmq.common.core.mmap.InsertResult;
-import com.wolfmq.common.core.mmap.SelectedMappedBuffer;
+import com.wolfmq.common.foundation.mmap.InsertResult;
+import com.wolfmq.common.foundation.mmap.SelectedMappedBuffer;
 
 public interface CommitLog extends Lifecycle {
     EnqueueFuture insert(MessageBO messageBO);

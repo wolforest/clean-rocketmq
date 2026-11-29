@@ -1,6 +1,6 @@
 package com.wolfmq.store.domain.index.file;
 
-import com.wolfmq.common.core.mmap.MappedFile;
+import com.wolfmq.common.foundation.mmap.MappedFile;
 import com.wolfmq.store.infra.file.DefaultMappedFile;
 import java.nio.MappedByteBuffer;
 import java.util.ArrayList;

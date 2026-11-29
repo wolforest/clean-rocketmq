@@ -1,7 +1,7 @@
 package com.wolfmq.store.domain.commitlog.flush;
 
 import com.wolfmq.common.config.store.CommitConfig;
-import com.wolfmq.common.core.mmap.MappedFileQueue;
+import com.wolfmq.common.foundation.mmap.MappedFileQueue;
 import com.wolfmq.store.domain.commitlog.file.flush.flusher.Flusher;
 import com.wolfmq.store.domain.commitlog.file.flush.flusher.IntervalCommitter;
 import org.junit.jupiter.api.BeforeEach;

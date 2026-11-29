@@ -1,13 +1,10 @@
 package com.wolfmq.store.domain.consumequeue.rocksdb;
 
-import com.wolfmq.common.core.mmap.MappedFileQueue;
 import com.wolfmq.common.domain.commitlog.dispatch.CommitEvent;
 import com.wolfmq.common.domain.consumequeue.ConsumeQueue;
 import com.wolfmq.common.domain.consumequeue.QueueType;
 import com.wolfmq.common.domain.consumequeue.QueueUnit;
 import java.util.List;
-import java.util.Map;
-import java.util.concurrent.ConcurrentMap;
 import lombok.extern.slf4j.Slf4j;
 
 @Slf4j

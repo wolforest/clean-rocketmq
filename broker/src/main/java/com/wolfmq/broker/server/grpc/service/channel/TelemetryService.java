@@ -16,7 +16,7 @@ import com.wolfmq.rpc.broker.grpc.ContextStreamObserver;
 import com.wolfmq.rpc.broker.rpc.protocol.body.ConsumeMessageDirectlyResult;
 import com.wolfmq.rpc.broker.rpc.protocol.body.ConsumerRunningInfo;
 import com.wolfmq.rpc.common.core.relay.response.Result;
-import com.wolfmq.common.core.exception.InvalidRequestException;
+import com.wolfmq.common.foundation.exception.InvalidRequestException;
 import com.wolfmq.rpc.common.grpc.channel.GrpcChannel;
 import com.wolfmq.rpc.common.grpc.response.ResponseBuilder;
 import com.wolfmq.rpc.common.rpc.protocol.code.ResponseCode;

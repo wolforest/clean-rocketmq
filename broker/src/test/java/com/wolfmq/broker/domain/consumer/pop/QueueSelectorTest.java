@@ -3,7 +3,7 @@ package com.wolfmq.broker.domain.consumer.pop;
 import com.wolfmq.broker.domain.meta.RouteService;
 import com.wolfmq.common.config.business.TopicConfig;
 import com.wolfmq.common.config.server.BrokerConfig;
-import com.wolfmq.common.core.exception.BrokerException;
+import com.wolfmq.common.foundation.exception.BrokerException;
 import com.wolfmq.common.domain.messagequeue.MessageQueue;
 import com.wolfmq.common.server.broker.RequestContext;
 import com.wolfmq.common.server.broker.MessageQueueSelector;

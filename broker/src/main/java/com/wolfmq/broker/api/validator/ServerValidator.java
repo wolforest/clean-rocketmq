@@ -1,8 +1,8 @@
 package com.wolfmq.broker.api.validator;
 
 import com.wolfmq.common.config.server.BrokerConfig;
-import com.wolfmq.common.core.constant.code.InvalidCode;
-import com.wolfmq.common.core.exception.InvalidParameterException;
+import com.wolfmq.common.foundation.constant.code.InvalidCode;
+import com.wolfmq.common.foundation.exception.InvalidParameterException;
 
 public class ServerValidator {
     private final BrokerConfig brokerConfig;

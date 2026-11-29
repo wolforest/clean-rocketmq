@@ -1,6 +1,6 @@
 package com.wolfmq.common.domain.consumer.consume.pop;
 
-import com.wolfmq.common.core.constant.MQConstants;
+import com.wolfmq.common.foundation.constant.MQConstants;
 import com.wolfmq.common.domain.meta.topic.utils.TopicValidator;
 
 /**

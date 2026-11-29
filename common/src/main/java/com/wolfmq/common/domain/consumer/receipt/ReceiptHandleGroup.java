@@ -2,8 +2,8 @@
 package com.wolfmq.common.domain.consumer.receipt;
 
 import com.wolfmq.common.config.business.MessageConfig;
-import com.wolfmq.common.core.constant.code.BrokerExceptionCode;
-import com.wolfmq.common.core.exception.BrokerException;
+import com.wolfmq.common.foundation.constant.code.BrokerExceptionCode;
+import com.wolfmq.common.foundation.exception.BrokerException;
 import com.google.common.base.MoreObjects;
 import java.util.Map;
 import java.util.Set;

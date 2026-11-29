@@ -1,6 +1,6 @@
 package com.wolfmq.common.domain.producer.hook;
 
-import com.wolfmq.common.core.event.ProducerEvent;
+import com.wolfmq.common.foundation.event.ProducerEvent;
 import com.wolfmq.common.server.broker.ClientChannelInfo;
 
 /**

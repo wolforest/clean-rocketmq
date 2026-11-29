@@ -3,7 +3,7 @@ package com.wolfmq.common.domain.message.codec;
 import cn.coderule.common.lang.type.Pair;
 import cn.coderule.common.util.lang.string.StringUtil;
 import com.wolfmq.common.config.business.MessageConfig;
-import com.wolfmq.common.core.constant.MQConstants;
+import com.wolfmq.common.foundation.constant.MQConstants;
 import com.wolfmq.common.domain.message.property.MessageConst;
 import com.wolfmq.common.domain.message.MessageBO;
 import com.wolfmq.common.domain.message.enums.MessageVersion;

@@ -3,7 +3,7 @@ package com.wolfmq.registry.processor;
 import cn.coderule.common.util.encrypt.HashUtil;
 import cn.coderule.common.util.lang.collection.CollectionUtil;
 import com.wolfmq.common.config.server.RegistryConfig;
-import com.wolfmq.common.core.constant.MQConstants;
+import com.wolfmq.common.foundation.constant.MQConstants;
 import com.wolfmq.common.domain.meta.topic.Topic;
 import com.wolfmq.registry.domain.kv.KVService;
 import com.wolfmq.registry.domain.store.StoreRegistry;

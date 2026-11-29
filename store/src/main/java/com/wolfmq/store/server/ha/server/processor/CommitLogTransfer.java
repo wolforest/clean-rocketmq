@@ -6,7 +6,7 @@ import cn.coderule.common.lang.concurrent.thread.WakeupCoordinator;
 import cn.coderule.common.util.lang.ThreadUtil;
 import com.wolfmq.common.config.server.StoreConfig;
 import com.wolfmq.common.config.store.CommitConfig;
-import com.wolfmq.common.core.mmap.SelectedMappedBuffer;
+import com.wolfmq.common.foundation.mmap.SelectedMappedBuffer;
 import com.wolfmq.common.server.store.api.CommitLogStore;
 import com.wolfmq.store.server.ha.core.ConnectionState;
 import com.wolfmq.store.server.ha.core.DefaultHAConnection;

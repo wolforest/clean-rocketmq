@@ -2,10 +2,10 @@ package com.wolfmq.rpc.common.grpc.response;
 
 import apache.rocketmq.v2.Code;
 import apache.rocketmq.v2.Status;
-import com.wolfmq.common.core.constant.code.InvalidCode;
-import com.wolfmq.common.core.exception.InvalidParameterException;
-import com.wolfmq.common.core.exception.InvalidRequestException;
-import com.wolfmq.common.core.exception.RpcException;
+import com.wolfmq.common.foundation.constant.code.InvalidCode;
+import com.wolfmq.common.foundation.exception.InvalidParameterException;
+import com.wolfmq.common.foundation.exception.InvalidRequestException;
+import com.wolfmq.common.foundation.exception.RpcException;
 import com.wolfmq.rpc.common.rpc.core.exception.RemotingTimeoutException;
 import com.wolfmq.rpc.common.rpc.protocol.code.ResponseCode;
 import org.junit.jupiter.api.Test;

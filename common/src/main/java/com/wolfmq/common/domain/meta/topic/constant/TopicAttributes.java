@@ -1,8 +1,8 @@
 package com.wolfmq.common.domain.meta.topic.constant;
 
 import com.wolfmq.common.domain.message.enums.MessageType;
-import com.wolfmq.common.core.attribute.Attribute;
-import com.wolfmq.common.core.attribute.EnumAttribute;
+import com.wolfmq.common.foundation.attribute.Attribute;
+import com.wolfmq.common.foundation.attribute.EnumAttribute;
 import java.util.HashMap;
 import java.util.Map;
 
