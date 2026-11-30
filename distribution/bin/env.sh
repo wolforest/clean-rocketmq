@@ -96,6 +96,9 @@ JAVA_OPT="${JAVA_OPT} --enable-preview"
 # gc log of the unified JVM logging
 JAVA_OPT="${JAVA_OPT} -Xlog:gc*:file=${WOLFMQ_LOG_DIR}/gc_%p_%t.log:time,tags:filecount=5,filesize=30M"
 
+# OOM heap dump location (the OOM trigger flags come from the env profile)
+JAVA_OPT="${JAVA_OPT} -XX:HeapDumpPath=${WOLFMQ_LOG_DIR}/${WOLFMQ_LOG_NAME:-wolfmq}.hprof"
+
 # map the running environment to JVM memory and GC defaults. The per-process
 # WOLFMQ_*_XMS/XMX variables still override the profile heap (set them before
 # starting), except in docker which sizes the heap from the container quota.
@@ -222,7 +225,8 @@ run_java()
 
     # the pid of this shell becomes the pid of the JVM after exec, mqshutdown
     # prefers the pid file and falls back to matching the process list
-    echo $$ > "${WOLFMQ_LOG_DIR}/${WOLFMQ_LOG_NAME:-wolfmq}.pid"
+    echo $$ > "${WOLFMQ_LOG_DIR}/${WOLFMQ_LOG_NAME:-wolfmq}.pid" 2>/dev/null \
+        || echo "WARN: can not write the pid file ${WOLFMQ_LOG_DIR}/${WOLFMQ_LOG_NAME:-wolfmq}.pid" >&2
 
     echo "$JAVA ${JAVA_OPT} ${JAVA_OPT_EXT} -cp ${CLASSPATH} $*"
     exec "$JAVA" ${JAVA_OPT} ${JAVA_OPT_EXT} -cp "${CLASSPATH}" "$@"

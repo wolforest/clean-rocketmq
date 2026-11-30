@@ -1,58 +1,44 @@
 #!/bin/sh
 
 # Start the broker:
-#   sh mqbroker [-p <config directory>] [options]
+#   sh mqbroker [-e <env>] [-p <config directory>] [options]
 # The config directory holds broker.yml and store.yml, default: $WOLFMQ_HOME/conf
 
-if [ -z "$WOLFMQ_HOME" ] ; then
-  PRG="$0"
+_BIN=$(dirname "$(readlink -f "$0" 2>/dev/null || echo "$0")")
+. "$_BIN/_common.sh"
+resolve_wolfmq_home "$0"
 
-  # need this for relative symlinks
-  while [ -h "$PRG" ] ; do
-    ls=`ls -ld "$PRG"`
-    link=`expr "$ls" : '.*-> \(.*\)$'`
-    if expr "$link" : '/.*' > /dev/null; then
-      PRG="$link"
-    else
-      PRG="`dirname "$PRG"`/$link"
-    fi
-  done
-
-  saveddir=`pwd`
-
-  WOLFMQ_HOME=`dirname "$PRG"`/..
-
-  # make it fully qualified
-  WOLFMQ_HOME=`cd "$WOLFMQ_HOME" && pwd`
-
-  cd "$saveddir"
-fi
-
-export WOLFMQ_HOME
-
-. "${WOLFMQ_HOME}/bin/env.sh"
-
-other_args=" "
+# scan the arguments: -p is validated here and re-appended with its absolute
+# path below (the later occurrence wins), -e selects the env for the JVM
+# profile and is still forwarded so the broker also learns it (picocli
+# option). Everything else is forwarded to the run script via "$@".
+#
+# the loop is bounded by the original argument count, so the options appended
+# at the tail (for forwarding) are never consumed again
 config_path=""
-
-while [ $# -gt 0 ]; do
+n=$#
+i=0
+while [ $i -lt $n ]; do
   case $1 in
     -p|--configPath)
       [ $# -ge 2 ] || error_exit "option $1 needs a config directory"
-      config_path="$2"
-      shift
+      config_path=$2
+      shift 2
+      i=$((i + 2))
       ;;
     -e|--env)
       [ $# -ge 2 ] || error_exit "option $1 needs a value"
-      WOLFMQ_ENV="$2"
-      other_args=${other_args}" "${1}" "${2}
-      shift
+      WOLFMQ_ENV=$2
+      export WOLFMQ_ENV
+      set -- "$@" "$1" "$2"
+      shift 2
+      i=$((i + 2))
       ;;
     *)
-      other_args=${other_args}" "${1}
+      shift
+      i=$((i + 1))
       ;;
   esac
-  shift
 done
 
 [ -z "$config_path" ] && config_path="${WOLFMQ_HOME}/conf"
@@ -69,4 +55,4 @@ esac
 export WOLFMQ_LOG_NAME=broker
 
 # exec: the JVM replaces this shell, so it is the process that mqshutdown finds
-exec sh "${WOLFMQ_HOME}/bin/runbroker.sh" com.wolfmq.broker.Broker ${other_args} -p "${config_path}"
+exec sh "${WOLFMQ_HOME}/bin/runbroker.sh" com.wolfmq.broker.Broker "$@" -p "${config_path}"
