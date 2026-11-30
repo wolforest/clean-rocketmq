@@ -56,11 +56,9 @@ export JAVA_HOME
 export JAVA="$JAVA_HOME/bin/java"
 
 # the run scripts live in bin/lib/, two levels below WOLFMQ_HOME; the
-# launchers already export WOLFMQ_HOME, this fallback covers a direct run of
-# the run scripts
-if [ -z "$WOLFMQ_HOME" ]; then
-    WOLFMQ_HOME=`cd "$(dirname "$0")/../.." && pwd`
-fi
+# launchers already export WOLFMQ_HOME, resolve_wolfmq_home covers a direct
+# run of the run scripts
+resolve_wolfmq_home "$0" 2
 export BASE_DIR="$WOLFMQ_HOME"
 # only add the classpath once, jvm.sh is sourced by launcher and run script
 case ":${CLASSPATH}:" in

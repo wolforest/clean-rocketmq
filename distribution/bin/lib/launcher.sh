@@ -14,8 +14,11 @@ error_exit ()
 WOLFMQ_LOG_DIR="${WOLFMQ_LOG_DIR:-${HOME}/logs/wolfmq}"
 
 # resolve WOLFMQ_HOME from the given launcher path (follows symlinks) and
-# export it. An exported WOLFMQ_HOME wins. Call as:
-#   resolve_wolfmq_home "$0"
+# export it. An exported WOLFMQ_HOME wins. depth is the number of directory
+# levels between the script and WOLFMQ_HOME: 1 for the bin/ entries
+# (default), 2 for the run scripts in bin/lib/. Call as:
+#   resolve_wolfmq_home "$0"       # bin/ entries
+#   resolve_wolfmq_home "$0" 2     # bin/lib/ run scripts
 resolve_wolfmq_home ()
 {
     if [ -n "$WOLFMQ_HOME" ]; then
@@ -23,7 +26,15 @@ resolve_wolfmq_home ()
         return
     fi
 
+    depth="${2:-1}"
+    up=""
+    i=0
+    while [ $i -lt "$depth" ]; do
+        up="../$up"
+        i=$((i + 1))
+    done
+
     PRG=$(readlink -f "$1" 2>/dev/null || echo "$1")
-    WOLFMQ_HOME=`cd "$(dirname "$PRG")/.." && pwd` || error_exit "cannot resolve WOLFMQ_HOME from $1"
+    WOLFMQ_HOME=`cd "$(dirname "$PRG")/$up" && pwd` || error_exit "cannot resolve WOLFMQ_HOME from $1"
     export WOLFMQ_HOME
 }
