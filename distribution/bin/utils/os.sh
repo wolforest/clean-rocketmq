@@ -2,7 +2,7 @@
 
 # Tune the operating system for the wolfmq store (mmap based commitLog).
 # Linux only, run once as root:
-#   sudo sh bin/os.sh
+#   sudo sh bin/utils/os.sh
 #
 # The values are reference values tuned for the mmap based store, adjust them
 # for the host and the workload. Rebooting applies the persisted values.

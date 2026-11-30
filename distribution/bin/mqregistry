@@ -55,4 +55,4 @@ esac
 export WOLFMQ_LOG_NAME=registry
 
 # exec: the JVM replaces this shell, so it is the process that mqshutdown finds
-exec sh "${WOLFMQ_HOME}/bin/runserver.sh" com.wolfmq.registry.Registry "$@" -p "${config_path}"
+exec sh "${WOLFMQ_HOME}/bin/lib/runserver.sh" com.wolfmq.registry.Registry "$@" -p "${config_path}"

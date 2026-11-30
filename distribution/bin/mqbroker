@@ -55,4 +55,4 @@ esac
 export WOLFMQ_LOG_NAME=broker
 
 # exec: the JVM replaces this shell, so it is the process that mqshutdown finds
-exec sh "${WOLFMQ_HOME}/bin/runbroker.sh" com.wolfmq.broker.Broker "$@" -p "${config_path}"
+exec sh "${WOLFMQ_HOME}/bin/lib/runbroker.sh" com.wolfmq.broker.Broker "$@" -p "${config_path}"

@@ -57,7 +57,7 @@ check_java_version
 export JAVA_HOME
 export JAVA="$JAVA_HOME/bin/java"
 
-# the launcher scripts resolve WOLFMQ_HOME themselves, runserver.sh/runbroker.sh are found under bin/
+# the launcher scripts resolve WOLFMQ_HOME themselves, runserver.sh/runbroker.sh are found under bin/lib/
 if [ -z "$WOLFMQ_HOME" ]; then
     WOLFMQ_HOME=`cd "$(dirname "$0")/.." && pwd`
 fi

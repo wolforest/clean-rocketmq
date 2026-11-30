@@ -14,7 +14,7 @@ on Linux it is highly recommended to run **os.sh** once with root permission,
 which tunes the operating system for the mmap based store (open file limits,
 `vm.max_map_count`, page cache write back):
 
-  `sudo sh bin/os.sh`
+  `sudo sh bin/utils/os.sh`
 
 Notes:
 
