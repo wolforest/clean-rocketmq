@@ -20,8 +20,8 @@ public class StoreArgument implements Serializable {
     @Option(names = {"-r", "--registry"}, description = "registry address: addr1,addr2,...")
     private String registry;
 
-    @Option(names = {"-m", "--mode"}, description = "running mode")
-    private String mode;
+    @Option(names = {"-e", "--env"}, description = "running environment: embedded, develop, production, benchmark, docker")
+    private String env;
 
     private ApplicationContext monitorContext;
 
@@ -59,6 +59,15 @@ public class StoreArgument implements Serializable {
 
         registry = CliConstants.getDefaultRegistry();
         return registry;
+    }
+
+    public String getEnv() {
+        if (StringUtil.notBlank(env)) {
+            return env;
+        }
+
+        env = CliConstants.DEFAULT_ENV;
+        return env;
     }
 
     public void validate() {

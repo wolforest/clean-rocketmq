@@ -15,6 +15,9 @@ public class RegistryArgument implements Serializable {
     @Option(names = {"-r", "--registryConfig"}, description = "registry config file")
     private String registryConfig;
 
+    @Option(names = {"-e", "--env"}, description = "running environment: embedded, develop, production, benchmark, docker")
+    private String env;
+
 
     public String getConfigPath() {
         if (StringUtil.notBlank(configPath)) {
@@ -40,6 +43,15 @@ public class RegistryArgument implements Serializable {
             + CliConstants.REGISTRY_CONFIG_FILE;
 
         return registryConfig;
+    }
+
+    public String getEnv() {
+        if (StringUtil.notBlank(env)) {
+            return env;
+        }
+
+        env = CliConstants.DEFAULT_ENV;
+        return env;
     }
 
     public void validate() {
