@@ -7,10 +7,13 @@
 #
 # The launcher scripts write a pid file to $WOLFMQ_LOG_DIR/<process>.pid;
 # mqshutdown prefers the pid file (after validating it) and falls back to
-# matching the main class in the process list.
+# matching the main class in the process list. The pid file is only cleaned
+# up when the stopped pid actually came from it — a pid found via the
+# process list may belong to a different instance.
 
 GRACE_SECONDS="${WOLFMQ_SHUTDOWN_TIMEOUT:-30}"
-# same default as env.sh, so that mqshutdown also works when java is broken
+# same default as env.sh, so that mqshutdown also works when java is broken.
+# Keep this default in sync with env.sh.
 WOLFMQ_LOG_DIR="${WOLFMQ_LOG_DIR:-${HOME}/logs/wolfmq}"
 
 # true if the process exists and has not exited yet
@@ -24,6 +27,16 @@ is_running()
         Z*) return 1 ;;
     esac
 
+    return 0
+}
+
+# true once none of the given pids is running anymore; $1 holds one or more
+# pids separated by spaces
+all_stopped()
+{
+    for p in $1; do
+        is_running "$p" && return 1
+    done
     return 0
 }
 
@@ -42,12 +55,18 @@ case $1 in
         ;;
 esac
 
-# prefer the pid file, but only if that process really runs this main class
+# prefer the pid file, but only if it holds a numeric pid of a process that
+# really runs this main class
 pid=""
+pid_from_file=""
 if [ -f "$pid_file" ]; then
     candidate=`cat "$pid_file" 2>/dev/null`
+    case "$candidate" in
+        ''|*[!0-9]*) candidate="" ;;
+    esac
     if [ -n "$candidate" ] && ps -p "$candidate" -o command= 2>/dev/null | grep -Eq " ${main_class}( |$)"; then
         pid="$candidate"
+        pid_from_file=1
     fi
 fi
 
@@ -58,6 +77,8 @@ if [ -z "$pid" ]; then
 fi
 
 if [ -z "$pid" ] ; then
+    # nothing is running: a leftover pid file is stale, drop it
+    rm -f "$pid_file"
     echo "No mq$1 running."
     exit 1
 fi
@@ -67,35 +88,28 @@ kill ${pid} || exit 1
 echo "Send shutdown request to mq$1(${pid}) OK"
 
 # wait for the graceful shutdown
-alive=1
-i=0
-while [ $i -lt $GRACE_SECONDS ]; do
-    alive=""
-    for p in ${pid}; do
-        is_running "$p" && alive=1
+if ! all_stopped "$pid"; then
+    i=0
+    while [ $i -lt $GRACE_SECONDS ]; do
+        all_stopped "$pid" && break
+        sleep 1
+        i=$((i + 1))
     done
+fi
 
-    [ -z "$alive" ] && break
-
-    sleep 1
-    i=$((i + 1))
-done
-
-if [ -n "$alive" ]; then
+if ! all_stopped "$pid"; then
     echo "mq$1(${pid}) did not stop within ${GRACE_SECONDS}s, force kill it."
     kill -9 ${pid}
 
     # a process in uninterruptible sleep can ignore even SIGKILL, verify it
     sleep 1
-    alive=""
-    for p in ${pid}; do
-        is_running "$p" && alive=1
-    done
-    if [ -n "$alive" ]; then
+    if ! all_stopped "$pid"; then
         echo "ERROR: mq$1(${pid}) is still running after kill -9." >&2
         exit 1
     fi
 fi
 
-rm -f "$pid_file"
+# only clean the pid file we actually used; a stale file found while the pid
+# came from the process list belongs to another instance's bookkeeping
+[ -n "$pid_from_file" ] && rm -f "$pid_file"
 echo "mq$1(${pid}) stopped."
