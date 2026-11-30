@@ -19,17 +19,29 @@ import lombok.Getter;
  */
 @Getter
 public enum Environment {
-    EMBEDDED("Embedded"),
-    DEVELOP("Develop"),
-    PRODUCTION("Production"),
-    DOCKER("Docker"),
+    EMBEDDED("embedded"),
+    DEVELOP("develop"),
+    PRODUCTION("production"),
+    DOCKER("docker"),
 
-    BENCHMARK("Benchmark"),
+    BENCHMARK("benchmark"),
     ;
 
     private final String name;
 
     Environment(String name) {
         this.name = name;
+    }
+
+    public static Environment of(String name) {
+        for (Environment env : values()) {
+            if (env.name.equalsIgnoreCase(name)) {
+                return env;
+            }
+        }
+
+        throw new IllegalArgumentException(
+            "unknown environment: " + name + ", valid: embedded, develop, production, docker, benchmark"
+        );
     }
 }

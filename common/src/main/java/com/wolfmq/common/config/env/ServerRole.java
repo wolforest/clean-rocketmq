@@ -8,13 +8,27 @@ import lombok.Getter;
  */
 @Getter
 public enum ServerRole {
-    MASTER("Master"),
-    REPLICA("Replica"),
+    STANDALONE("standalone"),
+    MASTER("master"),
+    SLAVE("slave"),
+    BACKUP("backup")
     ;
 
     private final String name;
 
     ServerRole(String name) {
         this.name = name;
+    }
+
+    public static ServerRole of(String name) {
+        for (ServerRole role : values()) {
+            if (role.name.equalsIgnoreCase(name)) {
+                return role;
+            }
+        }
+
+        throw new IllegalArgumentException(
+            "unknown role: " + name + ", valid: standalone, master, slave, backup"
+        );
     }
 }
