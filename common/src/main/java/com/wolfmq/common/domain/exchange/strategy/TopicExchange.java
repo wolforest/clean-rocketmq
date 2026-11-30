@@ -1,7 +1,7 @@
-package com.wolfmq.store.domain.dispatcher.exchange.strategy;
+package com.wolfmq.common.domain.exchange.strategy;
 
 import com.wolfmq.common.domain.message.MessageBO;
-import com.wolfmq.store.domain.dispatcher.exchange.Exchange;
+import com.wolfmq.common.domain.exchange.Exchange;
 
 public class TopicExchange implements Exchange {
     @Override

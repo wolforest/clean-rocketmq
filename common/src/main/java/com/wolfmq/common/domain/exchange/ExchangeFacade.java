@@ -1,4 +1,4 @@
-package com.wolfmq.store.domain.dispatcher.exchange;
+package com.wolfmq.common.domain.exchange;
 
 import com.wolfmq.common.domain.message.MessageBO;
 
