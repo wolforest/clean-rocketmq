@@ -6,7 +6,11 @@
 
 . "$(cd "$(dirname "$0")" && pwd)/env.sh"
 
-JAVA_OPT="${JAVA_OPT} -Xms1g -Xmx2g"
+# heap sizes are tunable per environment, JAVA_OPT_EXT still overrides them
+JAVA_OPT="${JAVA_OPT} -Xms${WOLFMQ_BROKER_XMS:-1g} -Xmx${WOLFMQ_BROKER_XMX:-2g}"
+
+# keep an OOM heap dump next to the logs for the post-mortem
+JAVA_OPT="${JAVA_OPT} -XX:+HeapDumpOnOutOfMemoryError -XX:HeapDumpPath=${WOLFMQ_LOG_DIR}/${WOLFMQ_LOG_NAME:-wolfmq}.hprof"
 
 use_logback_config
 
