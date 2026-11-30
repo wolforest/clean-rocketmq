@@ -79,12 +79,16 @@ export WOLFMQ_LOG_DIR
 WOLFMQ_ENV="${WOLFMQ_ENV:-production}"
 export WOLFMQ_ENV
 
+# garbage collector: g1 (default) or zgc. On JDK 21 zgc is non-generational;
+# the generational (default) form is available from JDK 23 on.
+WOLFMQ_GC="${WOLFMQ_GC:-g1}"
+export WOLFMQ_GC
+
 #===========================================================================================
 # JVM Configuration
 #===========================================================================================
 # JAVA_OPT_EXT is appended last, so that it can override the options below.
-JAVA_OPT="${JAVA_OPT} -XX:+UseG1GC -XX:G1HeapRegionSize=16m"
-JAVA_OPT="${JAVA_OPT} -XX:MetaspaceSize=128m -XX:+AlwaysPreTouch -XX:-OmitStackTraceInFastThrow"
+JAVA_OPT="${JAVA_OPT} -XX:MetaspaceSize=128m -XX:-OmitStackTraceInFastThrow"
 
 # the dependency jars are compiled with --enable-preview
 JAVA_OPT="${JAVA_OPT} --enable-preview"
@@ -92,8 +96,18 @@ JAVA_OPT="${JAVA_OPT} --enable-preview"
 # gc log of the unified JVM logging
 JAVA_OPT="${JAVA_OPT} -Xlog:gc*:file=${WOLFMQ_LOG_DIR}/gc_%p_%t.log:time,tags:filecount=5,filesize=30M"
 
-# map the running environment to JVM memory defaults. The per-process
-# WOLFMQ_*_XMS/XMX variables still override the profile (set them before starting).
+# map the running environment to JVM memory and GC defaults. The per-process
+# WOLFMQ_*_XMS/XMX variables still override the profile heap (set them before
+# starting), except in docker which sizes the heap from the container quota.
+#
+# Profile output consumed by runbroker.sh/runserver.sh:
+#   WOLFMQ_BROKER_HEAP / WOLFMQ_REGISTRY_HEAP   -Xms/-Xmx or RAM percentages
+#   WOLFMQ_DIRECT_MEMORY                        -XX:MaxDirectMemorySize (broker)
+#   WOLFMQ_PRE_TOUCH                            -XX:+AlwaysPreTouch or empty
+#   WOLFMQ_GC_FLAGS                             G1 region size / pause target
+#   WOLFMQ_JIT_FLAGS                            startup vs throughput trade-off
+#   WOLFMQ_CONTAINER_FLAGS                      container quota awareness
+#   WOLFMQ_OOM_FLAGS                            OOM exit / heap dump policy
 apply_env_profile()
 {
     case "${WOLFMQ_ENV}" in
@@ -102,36 +116,87 @@ apply_env_profile()
             WOLFMQ_BROKER_XMX="${WOLFMQ_BROKER_XMX:-256m}"
             WOLFMQ_REGISTRY_XMS="${WOLFMQ_REGISTRY_XMS:-64m}"
             WOLFMQ_REGISTRY_XMX="${WOLFMQ_REGISTRY_XMX:-128m}"
+            WOLFMQ_DIRECT_MEMORY="${WOLFMQ_DIRECT_MEMORY:-256m}"
+            WOLFMQ_PRE_TOUCH=""
+            WOLFMQ_GC_FLAGS="-XX:G1HeapRegionSize=8m -XX:MaxGCPauseMillis=200"
+            WOLFMQ_JIT_FLAGS="-XX:TieredStopAtLevel=1"
+            WOLFMQ_CONTAINER_FLAGS=""
+            WOLFMQ_OOM_FLAGS="-XX:+HeapDumpOnOutOfMemoryError"
             ;;
         develop)
             WOLFMQ_BROKER_XMS="${WOLFMQ_BROKER_XMS:-512m}"
             WOLFMQ_BROKER_XMX="${WOLFMQ_BROKER_XMX:-1g}"
             WOLFMQ_REGISTRY_XMS="${WOLFMQ_REGISTRY_XMS:-128m}"
             WOLFMQ_REGISTRY_XMX="${WOLFMQ_REGISTRY_XMX:-256m}"
+            WOLFMQ_DIRECT_MEMORY="${WOLFMQ_DIRECT_MEMORY:-1g}"
+            WOLFMQ_PRE_TOUCH=""
+            WOLFMQ_GC_FLAGS="-XX:G1HeapRegionSize=8m"
+            WOLFMQ_JIT_FLAGS="-XX:TieredStopAtLevel=1"
+            WOLFMQ_CONTAINER_FLAGS=""
+            WOLFMQ_OOM_FLAGS="-XX:+HeapDumpOnOutOfMemoryError -XX:NativeMemoryTracking=summary"
             ;;
         docker)
-            # the container limit constrains the process, keep the footprint
-            # small and let the cgroup enforce the rest
-            WOLFMQ_BROKER_XMS="${WOLFMQ_BROKER_XMS:-512m}"
-            WOLFMQ_BROKER_XMX="${WOLFMQ_BROKER_XMX:-1g}"
-            WOLFMQ_REGISTRY_XMS="${WOLFMQ_REGISTRY_XMS:-128m}"
-            WOLFMQ_REGISTRY_XMX="${WOLFMQ_REGISTRY_XMX:-256m}"
+            # size the heap from the container quota, absolute -Xms/-Xmx would
+            # ignore the cgroup limit, so the XMS/XMX overrides don't apply here
+            WOLFMQ_BROKER_HEAP="-XX:InitialRAMPercentage=50.0 -XX:MaxRAMPercentage=75.0"
+            WOLFMQ_REGISTRY_HEAP="-XX:InitialRAMPercentage=25.0 -XX:MaxRAMPercentage=50.0"
+            WOLFMQ_DIRECT_MEMORY="${WOLFMQ_DIRECT_MEMORY:-2g}"
+            WOLFMQ_PRE_TOUCH=""
+            WOLFMQ_GC_FLAGS="-XX:G1HeapRegionSize=8m"
+            WOLFMQ_JIT_FLAGS=""
+            WOLFMQ_CONTAINER_FLAGS="-XX:+UseContainerSupport -XX:+PrintContainerInfo"
+            WOLFMQ_OOM_FLAGS="-XX:+ExitOnOutOfMemoryError -XX:+HeapDumpOnOutOfMemoryError"
             ;;
         benchmark)
             WOLFMQ_BROKER_XMS="${WOLFMQ_BROKER_XMS:-2g}"
             WOLFMQ_BROKER_XMX="${WOLFMQ_BROKER_XMX:-4g}"
             WOLFMQ_REGISTRY_XMS="${WOLFMQ_REGISTRY_XMS:-512m}"
             WOLFMQ_REGISTRY_XMX="${WOLFMQ_REGISTRY_XMX:-512m}"
+            WOLFMQ_DIRECT_MEMORY="${WOLFMQ_DIRECT_MEMORY:-16g}"
+            WOLFMQ_PRE_TOUCH="-XX:+AlwaysPreTouch"
+            WOLFMQ_GC_FLAGS="-XX:G1HeapRegionSize=16m -XX:MaxGCPauseMillis=500"
+            WOLFMQ_JIT_FLAGS="-XX:ReservedCodeCacheSize=512m"
+            WOLFMQ_CONTAINER_FLAGS=""
+            WOLFMQ_OOM_FLAGS=""
             ;;
         production)
-            # the documented defaults: broker 8g/15g, registry 512m each
             WOLFMQ_BROKER_XMS="${WOLFMQ_BROKER_XMS:-8g}"
             WOLFMQ_BROKER_XMX="${WOLFMQ_BROKER_XMX:-15g}"
             WOLFMQ_REGISTRY_XMS="${WOLFMQ_REGISTRY_XMS:-512m}"
             WOLFMQ_REGISTRY_XMX="${WOLFMQ_REGISTRY_XMX:-512m}"
+            WOLFMQ_DIRECT_MEMORY="${WOLFMQ_DIRECT_MEMORY:-8g}"
+            WOLFMQ_PRE_TOUCH="-XX:+AlwaysPreTouch"
+            WOLFMQ_GC_FLAGS="-XX:G1HeapRegionSize=16m"
+            WOLFMQ_JIT_FLAGS="-XX:ReservedCodeCacheSize=256m"
+            WOLFMQ_CONTAINER_FLAGS=""
+            WOLFMQ_OOM_FLAGS="-XX:+ExitOnOutOfMemoryError -XX:+HeapDumpOnOutOfMemoryError"
             ;;
         *)
             error_exit "unknown environment: ${WOLFMQ_ENV}, valid: embedded, develop, production, docker, benchmark"
+            ;;
+    esac
+
+    # compose the absolute heap flags from the XMS/XMX values, unless the
+    # profile already set them (docker uses RAM percentages)
+    if [ -z "$WOLFMQ_BROKER_HEAP" ]; then
+        WOLFMQ_BROKER_HEAP="-Xms${WOLFMQ_BROKER_XMS} -Xmx${WOLFMQ_BROKER_XMX}"
+    fi
+    if [ -z "$WOLFMQ_REGISTRY_HEAP" ]; then
+        WOLFMQ_REGISTRY_HEAP="-Xms${WOLFMQ_REGISTRY_XMS} -Xmx${WOLFMQ_REGISTRY_XMX}"
+    fi
+
+    # select the garbage collector; the per-env G1 tuning above only applies to G1
+    case "${WOLFMQ_GC}" in
+        g1)
+            WOLFMQ_COLLECTOR_FLAGS="-XX:+UseG1GC"
+            ;;
+        zgc)
+            WOLFMQ_COLLECTOR_FLAGS="-XX:+UseZGC"
+            # G1 region/pause tuning does not apply, tune via JAVA_OPT_EXT if needed
+            WOLFMQ_GC_FLAGS=""
+            ;;
+        *)
+            error_exit "unknown gc: ${WOLFMQ_GC}, valid: g1, zgc"
             ;;
     esac
 }
