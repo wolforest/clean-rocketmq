@@ -106,6 +106,10 @@ run_java()
 {
     [ -d "$WOLFMQ_LOG_DIR" ] || mkdir -p "$WOLFMQ_LOG_DIR" || error_exit "Can not create log directory: ${WOLFMQ_LOG_DIR}"
 
+    # the pid of this shell becomes the pid of the JVM after exec, mqshutdown
+    # prefers the pid file and falls back to matching the process list
+    echo $$ > "${WOLFMQ_LOG_DIR}/${WOLFMQ_LOG_NAME:-wolfmq}.pid"
+
     echo "$JAVA ${JAVA_OPT} ${JAVA_OPT_EXT} -cp ${CLASSPATH} $*"
     exec "$JAVA" ${JAVA_OPT} ${JAVA_OPT_EXT} -cp "${CLASSPATH}" "$@"
 }

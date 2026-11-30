@@ -4,8 +4,14 @@
 #   sh mqshutdown {broker|registry}
 # SIGTERM is sent first and the process gets WOLFMQ_SHUTDOWN_TIMEOUT seconds
 # (default 30) to shut down gracefully, then it is killed.
+#
+# The launcher scripts write a pid file to $WOLFMQ_LOG_DIR/<process>.pid;
+# mqshutdown prefers the pid file (after validating it) and falls back to
+# matching the main class in the process list.
 
 GRACE_SECONDS="${WOLFMQ_SHUTDOWN_TIMEOUT:-30}"
+# same default as env.sh, so that mqshutdown also works when java is broken
+WOLFMQ_LOG_DIR="${WOLFMQ_LOG_DIR:-${HOME}/logs/wolfmq}"
 
 # true if the process exists and has not exited yet
 is_running()
@@ -24,9 +30,11 @@ is_running()
 case $1 in
     broker)
         main_class='com\.wolfmq\.broker\.Broker'
+        pid_file="${WOLFMQ_LOG_DIR}/broker.pid"
         ;;
     registry)
         main_class='com\.wolfmq\.registry\.Registry'
+        pid_file="${WOLFMQ_LOG_DIR}/registry.pid"
         ;;
     *)
         echo "Usage: sh mqshutdown {broker|registry}"
@@ -34,8 +42,20 @@ case $1 in
         ;;
 esac
 
-# match the main class exactly, so that e.g. BrokerBootstrap is not taken for Broker
-pid=`ps ax | grep java | grep -E " ${main_class}( |$)" | grep -v grep | awk '{print $1}'`
+# prefer the pid file, but only if that process really runs this main class
+pid=""
+if [ -f "$pid_file" ]; then
+    candidate=`cat "$pid_file" 2>/dev/null`
+    if [ -n "$candidate" ] && ps -p "$candidate" -o command= 2>/dev/null | grep -Eq " ${main_class}( |$)"; then
+        pid="$candidate"
+    fi
+fi
+
+# fallback: match the main class exactly, so that e.g. BrokerBootstrap is not
+# taken for Broker
+if [ -z "$pid" ]; then
+    pid=`ps ax | grep java | grep -E " ${main_class}( |$)" | grep -v grep | awk '{print $1}'`
+fi
 
 if [ -z "$pid" ] ; then
     echo "No mq$1 running."
@@ -64,6 +84,18 @@ done
 if [ -n "$alive" ]; then
     echo "mq$1(${pid}) did not stop within ${GRACE_SECONDS}s, force kill it."
     kill -9 ${pid}
+
+    # a process in uninterruptible sleep can ignore even SIGKILL, verify it
+    sleep 1
+    alive=""
+    for p in ${pid}; do
+        is_running "$p" && alive=1
+    done
+    if [ -n "$alive" ]; then
+        echo "ERROR: mq$1(${pid}) is still running after kill -9." >&2
+        exit 1
+    fi
 fi
 
+rm -f "$pid_file"
 echo "mq$1(${pid}) stopped."
