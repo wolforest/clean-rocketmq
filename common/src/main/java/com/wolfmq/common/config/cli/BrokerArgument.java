@@ -23,8 +23,19 @@ public class BrokerArgument implements Serializable {
     @Option(names = {"-r", "--registry"}, description = "registry address: addr1,addr2,...")
     private String registry;
 
-    @Option(names = {"-e", "--env"}, description = "running environment: embedded, develop, production, benchmark, docker")
+    @Option(
+        names = {"-e", "--env"},
+        defaultValue = CliConstants.DEFAULT_ENV,
+        description = "running environment: embedded, develop, production, docker, benchmark"
+    )
     private String env;
+
+    @Option(
+        names = {"-o", "--role"},
+        defaultValue = CliConstants.DEFAULT_ROLE,
+        description = "server role: standalone, master, slave, backup"
+    )
+    private String role;
 
     public String getConfigPath() {
         if (StringUtil.notBlank(configPath)) {
@@ -82,6 +93,15 @@ public class BrokerArgument implements Serializable {
 
         env = CliConstants.DEFAULT_ENV;
         return env;
+    }
+
+    public String getRole() {
+        if (StringUtil.notBlank(role)) {
+            return role;
+        }
+
+        role = CliConstants.DEFAULT_ROLE;
+        return role;
     }
 
     public void validate() {

@@ -15,8 +15,19 @@ public class RegistryArgument implements Serializable {
     @Option(names = {"-r", "--registryConfig"}, description = "registry config file")
     private String registryConfig;
 
-    @Option(names = {"-e", "--env"}, description = "running environment: embedded, develop, production, benchmark, docker")
+    @Option(
+        names = {"-e", "--env"},
+        defaultValue = CliConstants.DEFAULT_ENV,
+        description = "running environment: embedded, develop, production, docker, benchmark"
+    )
     private String env;
+
+    @Option(
+        names = {"-o", "--role"},
+        defaultValue = CliConstants.DEFAULT_ROLE,
+        description = "server role: standalone, master, slave, backup"
+    )
+    private String role;
 
 
     public String getConfigPath() {

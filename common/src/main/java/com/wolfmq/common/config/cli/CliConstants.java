@@ -8,6 +8,7 @@ public class CliConstants {
     public static final String REGISTRY_CONFIG_FILE = "registry.yml";
 
     public static final String DEFAULT_ENV = "production";
+    public static final String DEFAULT_ROLE = "standalone";
 
     public static String getDefaultRegistry() {
         String registry = System.getProperty(RegistryUtils.NAMESRV_ADDR_PROPERTY);
