@@ -1,7 +1,7 @@
 #!/bin/sh
 
 # Quick start of the registry and the broker:
-#   sh bin/mqdev [-p <config directory>] [broker options]
+#   sh bin/mqstart [-p <config directory>] [broker options]
 #
 # The config directory holds broker.yml, store.yml and registry.yml,
 # default: $WOLFMQ_HOME/conf
