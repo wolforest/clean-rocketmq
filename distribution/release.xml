@@ -59,14 +59,14 @@
     <dependencySets>
         <dependencySet>
             <outputDirectory>lib/</outputDirectory>
+            <!-- pom-packaging module has no own artifact to include -->
+            <useProjectArtifact>false</useProjectArtifact>
             <excludes>
                 <!-- test frameworks and build time only tools leaked by transitive dependencies -->
                 <exclude>org.junit.jupiter:*</exclude>
                 <exclude>org.junit.platform:*</exclude>
-                <exclude>junit:*</exclude>
                 <exclude>org.apiguardian:*</exclude>
                 <exclude>org.opentest4j:*</exclude>
-                <exclude>org.hamcrest:*</exclude>
                 <exclude>org.mockito:*</exclude>
                 <exclude>net.bytebuddy:*</exclude>
                 <exclude>org.objenesis:*</exclude>
