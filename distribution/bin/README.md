@@ -31,6 +31,14 @@ Notes:
     (e.g. `3000` = 30 seconds) if that risk is not acceptable
   * open files: `ulimit -n 655350`
 
+### Quick start
+
+  `sh bin/mqstart -e production`
+
+starts a registry and a broker in one go (config dir, logs and console output
+as documented below) and refuses to start when a wolfmq process is already
+running. Stop it again with `sh bin/mqshutdown broker && sh bin/mqshutdown registry`.
+
 ### Start registry
 
 * Unix platform
@@ -39,7 +47,7 @@ Notes:
 
   specify the directory of the config files (default: `$WOLFMQ_HOME/conf`)
 
-  `nohup sh bin/mqregistry -p /path/to/conf &`
+  `nohup sh bin/mqregistry -e production -p /path/to/conf &`
 
 ### Start broker
 
@@ -49,7 +57,7 @@ Notes:
 
   specify the directory of the config files (default: `$WOLFMQ_HOME/conf`)
 
-  `nohup sh bin/mqbroker -p /path/to/conf &`
+  `nohup sh bin/mqbroker -e production -p /path/to/conf &`
 
 ### Shutdown
 
@@ -61,7 +69,9 @@ SIGTERM is sent first, the process gets 30 seconds
 
 The launcher scripts write a pid file to `$WOLFMQ_LOG_DIR/<process>.pid`;
 mqshutdown prefers it (after validating the process) and falls back to
-matching the process list.
+matching the process list. One pid file holds one process: for multiple
+instances on one host give each instance its own `WOLFMQ_LOG_DIR` and stop
+them individually.
 
 ### Configuration
 
@@ -83,20 +93,35 @@ only shows WARN and ERROR:
 
 Change with environment variables before starting:
 
-* `WOLFMQ_LOG_DIR`, `WOLFMQ_LOG_LEVEL` (INFO), `WOLFMQ_CONSOLE_LEVEL` (WARN)
+* `WOLFMQ_LOG_DIR`, `WOLFMQ_LOG_LEVEL` (INFO), `WOLFMQ_CONSOLE_LEVEL` (WARN) —
+  keep `WOLFMQ_LOG_DIR` free of spaces
 * run in the foreground with INFO on the console: `WOLFMQ_CONSOLE_LEVEL=INFO sh bin/mqbroker`
 * on `OutOfMemoryError` a heap dump is written to `$WOLFMQ_LOG_DIR/<process>.hprof`
 
-### JVM options
+### Environment profiles
 
-Heap sizes have per-process variables (Xms/Xmx):
+The `-e/--env` option of the launchers (or the exported `WOLFMQ_ENV`) selects
+a profile that provides the JVM defaults per process:
 
-* `WOLFMQ_BROKER_XMS` (1g), `WOLFMQ_BROKER_XMX` (2g)
-* `WOLFMQ_REGISTRY_XMS`, `WOLFMQ_REGISTRY_XMX` (512m each)
+| profile | broker heap | registry heap | direct memory | notes |
+|---|---|---|---|---|
+| embedded | 128m / 256m | 64m / 128m | 256m | quick tests, C1 only |
+| develop | 512m / 1g | 128m / 256m | 1g | NativeMemoryTracking on |
+| **production** (default) | 8g / 15g | 512m / 512m | 8g | AlwaysPreTouch, ExitOnOutOfMemoryError |
+| docker | 50% / 75% of cgroup RAM | 25% / 50% | 2g | heap sized from the container quota, the XMS/XMX overrides don't apply |
+| benchmark | 2g / 4g | 512m / 512m | 16g | AlwaysPreTouch, no OOM exit |
 
-The other defaults can be overridden or extended without editing the scripts:
+All profiles except `benchmark` write an OOM heap dump to
+`$WOLFMQ_LOG_DIR/<process>.hprof`.
 
-  `JAVA_OPT_EXT="-Xmx4g -XX:MaxDirectMemorySize=8g" nohup sh bin/mqbroker &`
+The collector defaults to G1 with per-profile region/pause tuning; switch to
+ZGC with `WOLFMQ_GC=zgc` (JDK 21 ships the non-generational ZGC, from JDK 23
+on it is generational). The profile heap is overridden per process by
+`WOLFMQ_BROKER_XMS`, `WOLFMQ_BROKER_XMX`, `WOLFMQ_REGISTRY_XMS` and
+`WOLFMQ_REGISTRY_XMX`; `WOLFMQ_DIRECT_MEMORY` overrides the profile direct
+memory. `JAVA_OPT_EXT` is appended last and overrides everything:
+
+  `JAVA_OPT_EXT="-XX:MaxDirectMemorySize=8g" nohup sh bin/mqbroker &`
 
 Note: every message encoding thread holds a direct buffer of `maxRequestSize`
 (130MB), size the direct memory accordingly.
