@@ -74,6 +74,11 @@ esac
 WOLFMQ_LOG_DIR="${WOLFMQ_LOG_DIR:-${HOME}/logs/wolfmq}"
 export WOLFMQ_LOG_DIR
 
+# running environment: embedded, develop, production, docker, benchmark
+# selected by the -e/--env option of the launchers, or exported by the operator
+WOLFMQ_ENV="${WOLFMQ_ENV:-production}"
+export WOLFMQ_ENV
+
 #===========================================================================================
 # JVM Configuration
 #===========================================================================================
@@ -86,6 +91,50 @@ JAVA_OPT="${JAVA_OPT} --enable-preview"
 
 # gc log of the unified JVM logging
 JAVA_OPT="${JAVA_OPT} -Xlog:gc*:file=${WOLFMQ_LOG_DIR}/gc_%p_%t.log:time,tags:filecount=5,filesize=30M"
+
+# map the running environment to JVM memory defaults. The per-process
+# WOLFMQ_*_XMS/XMX variables still override the profile (set them before starting).
+apply_env_profile()
+{
+    case "${WOLFMQ_ENV}" in
+        embedded)
+            WOLFMQ_BROKER_XMS="${WOLFMQ_BROKER_XMS:-128m}"
+            WOLFMQ_BROKER_XMX="${WOLFMQ_BROKER_XMX:-256m}"
+            WOLFMQ_REGISTRY_XMS="${WOLFMQ_REGISTRY_XMS:-64m}"
+            WOLFMQ_REGISTRY_XMX="${WOLFMQ_REGISTRY_XMX:-128m}"
+            ;;
+        develop)
+            WOLFMQ_BROKER_XMS="${WOLFMQ_BROKER_XMS:-512m}"
+            WOLFMQ_BROKER_XMX="${WOLFMQ_BROKER_XMX:-1g}"
+            WOLFMQ_REGISTRY_XMS="${WOLFMQ_REGISTRY_XMS:-128m}"
+            WOLFMQ_REGISTRY_XMX="${WOLFMQ_REGISTRY_XMX:-256m}"
+            ;;
+        docker)
+            # the container limit constrains the process, keep the footprint
+            # small and let the cgroup enforce the rest
+            WOLFMQ_BROKER_XMS="${WOLFMQ_BROKER_XMS:-512m}"
+            WOLFMQ_BROKER_XMX="${WOLFMQ_BROKER_XMX:-1g}"
+            WOLFMQ_REGISTRY_XMS="${WOLFMQ_REGISTRY_XMS:-128m}"
+            WOLFMQ_REGISTRY_XMX="${WOLFMQ_REGISTRY_XMX:-256m}"
+            ;;
+        benchmark)
+            WOLFMQ_BROKER_XMS="${WOLFMQ_BROKER_XMS:-2g}"
+            WOLFMQ_BROKER_XMX="${WOLFMQ_BROKER_XMX:-4g}"
+            WOLFMQ_REGISTRY_XMS="${WOLFMQ_REGISTRY_XMS:-512m}"
+            WOLFMQ_REGISTRY_XMX="${WOLFMQ_REGISTRY_XMX:-512m}"
+            ;;
+        production)
+            # the documented defaults: broker 8g/15g, registry 512m each
+            WOLFMQ_BROKER_XMS="${WOLFMQ_BROKER_XMS:-8g}"
+            WOLFMQ_BROKER_XMX="${WOLFMQ_BROKER_XMX:-15g}"
+            WOLFMQ_REGISTRY_XMS="${WOLFMQ_REGISTRY_XMS:-512m}"
+            WOLFMQ_REGISTRY_XMX="${WOLFMQ_REGISTRY_XMX:-512m}"
+            ;;
+        *)
+            error_exit "unknown environment: ${WOLFMQ_ENV}, valid: embedded, develop, production, docker, benchmark"
+            ;;
+    esac
+}
 
 # log to $WOLFMQ_LOG_DIR/$WOLFMQ_LOG_NAME.log when conf/logback.xml exists,
 # the console only shows WARN and ERROR, set WOLFMQ_CONSOLE_LEVEL to change it

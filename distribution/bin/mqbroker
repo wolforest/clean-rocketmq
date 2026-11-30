@@ -42,6 +42,12 @@ while [ $# -gt 0 ]; do
       config_path="$2"
       shift
       ;;
+    -e|--env)
+      [ $# -ge 2 ] || error_exit "option $1 needs a value"
+      WOLFMQ_ENV="$2"
+      other_args=${other_args}" "${1}" "${2}
+      shift
+      ;;
     *)
       other_args=${other_args}" "${1}
       ;;

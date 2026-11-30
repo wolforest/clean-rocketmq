@@ -52,11 +52,17 @@ running=`ps ax | grep java | grep -E " com\.(wolfmq\.broker\.Broker|wolfmq\.regi
 [ -n "$running" ] && error_exit "wolfmq is already running (pid: ${running}), stop it first: sh bin/mqshutdown broker && sh bin/mqshutdown registry"
 
 config_path=""
+env_args=""
 while [ $# -gt 0 ]; do
   case $1 in
     -p|--configPath)
       [ $# -ge 2 ] || error_exit "option $1 needs a config directory"
       config_path="$2"
+      shift
+      ;;
+    -e|--env)
+      [ $# -ge 2 ] || error_exit "option $1 needs a value"
+      env_args="${env_args} -e $2"
       shift
       ;;
     *)
@@ -78,7 +84,7 @@ esac
 #
 # Registry
 #
-nohup sh "${WOLFMQ_HOME}/bin/mqregistry" -p "${config_path}" > registry.out 2>&1 &
+nohup sh "${WOLFMQ_HOME}/bin/mqregistry" -p "${config_path}" ${env_args} > registry.out 2>&1 &
 registry_pid=$!
 
 # give the registry time to bind its port before the broker registers, and
@@ -89,7 +95,7 @@ kill -0 "$registry_pid" 2>/dev/null || error_exit "registry died on startup, see
 #
 # Broker
 #
-nohup sh "${WOLFMQ_HOME}/bin/mqbroker" -p "${config_path}" "$@" > broker.out 2>&1 &
+nohup sh "${WOLFMQ_HOME}/bin/mqbroker" -p "${config_path}" ${env_args} "$@" > broker.out 2>&1 &
 broker_pid=$!
 
 echo "Registry(pid ${registry_pid}) and Broker(pid ${broker_pid}) launched, config: ${config_path}"
