@@ -1,4 +1,4 @@
-package com.wolfmq.common.config.mode;
+package com.wolfmq.common.config.env;
 
 import com.wolfmq.common.config.base.Common;
 import java.io.Serializable;
