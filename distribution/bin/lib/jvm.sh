@@ -1,18 +1,16 @@
 #!/bin/sh
 
-# Shared environment of all wolfmq scripts: java, home directory, classpath and
-# the JVM launcher. It is sourced by the other scripts, do not run it directly.
+# JVM related operations: locate and lock the JDK, assemble the JVM options
+# from the environment profile, and run the JVM. It is sourced by the run
+# scripts (bin/lib/runbroker.sh, bin/lib/runserver.sh), do not run it
+# directly.
+
+. "$(cd "$(dirname "$0")" && pwd)/launcher.sh"
 
 # wolfmq and its dependencies are compiled with --enable-preview, so a release
 # can only run on the JDK it was compiled with.
 # Keep it in sync with java.version of the root pom.
 JAVA_MAJOR_VERSION_REQUIRED=21
-
-error_exit ()
-{
-    echo "ERROR: $1 !!" >&2
-    exit 1
-}
 
 find_java_home()
 {
@@ -57,22 +55,18 @@ check_java_version
 export JAVA_HOME
 export JAVA="$JAVA_HOME/bin/java"
 
-# the launcher scripts resolve WOLFMQ_HOME themselves, runserver.sh/runbroker.sh are found under bin/lib/
+# the run scripts live in bin/lib/, two levels below WOLFMQ_HOME; the
+# launchers already export WOLFMQ_HOME, this fallback covers a direct run of
+# the run scripts
 if [ -z "$WOLFMQ_HOME" ]; then
-    WOLFMQ_HOME=`cd "$(dirname "$0")/.." && pwd`
+    WOLFMQ_HOME=`cd "$(dirname "$0")/../.." && pwd`
 fi
-export WOLFMQ_HOME
-
 export BASE_DIR="$WOLFMQ_HOME"
-# only add the classpath once, env.sh is sourced by launcher and run script
+# only add the classpath once, jvm.sh is sourced by launcher and run script
 case ":${CLASSPATH}:" in
     *":${BASE_DIR}/conf:"*) ;;
     *) export CLASSPATH=".:${BASE_DIR}/conf:${BASE_DIR}/lib/*:${CLASSPATH}" ;;
 esac
-
-# logs of the processes: $WOLFMQ_LOG_DIR/<process>.log and the gc logs
-WOLFMQ_LOG_DIR="${WOLFMQ_LOG_DIR:-${HOME}/logs/wolfmq}"
-export WOLFMQ_LOG_DIR
 
 # running environment: embedded, develop, production, docker, benchmark
 # selected by the -e/--env option of the launchers, or exported by the operator

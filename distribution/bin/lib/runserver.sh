@@ -4,7 +4,7 @@
 #   sh runserver.sh <main class> [args]
 # Usually started by mqregistry.
 
-. "$(cd "$(dirname "$0")" && pwd)/env.sh"
+. "$(cd "$(dirname "$0")" && pwd)/jvm.sh"
 
 # the registry only keeps route metadata, so its heap and direct memory stay
 # small regardless of the environment profile (JAVA_OPT_EXT still overrides)

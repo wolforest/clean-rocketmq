@@ -1,9 +1,8 @@
 #!/bin/sh
 
-# Shared helpers of the wolfmq launcher scripts (mqbroker, mqregistry,
-# mqstart, mqshutdown). It carries no java checks, so mqshutdown can source
-# it even on a broken JDK. It is sourced by the other scripts, do not run it
-# directly.
+# Shared shell helpers of the wolfmq scripts (launchers, mqshutdown and the
+# run scripts). Pure POSIX shell, no java checks here — the JVM operations
+# live in jvm.sh. It is sourced by the other scripts, do not run it directly.
 
 error_exit ()
 {
@@ -11,8 +10,7 @@ error_exit ()
     exit 1
 }
 
-# logs of the processes: $WOLFMQ_LOG_DIR/<process>.log and the gc logs.
-# Keep this default in sync with env.sh.
+# logs of the processes: $WOLFMQ_LOG_DIR/<process>.log and the gc logs
 WOLFMQ_LOG_DIR="${WOLFMQ_LOG_DIR:-${HOME}/logs/wolfmq}"
 
 # resolve WOLFMQ_HOME from the given launcher path (follows symlinks) and

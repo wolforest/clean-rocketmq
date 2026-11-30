@@ -12,9 +12,10 @@
 # process list may belong to a different instance.
 
 GRACE_SECONDS="${WOLFMQ_SHUTDOWN_TIMEOUT:-30}"
-# same default as env.sh, so that mqshutdown also works when java is broken.
-# Keep this default in sync with env.sh.
-WOLFMQ_LOG_DIR="${WOLFMQ_LOG_DIR:-${HOME}/logs/wolfmq}"
+# pure shell helpers, no java checks — mqshutdown must also work when java
+# is broken
+_BIN=$(dirname "$(readlink -f "$0" 2>/dev/null || echo "$0")")
+. "$_BIN/lib/launcher.sh"
 
 # true if the process exists and has not exited yet
 is_running()

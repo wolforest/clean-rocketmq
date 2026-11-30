@@ -4,7 +4,7 @@
 #   sh runbroker.sh <main class> [args]
 # Usually started by mqbroker.
 
-. "$(cd "$(dirname "$0")" && pwd)/env.sh"
+. "$(cd "$(dirname "$0")" && pwd)/jvm.sh"
 
 # heap, direct memory, GC and OOM policy come from the environment profile,
 # JAVA_OPT_EXT still overrides them
