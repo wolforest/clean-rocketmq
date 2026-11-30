@@ -12,10 +12,6 @@
 
     <artifactId>wolfmq-store</artifactId>
 
-    <properties>
-        <mockito.version>5.14.2</mockito.version>
-    </properties>
-
     <dependencies>
         <dependency>
             <groupId>com.wolfmq</groupId>
