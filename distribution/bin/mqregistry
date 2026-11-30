@@ -5,7 +5,7 @@
 # The config directory holds registry.yml, default: $WOLFMQ_HOME/conf
 
 _BIN=$(dirname "$(readlink -f "$0" 2>/dev/null || echo "$0")")
-. "$_BIN/_common.sh"
+. "$_BIN/lib/launcher.sh"
 resolve_wolfmq_home "$0"
 
 # scan the arguments: -p is validated here and re-appended with its absolute

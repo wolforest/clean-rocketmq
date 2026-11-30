@@ -13,7 +13,7 @@
 # Stop: sh bin/mqshutdown broker && sh bin/mqshutdown registry
 
 _BIN=$(dirname "$(readlink -f "$0" 2>/dev/null || echo "$0")")
-. "$_BIN/_common.sh"
+. "$_BIN/lib/launcher.sh"
 resolve_wolfmq_home "$0"
 
 # refuse to start twice, the second broker would die on the ports of the first
