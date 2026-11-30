@@ -9,28 +9,27 @@ Build the release from the project root (the distribution needs the whole reacto
 
 ### Operating system tuning
 
-Before deploying brokers on Linux it is highly recommended to run **os.sh**,
+The store maps commitLog files into memory (1GB each). Before deploying brokers
+on Linux it is highly recommended to run **os.sh** once with root permission,
 which tunes the operating system for the mmap based store (open file limits,
-`vm.max_map_count`, page cache write back).
+`vm.max_map_count`, page cache write back):
 
   `sudo sh bin/os.sh`
 
 Notes:
 
-* Linux only, run it once with root permission
-* idempotent, settings are persisted in `/etc/sysctl.d/99-wolfmq.conf` and
-  `/etc/security/limits.conf`
-* the parameter settings are reference values, tune them for the host
+* Linux only, idempotent (running twice writes nothing twice)
+* settings are persisted in `/etc/sysctl.d/99-wolfmq.conf`, the open file
+  limits in `/etc/security/limits.conf`
+* reference values tuned for the mmap based store, adjust them for the host:
 
-### Operating system tuning
-
-The store maps commitLog files into memory (1GB each). Before deploying brokers on
-Linux it is recommended to check the following settings, reference values:
-
-* `vm.max_map_count = 655360` (many mapped files)
-* `vm.swappiness = 1`
-* `vm.dirty_background_ratio = 40`, `vm.dirty_ratio = 40`
-* open files: `ulimit -n 655350`
+  * `vm.max_map_count = 655360` (many mapped files)
+  * `vm.swappiness = 1`
+  * `vm.dirty_background_ratio = 50`, `vm.dirty_ratio = 50`
+  * `vm.dirty_writeback_centisecs = 360000` — throughput friendly write back,
+    but up to one hour of dirty pages can be lost on a power failure; lower it
+    (e.g. `3000` = 30 seconds) if that risk is not acceptable
+  * open files: `ulimit -n 655350`
 
 ### Start registry
 
@@ -60,6 +59,10 @@ Linux it is recommended to check the following settings, reference values:
 SIGTERM is sent first, the process gets 30 seconds
 (`WOLFMQ_SHUTDOWN_TIMEOUT`) to shut down gracefully, then it is killed.
 
+The launcher scripts write a pid file to `$WOLFMQ_LOG_DIR/<process>.pid`;
+mqshutdown prefers it (after validating the process) and falls back to
+matching the process list.
+
 ### Configuration
 
 The config directory holds the yml files, only the properties to override need to
@@ -82,10 +85,16 @@ Change with environment variables before starting:
 
 * `WOLFMQ_LOG_DIR`, `WOLFMQ_LOG_LEVEL` (INFO), `WOLFMQ_CONSOLE_LEVEL` (WARN)
 * run in the foreground with INFO on the console: `WOLFMQ_CONSOLE_LEVEL=INFO sh bin/mqbroker`
+* on `OutOfMemoryError` a heap dump is written to `$WOLFMQ_LOG_DIR/<process>.hprof`
 
 ### JVM options
 
-The defaults can be overridden or extended without editing the scripts:
+Heap sizes have per-process variables (Xms/Xmx):
+
+* `WOLFMQ_BROKER_XMS` (1g), `WOLFMQ_BROKER_XMX` (2g)
+* `WOLFMQ_REGISTRY_XMS`, `WOLFMQ_REGISTRY_XMX` (512m each)
+
+The other defaults can be overridden or extended without editing the scripts:
 
   `JAVA_OPT_EXT="-Xmx4g -XX:MaxDirectMemorySize=8g" nohup sh bin/mqbroker &`
 
