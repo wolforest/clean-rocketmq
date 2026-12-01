@@ -1,6 +1,5 @@
 package com.wolfmq.common.config.cli;
 
-import com.wolfmq.common.server.registry.RegistryUtils;
 import java.io.File;
 import java.io.Serializable;
 import java.net.URL;
