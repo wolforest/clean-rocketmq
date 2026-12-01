@@ -49,6 +49,9 @@ class DataVersionTest {
     void equals_sameValues() {
         DataVersion v1 = new DataVersion();
         DataVersion v2 = new DataVersion();
+        // the initial timestamp is the current time, two independent instances
+        // may straddle a millisecond, make the copy deterministic
+        v2.assign(v1);
         assertEquals(v1, v2);
     }
 
@@ -63,7 +66,9 @@ class DataVersionTest {
     @Test
     void hashCode_consistentWithEquals() {
         DataVersion v1 = new DataVersion();
+        // a deterministic copy of v1, see equals_sameValues
         DataVersion v2 = new DataVersion();
+        v2.assign(v1);
         assertEquals(v1.hashCode(), v2.hashCode());
     }
 
