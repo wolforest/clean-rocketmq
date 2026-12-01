@@ -17,7 +17,7 @@ _BIN=$(dirname "$(readlink -f "$0" 2>/dev/null || echo "$0")")
 resolve_wolfmq_home "$0"
 
 # refuse to start twice, the second broker would die on the ports of the first
-running=`ps ax | grep java | grep -E " com\.(wolfmq\.broker\.Broker|wolfmq\.registry\.Registry)( |$)" | grep -v grep | awk '{print $1}'`
+running=$(ps ax | grep java | grep -E " com\.(wolfmq\.broker\.Broker|wolfmq\.registry\.Registry)( |$)" | grep -v grep | awk '{print $1}')
 [ -n "$running" ] && error_exit "wolfmq is already running (pid: ${running}), stop it first: sh bin/mqshutdown broker && sh bin/mqshutdown registry"
 
 # scan the arguments: -e goes to both processes, -p is validated here and
@@ -60,7 +60,7 @@ done
 # make it fully qualified
 case "$config_path" in
   /*) ;;
-  *) config_path="`pwd`/${config_path}" ;;
+  *) config_path="$(pwd)/${config_path}" ;;
 esac
 
 #

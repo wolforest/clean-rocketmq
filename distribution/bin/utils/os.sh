@@ -22,9 +22,9 @@ error_exit ()
     exit 1
 }
 
-case "`uname`" in
+case "$(uname)" in
     Linux) ;;
-    *) error_exit "os.sh is for Linux, this is `uname`" ;;
+    *) error_exit "os.sh is for Linux, this is $(uname)" ;;
 esac
 
 [ "$(id -u)" = "0" ] || error_exit "run os.sh as root"
@@ -84,5 +84,5 @@ echo "---------------------------------------------------------------"
 sysctl vm.overcommit_memory vm.max_map_count vm.swappiness vm.zone_reclaim_mode
 sysctl vm.dirty_background_ratio vm.dirty_ratio
 sysctl vm.dirty_writeback_centisecs vm.page_cluster
-echo "ulimit -n: `ulimit -n`"
+echo "ulimit -n: $(ulimit -n)"
 echo "os tuning done, a login shell is required for the new open file limits."

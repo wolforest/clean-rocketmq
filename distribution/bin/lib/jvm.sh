@@ -18,7 +18,7 @@ find_java_home()
         return
     fi
 
-    case "`uname`" in
+    case "$(uname)" in
         Darwin)
             JAVA_HOME=$(/usr/libexec/java_home 2>/dev/null)
         ;;
@@ -30,9 +30,9 @@ find_java_home()
 
     # sdkman, jenv and some package managers put java on PATH without setting JAVA_HOME
     if [ ! -e "$JAVA_HOME/bin/java" ]; then
-        JAVA_ON_PATH=`command -v java 2>/dev/null`
+        JAVA_ON_PATH=$(command -v java 2>/dev/null)
         if [ -n "$JAVA_ON_PATH" ]; then
-            JAVA_ON_PATH=`readlink -f "$JAVA_ON_PATH" 2>/dev/null || echo "$JAVA_ON_PATH"`
+            JAVA_ON_PATH=$(readlink -f "$JAVA_ON_PATH" 2>/dev/null || echo "$JAVA_ON_PATH")
             JAVA_HOME=$(dirname "$(dirname "$JAVA_ON_PATH")")
         fi
     fi
@@ -44,8 +44,8 @@ find_java_home()
 
 check_java_version()
 {
-    JAVA_VERSION=`"$JAVA_HOME/bin/java" -version 2>&1 | head -1 | cut -d'"' -f2`
-    JAVA_MAJOR_VERSION=`echo "$JAVA_VERSION" | cut -d. -f1 | sed 's/[^0-9].*//'`
+    JAVA_VERSION=$("$JAVA_HOME/bin/java" -version 2>&1 | head -1 | cut -d'"' -f2)
+    JAVA_MAJOR_VERSION=$(echo "$JAVA_VERSION" | cut -d. -f1 | sed 's/[^0-9].*//')
 
     [ "$JAVA_MAJOR_VERSION" = "$JAVA_MAJOR_VERSION_REQUIRED" ] || error_exit "wolfmq needs JDK $JAVA_MAJOR_VERSION_REQUIRED, but ${JAVA_HOME:-JAVA_HOME} is java ${JAVA_VERSION:-unknown}. Please set JAVA_HOME to JDK $JAVA_MAJOR_VERSION_REQUIRED."
 }

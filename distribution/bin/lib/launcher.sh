@@ -35,6 +35,6 @@ resolve_wolfmq_home ()
     done
 
     PRG=$(readlink -f "$1" 2>/dev/null || echo "$1")
-    WOLFMQ_HOME=`cd "$(dirname "$PRG")/$up" && pwd` || error_exit "cannot resolve WOLFMQ_HOME from $1"
+    WOLFMQ_HOME=$(cd "$(dirname "$PRG")/$up" && pwd) || error_exit "cannot resolve WOLFMQ_HOME from $1"
     export WOLFMQ_HOME
 }

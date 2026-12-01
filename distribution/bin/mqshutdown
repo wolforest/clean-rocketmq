@@ -23,7 +23,7 @@ is_running()
     kill -0 "$1" 2>/dev/null || return 1
 
     # an exited process is still visible until its parent reaps it
-    state=`ps -o stat= -p "$1" 2>/dev/null`
+    state=$(ps -o stat= -p "$1" 2>/dev/null)
     case "$state" in
         Z*) return 1 ;;
     esac
@@ -61,7 +61,7 @@ esac
 pid=""
 pid_from_file=""
 if [ -f "$pid_file" ]; then
-    candidate=`cat "$pid_file" 2>/dev/null`
+    candidate=$(cat "$pid_file" 2>/dev/null)
     case "$candidate" in
         ''|*[!0-9]*) candidate="" ;;
     esac
@@ -74,7 +74,7 @@ fi
 # fallback: match the main class exactly, so that e.g. BrokerBootstrap is not
 # taken for Broker
 if [ -z "$pid" ]; then
-    pid=`ps ax | grep java | grep -E " ${main_class}( |$)" | grep -v grep | awk '{print $1}'`
+    pid=$(ps ax | grep java | grep -E " ${main_class}( |$)" | grep -v grep | awk '{print $1}')
 fi
 
 if [ -z "$pid" ] ; then
