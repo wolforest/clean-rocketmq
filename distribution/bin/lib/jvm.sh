@@ -23,7 +23,8 @@ find_java_home()
             JAVA_HOME=$(/usr/libexec/java_home 2>/dev/null)
         ;;
         *)
-            JAVA_HOME=$(dirname $(dirname $(readlink -f $(which javac) 2>/dev/null)))
+            JAVAC_PATH=$(command -v javac 2>/dev/null)
+            [ -n "$JAVAC_PATH" ] && JAVA_HOME=$(dirname "$(dirname "$(readlink -f "$JAVAC_PATH")")")
         ;;
     esac
 
@@ -32,7 +33,7 @@ find_java_home()
         JAVA_ON_PATH=`command -v java 2>/dev/null`
         if [ -n "$JAVA_ON_PATH" ]; then
             JAVA_ON_PATH=`readlink -f "$JAVA_ON_PATH" 2>/dev/null || echo "$JAVA_ON_PATH"`
-            JAVA_HOME=`dirname $(dirname "$JAVA_ON_PATH")`
+            JAVA_HOME=$(dirname "$(dirname "$JAVA_ON_PATH")")
         fi
     fi
 
@@ -103,6 +104,7 @@ JAVA_OPT="${JAVA_OPT} -XX:HeapDumpPath=${WOLFMQ_LOG_DIR}/${WOLFMQ_LOG_NAME:-wolf
 #   WOLFMQ_JIT_FLAGS                            startup vs throughput trade-off
 #   WOLFMQ_CONTAINER_FLAGS                      container quota awareness
 #   WOLFMQ_OOM_FLAGS                            OOM exit / heap dump policy
+# shellcheck disable=SC2034  # the profile outputs are consumed by the run scripts
 apply_env_profile()
 {
     case "${WOLFMQ_ENV}" in
