@@ -182,7 +182,7 @@ public class RegistryProcessor implements RpcProcessor {
         Integer timeout = null != requestHeader.getHeartbeatTimeoutMillis()
             ? requestHeader.getHeartbeatTimeoutMillis().intValue()
             : null;
-        storeInfo.setStoreIdleTimeout(timeout);
+        storeInfo.setStoreNotActiveTimeout(timeout);
         storeInfo.setEnableReplicaPromotion(requestHeader.getEnableActingMaster());
 
         storeInfo.setTopicInfo(body.getTopicConfigSerializeWrapper());
