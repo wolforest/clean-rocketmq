@@ -34,7 +34,7 @@ import lombok.extern.slf4j.Slf4j;
 
 @Slf4j
 public class StoreRegistry implements Lifecycle {
-    private static final long DEFAULT_STORE_IDLE_TIMEOUT = 120_000;
+    private static final long DEFAULT_STORE_NOT_ACTIVE_TIMEOUT = 120_000;
 
     private final RegistryConfig config;
     private final Route route;
@@ -362,9 +362,9 @@ public class StoreRegistry implements Lifecycle {
     }
 
     private void saveHealthInfo(StoreInfo store, TopicConfigSerializeWrapper topicInfo, Channel channel) {
-        long timeout = null != store.getStoreIdleTimeout()
-            ? store.getStoreIdleTimeout()
-            : DEFAULT_STORE_IDLE_TIMEOUT;
+        long timeout = null != store.getStoreNotActiveTimeout()
+            ? store.getStoreNotActiveTimeout()
+            : DEFAULT_STORE_NOT_ACTIVE_TIMEOUT;
         DataVersion version = null != topicInfo
             ? topicInfo.getDataVersion()
             : new DataVersion();
