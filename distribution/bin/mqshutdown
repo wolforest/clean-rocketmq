@@ -74,7 +74,7 @@ fi
 # fallback: match the main class exactly, so that e.g. BrokerBootstrap is not
 # taken for Broker
 if [ -z "$pid" ]; then
-    pid=$(ps ax | grep java | grep -E " ${main_class}( |$)" | grep -v grep | awk '{print $1}')
+    pid=$(pgrep -f " ${main_class}( |$)")
 fi
 
 if [ -z "$pid" ] ; then
@@ -85,13 +85,15 @@ if [ -z "$pid" ] ; then
 fi
 
 echo "The mq$1(${pid}) is running..."
-kill ${pid} || exit 1
+for p in ${pid}; do
+    kill "$p" || exit 1
+done
 echo "Send shutdown request to mq$1(${pid}) OK"
 
 # wait for the graceful shutdown
 if ! all_stopped "$pid"; then
     i=0
-    while [ $i -lt $GRACE_SECONDS ]; do
+    while [ "$i" -lt "$GRACE_SECONDS" ]; do
         all_stopped "$pid" && break
         sleep 1
         i=$((i + 1))
@@ -100,7 +102,9 @@ fi
 
 if ! all_stopped "$pid"; then
     echo "mq$1(${pid}) did not stop within ${GRACE_SECONDS}s, force kill it."
-    kill -9 ${pid}
+    for p in ${pid}; do
+        kill -9 "$p"
+    done
 
     # a process in uninterruptible sleep can ignore even SIGKILL, verify it
     sleep 1
