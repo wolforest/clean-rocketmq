@@ -31,6 +31,17 @@ Notes:
     (e.g. `3000` = 30 seconds) if that risk is not acceptable
   * open files: `ulimit -n 655350`
 
+### Cache utilities
+
+* `bin/utils/setcache.sh` — set the kernel free memory water marks:
+  `sudo sh bin/utils/setcache.sh 1` (GB). Sets `vm.min_free_kbytes` and keeps
+  `vm.swappiness = 1` in sync with os.sh. `vm.extra_free_kbytes` was removed
+  from the kernel, the argument is accepted but ignored.
+* `bin/utils/cleancache.sh` — drop the page cache once:
+  `sudo sh bin/utils/cleancache.sh`. It also drops the pages the mmap based
+  store keeps mapped, so the next reads hit the disk again — a manual,
+  last-resort operation, not part of any startup script.
+
 ### Quick start
 
   `sh bin/mqstart -e production`

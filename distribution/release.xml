@@ -10,7 +10,8 @@
 
     <fileSets>
         <fileSet>
-            <directory>../</directory>
+            <!-- the operational readme of the release (the project readme
+                 lives in the repository, not in the package) -->
             <includes>
                 <include>README.md</include>
             </includes>
@@ -33,9 +34,6 @@
             <includes>
                 <include>bin/**</include>
             </includes>
-            <excludes>
-                <exclude>bin/*.md</exclude>
-            </excludes>
             <fileMode>0755</fileMode>
         </fileSet>
     </fileSets>

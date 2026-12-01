@@ -4,4 +4,4 @@
 #   sh benchmark/commitlog.sh
 # The commitLogs are written to a temporary directory and are not removed afterwards.
 
-exec sh "$(cd "$(dirname "$0")" && pwd)/runclass.sh" com.wolfmq.store.domain.commitlog.benchmark.CommitLogManagerBenchmark "$@"
+exec sh "$(cd "$(dirname "$0")" && pwd)/../bin/lib/runclass.sh" com.wolfmq.store.domain.commitlog.benchmark.CommitLogManagerBenchmark "$@"

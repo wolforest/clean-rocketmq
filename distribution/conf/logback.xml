@@ -2,7 +2,7 @@
 <!--
   logback configuration of the wolfmq processes.
 
-  It is enabled by runserver.sh / runbroker.sh (see bin/env.sh), which pass:
+  It is enabled by runserver.sh / runbroker.sh (see bin/lib/jvm.sh), which pass:
     WOLFMQ_LOG_DIR         directory of the log files     default: ${user.home}/logs/wolfmq
     WOLFMQ_LOG_NAME        log file name without suffix   default: wolfmq (the launcher sets broker / registry)
     WOLFMQ_LOG_LEVEL       level written to the log file  default: INFO
