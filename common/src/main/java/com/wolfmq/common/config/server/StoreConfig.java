@@ -61,7 +61,7 @@ public class StoreConfig extends ServerIdentity {
      * Effective only if enableReplicaPromotion(enableSlaveActingMaster) is true
      * RocketMQ name: brokerNotActiveTimeoutMillis
      */
-    private int storeIdleTimeout = 10_000;
+    private int storeNotActiveTimeout = 10_000;
 
     private int registryHeartbeatInterval = 1_000;
     private int registryHeartbeatTimeout = 1_000;
