@@ -74,7 +74,7 @@ public class RouteCache implements Serializable {
 
     public void updateRoute(String topicName, RouteInfo routeInfo) {
         RouteInfo oldRoute = this.routeMap.get(topicName);
-        if (!oldRoute.isChanged(routeInfo) && isPublishInfoOk(topicName)) {
+        if (oldRoute != null && !oldRoute.isChanged(routeInfo) && isPublishInfoOk(topicName)) {
             return;
         }
 
