@@ -58,7 +58,7 @@ public class StoreConfig extends ServerIdentity {
     private int registerInterval = 30_000;
     /**
      * How long the broker will be considered as inactive by nameserver since last heartbeat.
-     * Effective only if enableSlaveActingMaster is true
+     * Effective only if enableReplicaPromotion(enableSlaveActingMaster) is true
      * RocketMQ name: brokerNotActiveTimeoutMillis
      */
     private int storeIdleTimeout = 10_000;

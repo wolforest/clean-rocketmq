@@ -30,7 +30,12 @@ public class RegisterBrokerRequestHeader implements CommandHeader {
     @CFNotNull
     private Long brokerId;
     /**
-     * 
+     * set by store:
+     *  if enableReplicaPromotion: StoreConfig.storeIdleTimeout
+     *  else: null
+     * reset by registry:
+     *  if not null: keep it
+     *  if null: StoreRegistry.DEFAULT_STORE_IDLE_TIMEOUT(120s)
      */
     @CFNullable
     private Long heartbeatTimeoutMillis;
