@@ -106,7 +106,7 @@ public class StoreRegister implements Lifecycle {
 
     private StoreInfo createStoreInfo(boolean oneway, boolean forceRegister) {
         Integer storeIdleTimeout = storeConfig.isEnableReplicaPromotion()
-            ? storeConfig.getStoreIdleTimeout()
+            ? storeConfig.getStoreNotActiveTimeout()
             : null;
 
         return StoreInfo.builder()
@@ -116,7 +116,7 @@ public class StoreRegister implements Lifecycle {
             .address(storeConfig.getHost() + ":" + storeConfig.getPort())
             .haAddress(storeConfig.getHost() + ":" + storeConfig.getHaPort())
 
-            .storeIdleTimeout(storeIdleTimeout)
+            .storeNotActiveTimeout(storeIdleTimeout)
             .registerTimeout(storeConfig.getRegisterTimeout())
             .heartbeatTimeout(storeConfig.getRegistryHeartbeatTimeout())
             .heartbeatInterval(storeConfig.getRegistryHeartbeatInterval())
