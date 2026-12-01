@@ -16,9 +16,9 @@ resolve_wolfmq_home "$0"
 # the loop is bounded by the original argument count, so the options appended
 # at the tail (for forwarding) are never consumed again
 config_path=""
-n=$#
+argc=$#
 i=0
-while [ $i -lt $n ]; do
+while [ $i -lt $argc ]; do
   case $1 in
     -p|--configPath)
       [ $# -ge 2 ] || error_exit "option $1 needs a config directory"
