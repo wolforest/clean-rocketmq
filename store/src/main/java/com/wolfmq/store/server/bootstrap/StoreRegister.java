@@ -105,6 +105,10 @@ public class StoreRegister implements Lifecycle {
     }
 
     private StoreInfo createStoreInfo(boolean oneway, boolean forceRegister) {
+        Integer storeIdleTimeout = storeConfig.isEnableReplicaPromotion()
+            ? storeConfig.getStoreIdleTimeout()
+            : null;
+
         return StoreInfo.builder()
             .clusterName(storeConfig.getCluster())
             .groupName(storeConfig.getGroup())
@@ -112,10 +116,11 @@ public class StoreRegister implements Lifecycle {
             .address(storeConfig.getHost() + ":" + storeConfig.getPort())
             .haAddress(storeConfig.getHost() + ":" + storeConfig.getHaPort())
 
-            .registerTimeout(storeConfig.getRegistryTimeout())
+            .storeIdleTimeout(storeIdleTimeout)
+            .registerTimeout(storeConfig.getRegisterTimeout())
             .heartbeatTimeout(storeConfig.getRegistryHeartbeatTimeout())
             .heartbeatInterval(storeConfig.getRegistryHeartbeatInterval())
-            .enableMasterElection(storeConfig.isEnableMasterElection())
+            .enableReplicaPromotion(storeConfig.isEnableReplicaPromotion())
             .registerType(oneway ? RequestType.ONEWAY : RequestType.SYNC)
             .forceRegister(forceRegister)
 

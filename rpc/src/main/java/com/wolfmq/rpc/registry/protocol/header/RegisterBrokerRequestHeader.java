@@ -29,6 +29,9 @@ public class RegisterBrokerRequestHeader implements CommandHeader {
     private String haServerAddr;
     @CFNotNull
     private Long brokerId;
+    /**
+     * 
+     */
     @CFNullable
     private Long heartbeatTimeoutMillis;
     @CFNullable

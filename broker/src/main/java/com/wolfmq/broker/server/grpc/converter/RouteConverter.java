@@ -6,7 +6,6 @@ import apache.rocketmq.v2.Broker;
 import apache.rocketmq.v2.Code;
 import apache.rocketmq.v2.Endpoints;
 import apache.rocketmq.v2.MessageQueue;
-import apache.rocketmq.v2.MessageType;
 import apache.rocketmq.v2.Permission;
 import apache.rocketmq.v2.QueryAssignmentRequest;
 import apache.rocketmq.v2.QueryAssignmentResponse;
@@ -21,6 +20,7 @@ import com.wolfmq.common.server.registry.GroupInfo;
 import com.wolfmq.common.server.registry.route.QueueInfo;
 import com.wolfmq.common.server.registry.route.RouteInfo;
 import com.wolfmq.rpc.common.grpc.response.ResponseBuilder;
+import com.wolfmq.common.domain.message.enums.MessageType;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
@@ -34,18 +34,49 @@ public class RouteConverter {
         boolean fifo,
         QueryAssignmentRequest request
     ) {
+        if (routeInfo == null) {
+            return buildEmptyAssignmentResponse(topicNotFoundStatus(request.getTopic()));
+        }
+
         List<Assignment> assignmentList = getAssignmentList(routeInfo, fifo, request);
         return buildAssignmentResponse(assignmentList);
     }
 
     public static QueryRouteResponse toRouteResponse(
         RouteInfo routeInfo,
-        com.wolfmq.common.domain.message.enums.MessageType messageType,
+        MessageType messageType,
         QueryRouteRequest request
     ) {
+        if (routeInfo == null) {
+            return buildEmptyRouteResponse(topicNotFoundStatus(request.getTopic()));
+        }
+
         Map<String, Map<Long, Broker>> brokerMap = buildBrokerMap(routeInfo);
         List<MessageQueue> queueList = generateQueueList(routeInfo, messageType, request, brokerMap);
         return buildRouteResponse(queueList);
+    }
+
+    private static String topicNotFoundMessage(Resource topic) {
+        return "topic not found: " + topic.getName();
+    }
+
+    private static QueryAssignmentResponse buildEmptyAssignmentResponse(Status status) {
+        return QueryAssignmentResponse.newBuilder()
+            .setStatus(status)
+            .build();
+    }
+
+    private static Status topicNotFoundStatus(Resource topic) {
+        return ResponseBuilder.getInstance().buildStatus(
+            Code.TOPIC_NOT_FOUND,
+            topicNotFoundMessage(topic)
+        );
+    }
+
+    private static QueryRouteResponse buildEmptyRouteResponse(Status status) {
+        return QueryRouteResponse.newBuilder()
+            .setStatus(status)
+            .build();
     }
 
     private static List<Assignment> getAssignmentList(
@@ -166,7 +197,7 @@ public class RouteConverter {
 
     private static List<MessageQueue> generateQueueList(
         RouteInfo routeInfo,
-        com.wolfmq.common.domain.message.enums.MessageType topicMessageType,
+        MessageType topicMessageType,
         QueryRouteRequest request,
         Map<String, Map<Long, Broker>> brokerMap
     ) {
@@ -180,7 +211,7 @@ public class RouteConverter {
 
     private static void parseQueueData(
         QueueInfo queueData,
-        com.wolfmq.common.domain.message.enums.MessageType topicMessageType,
+        MessageType topicMessageType,
         QueryRouteRequest request,
         Map<String, Map<Long, Broker>> brokerMap,
         List<MessageQueue> queueList
@@ -199,7 +230,7 @@ public class RouteConverter {
     private static List<MessageQueue> generateQueue(
         QueueInfo queueData,
         Resource topic,
-        com.wolfmq.common.domain.message.enums.MessageType messageType,
+        MessageType messageType,
         Broker broker
     ) {
         List<MessageQueue> messageQueueList = new ArrayList<>();
@@ -228,7 +259,7 @@ public class RouteConverter {
     private static void addReadOnlyQueue(
         List<MessageQueue> messageQueueList,
         Resource topic,
-        com.wolfmq.common.domain.message.enums.MessageType messageType,
+        MessageType messageType,
         Broker broker,
         int num
     ) {
@@ -249,7 +280,7 @@ public class RouteConverter {
     private static void addWriteOnlyQueue(
         List<MessageQueue> messageQueueList,
         Resource topic,
-        com.wolfmq.common.domain.message.enums.MessageType messageType,
+        MessageType messageType,
         Broker broker,
         int num
     ) {
@@ -267,7 +298,7 @@ public class RouteConverter {
     private static void addReadWriteQueue(
         List<MessageQueue> messageQueueList,
         Resource topic,
-        com.wolfmq.common.domain.message.enums.MessageType messageType,
+        MessageType messageType,
         Broker broker,
         int num
     ) {
@@ -282,19 +313,19 @@ public class RouteConverter {
         }
     }
 
-    public static List<MessageType> toTypeList(com.wolfmq.common.domain.message.enums.MessageType type) {
+    public static List<apache.rocketmq.v2.MessageType> toTypeList(MessageType type) {
         return switch (type) {
-            case NORMAL -> Collections.singletonList(MessageType.NORMAL);
-            case FIFO -> Collections.singletonList(MessageType.FIFO);
-            case TRANSACTION -> Collections.singletonList(MessageType.TRANSACTION);
-            case DELAY -> Collections.singletonList(MessageType.DELAY);
+            case NORMAL -> Collections.singletonList(apache.rocketmq.v2.MessageType.NORMAL);
+            case FIFO -> Collections.singletonList(apache.rocketmq.v2.MessageType.FIFO);
+            case TRANSACTION -> Collections.singletonList(apache.rocketmq.v2.MessageType.TRANSACTION);
+            case DELAY -> Collections.singletonList(apache.rocketmq.v2.MessageType.DELAY);
             case MIXED -> Arrays.asList(
-                MessageType.NORMAL,
-                MessageType.FIFO,
-                MessageType.DELAY,
-                MessageType.TRANSACTION
+                apache.rocketmq.v2.MessageType.NORMAL,
+                apache.rocketmq.v2.MessageType.FIFO,
+                apache.rocketmq.v2.MessageType.DELAY,
+                apache.rocketmq.v2.MessageType.TRANSACTION
             );
-            default -> Collections.singletonList(MessageType.MESSAGE_TYPE_UNSPECIFIED);
+            default -> Collections.singletonList(apache.rocketmq.v2.MessageType.MESSAGE_TYPE_UNSPECIFIED);
         };
     }
 

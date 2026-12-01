@@ -89,6 +89,9 @@ public class DefaultRegistryClient implements RegistryClient {
         return registryManager.getRegistryList();
     }
 
+    /**
+     * @todo add register lock
+     */
     @Override
     public List<RegisterStoreResult>  registerStore(StoreInfo storeInfo) {
         return storeRegister.registerStore(storeInfo);

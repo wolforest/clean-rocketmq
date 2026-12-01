@@ -34,7 +34,7 @@ import lombok.extern.slf4j.Slf4j;
 
 @Slf4j
 public class StoreRegistry implements Lifecycle {
-    private static final long DEFAULT_BROKER_CHANNEL_EXPIRED_TIME = 120 * 1000;
+    private static final long DEFAULT_STORE_IDLE_TIMEOUT = 120_000;
 
     private final RegistryConfig config;
     private final Route route;
@@ -153,7 +153,7 @@ public class StoreRegistry implements Lifecycle {
             storeInfo.getZoneName(),
             storeInfo.getClusterName(),
             storeInfo.getGroupName(),
-            storeInfo.isEnableMasterElection()
+            storeInfo.isEnableReplicaPromotion()
         );
     }
 
@@ -261,7 +261,7 @@ public class StoreRegistry implements Lifecycle {
 
     private boolean isPrimarySlave(StoreInfo store, GroupInfo group) {
         return  MQConstants.MASTER_ID != store.getGroupNo()
-            && null == store.getEnableMasterElection()
+            && !store.isEnableReplicaPromotion()
             && store.getGroupNo() == group.getMinNo();
     }
 
@@ -319,7 +319,7 @@ public class StoreRegistry implements Lifecycle {
             }
 
             Topic topic = entry.getValue();
-            if (isPrimarySlave && store.isEnableMasterElection()) {
+            if (isPrimarySlave && store.isEnableReplicaPromotion()) {
                 topic.setPerm(topic.getPerm() & (~PermName.PERM_WRITE));
             }
 
@@ -362,9 +362,9 @@ public class StoreRegistry implements Lifecycle {
     }
 
     private void saveHealthInfo(StoreInfo store, TopicConfigSerializeWrapper topicInfo, Channel channel) {
-        long timeout = null != store.getRegisterTimeout()
-            ? store.getRegisterTimeout()
-            : DEFAULT_BROKER_CHANNEL_EXPIRED_TIME;
+        long timeout = null != store.getStoreIdleTimeout()
+            ? store.getStoreIdleTimeout()
+            : DEFAULT_STORE_IDLE_TIMEOUT;
         DataVersion version = null != topicInfo
             ? topicInfo.getDataVersion()
             : new DataVersion();

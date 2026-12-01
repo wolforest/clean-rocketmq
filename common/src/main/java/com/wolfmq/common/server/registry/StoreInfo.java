@@ -15,12 +15,15 @@ import lombok.experimental.SuperBuilder;
 @AllArgsConstructor
 public class StoreInfo extends ServerInfo {
     private String haAddress;
-    private Boolean enableMasterElection;
+    private Boolean enableReplicaPromotion;
 
     private TopicConfigSerializeWrapper topicInfo;
     private List<String> filterList;
 
     private Integer registerTimeout;
+    private Integer heartbeatTimeout;
+    private Integer storeIdleTimeout;
+
     @Builder.Default
     private RequestType registerType = RequestType.SYNC;
     @Builder.Default
@@ -34,8 +37,8 @@ public class StoreInfo extends ServerInfo {
         this.address = address;
     }
 
-    public boolean isEnableMasterElection() {
-        return enableMasterElection != null && enableMasterElection;
+    public boolean isEnableReplicaPromotion() {
+        return enableReplicaPromotion != null && enableReplicaPromotion;
     }
 
     public boolean isOneway() {

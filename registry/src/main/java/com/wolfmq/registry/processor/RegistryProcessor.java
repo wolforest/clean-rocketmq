@@ -119,7 +119,7 @@ public class RegistryProcessor implements RpcProcessor {
     }
 
     private String getGroupName(RouteInfo routeInfo) {
-        QueueInfo first = routeInfo.getQueueDatas().get(0);
+        QueueInfo first = routeInfo.getQueueDatas().getFirst();
         if (first == null) {
             return null;
         }
@@ -182,9 +182,8 @@ public class RegistryProcessor implements RpcProcessor {
         Integer timeout = null != requestHeader.getHeartbeatTimeoutMillis()
             ? requestHeader.getHeartbeatTimeoutMillis().intValue()
             : null;
-        storeInfo.setHeartbeatTimeout(timeout);
-        storeInfo.setRegisterTimeout(timeout);
-        storeInfo.setEnableMasterElection(requestHeader.getEnableActingMaster());
+        storeInfo.setStoreIdleTimeout(timeout);
+        storeInfo.setEnableReplicaPromotion(requestHeader.getEnableActingMaster());
 
         storeInfo.setTopicInfo(body.getTopicConfigSerializeWrapper());
         storeInfo.setFilterList(body.getFilterServerList());

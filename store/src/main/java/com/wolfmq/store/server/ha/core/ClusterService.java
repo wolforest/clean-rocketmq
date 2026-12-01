@@ -7,6 +7,7 @@ import com.wolfmq.common.config.server.StoreConfig;
 import com.wolfmq.store.server.bootstrap.StoreRegister;
 import java.util.concurrent.ScheduledExecutorService;
 import java.util.concurrent.TimeUnit;
+import lombok.extern.slf4j.Slf4j;
 
 /**
  * cluster service:
@@ -19,6 +20,7 @@ import java.util.concurrent.TimeUnit;
  *   - handshake
  *   - syn metadata
  */
+@Slf4j
 public class ClusterService implements Lifecycle {
     private final StoreConfig storeConfig;
     private final StoreRegister storeRegister;
@@ -62,7 +64,11 @@ public class ClusterService implements Lifecycle {
             return;
         }
 
-        storeRegister.registerStore(true, false, true);
+        try {
+            storeRegister.registerStore(true, false, true);
+        } catch (Exception e) {
+            log.error("Failed to register store", e);
+        }
     }
 
     private void unregisterStore() {
@@ -96,7 +102,7 @@ public class ClusterService implements Lifecycle {
             return;
         }
 
-        int interval = Math.min(storeConfig.getRegistryInterval(), 60_000);
+        int interval = Math.min(storeConfig.getRegisterInterval(), 60_000);
         interval = Math.max(interval, 10_000);
 
         registerScheduler.scheduleAtFixedRate(

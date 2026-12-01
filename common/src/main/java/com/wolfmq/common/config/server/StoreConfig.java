@@ -51,8 +51,18 @@ public class StoreConfig extends ServerIdentity {
     private boolean fetchRegistryAddressByHttp = false;
     private boolean enableRegistryHeartbeat = false;
     private int fetchRegistryAddressInterval = 60 * 1000;
-    private int registryTimeout = 24_000;
-    private int registryInterval = 30_000;
+
+    // register request timeout
+    private int registerTimeout = 24_000;
+    // should > 10_000 && < 60_000
+    private int registerInterval = 30_000;
+    /**
+     * How long the broker will be considered as inactive by nameserver since last heartbeat.
+     * Effective only if enableSlaveActingMaster is true
+     * RocketMQ name: brokerNotActiveTimeoutMillis
+     */
+    private int storeIdleTimeout = 10_000;
+
     private int registryHeartbeatInterval = 1_000;
     private int registryHeartbeatTimeout = 1_000;
 
@@ -82,7 +92,16 @@ public class StoreConfig extends ServerIdentity {
 
     private boolean enableHA = false;
     private String masterAddress;
-    private boolean enableMasterElection = false;
+    /**
+     * Slave will act master when failover.
+     * For example, if master down, timer or transaction message
+     * which is expired in slave will put to master.
+     * master of the same process in broker container mode
+     * or other masters in cluster when enableFailoverRemotingActing is true.
+     * when enableReplicaPromotion is true.
+     * RocketMQ name: enableSlaveActingMaster
+     */
+    private boolean enableReplicaPromotion = false;
 
     private boolean refreshMasterAddress = false;
     private boolean refreshHaAddress = false;
