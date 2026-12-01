@@ -22,7 +22,7 @@ public class StoreInfo extends ServerInfo {
 
     private Integer registerTimeout;
     private Integer heartbeatTimeout;
-    private Integer storeIdleTimeout;
+    private Integer storeNotActiveTimeout;
 
     @Builder.Default
     private RequestType registerType = RequestType.SYNC;
