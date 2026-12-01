@@ -25,13 +25,6 @@
 
         <fileSet>
             <includes>
-                <include>benchmark/*</include>
-            </includes>
-            <fileMode>0755</fileMode>
-        </fileSet>
-
-        <fileSet>
-            <includes>
                 <include>bin/**</include>
             </includes>
             <fileMode>0755</fileMode>

@@ -139,8 +139,8 @@ Note: every message encoding thread holds a direct buffer of `maxRequestSize`
 
 ### Benchmark
 
-  `sh benchmark/insert.sh` — write throughput of one commitLog, single/multi thread
-  `sh benchmark/commitlog.sh` — commitLog shards: 1 against 2/5/10 shards
+  `sh bin/benchmark/insert.sh` — write throughput of one commitLog, single/multi thread
+  `sh bin/benchmark/commitlog.sh` — commitLog shards: 1 against 2/5/10 shards
 
 ### Troubleshooting
 
