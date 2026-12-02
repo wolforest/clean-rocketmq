@@ -62,10 +62,7 @@ done
 [ -z "$config_path" ] && config_path="${WOLFMQ_HOME}/conf"
 
 # make it fully qualified
-case "$config_path" in
-  /*) ;;
-  *) config_path="$(pwd)/${config_path}" ;;
-esac
+config_path=$(absolute_path "$config_path")
 
 # refuse to start twice, the second broker would die on the ports of the first
 running=$(pgrep -f ' com\.(wolfmq\.broker\.Broker|wolfmq\.registry\.Registry)( |$)')

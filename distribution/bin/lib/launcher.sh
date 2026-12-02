@@ -148,3 +148,14 @@ resolve_wolfmq_home()
     WOLFMQ_HOME=$(cd "$(dirname "$PRG")/$parent" && pwd) || error_exit "cannot resolve WOLFMQ_HOME from $1"
     export WOLFMQ_HOME
 }
+
+# echo the given path in its absolute form: a relative path gets the current
+# working directory prepended, an absolute path is returned unchanged
+#   config_path=$(absolute_path "$config_path")
+absolute_path()
+{
+    case "$1" in
+        /*) printf '%s' "$1" ;;
+        *) printf '%s' "$(pwd)/$1" ;;
+    esac
+}

@@ -52,10 +52,7 @@ done
 [ -z "$config_path" ] && config_path="${WOLFMQ_HOME}/conf"
 
 # make it fully qualified
-case "$config_path" in
-  /*) ;;
-  *) config_path="$(pwd)/${config_path}" ;;
-esac
+config_path=$(absolute_path "$config_path")
 
 [ -d "$config_path" ] || error_exit "config directory does not exist: ${config_path}"
 
