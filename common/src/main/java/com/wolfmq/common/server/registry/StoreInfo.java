@@ -22,6 +22,7 @@ public class StoreInfo extends ServerInfo {
 
     private Integer registerTimeout;
     private Integer heartbeatTimeout;
+
     private Integer storeNotActiveTimeout;
 
     @Builder.Default
