@@ -32,6 +32,7 @@ public class ClusterTest extends ApiBaseTest {
     public void testGetClusterInfoWork() {
         ClusterInfo clusterInfo = BrokerManager.getClusterInfo();
         if (clusterInfo == null) {
+            LOG.error("Can not connect to Server, Skill Test.");
             return;
         }
 

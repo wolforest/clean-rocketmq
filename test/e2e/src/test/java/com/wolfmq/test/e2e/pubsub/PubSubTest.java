@@ -81,6 +81,7 @@ public class PubSubTest extends ApiBaseTest {
     @Test
     public void testSendOk() {
         if (producer == null) {
+            LOG.error("Can not connect to Server, Skill Test.");
             return;
         }
 
