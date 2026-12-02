@@ -1,6 +1,6 @@
 package com.wolfmq.common.monitor.metrics;
 
-import com.wolfmq.common.monitor.Labels;
+import com.wolfmq.common.monitor.telemetry.Labels;
 import java.util.function.LongSupplier;
 
 public class NoopMetricsRecorder implements MetricsRecorder {

@@ -1,4 +1,4 @@
-package com.wolfmq.common.monitor;
+package com.wolfmq.common.monitor.telemetry;
 
 import java.io.Serializable;
 import java.util.HashMap;
