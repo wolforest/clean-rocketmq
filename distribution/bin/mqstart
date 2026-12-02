@@ -19,63 +19,66 @@ resolve_wolfmq_home "$0"
 #===========================================================================================
 # argument scan
 #===========================================================================================
-#   -e <env>      remembered in $env_args and forwarded to both processes, also
-#                 exported as WOLFMQ_ENV so the JVM profiles pick it up
-#   -p <dir>      captured in $config_path (validated here, absolutized below)
-#   everything else is broker-only and is rotated to the tail of "$@" so it is
-#   forwarded to the broker below
+# scan the arguments and set three globals as side effects:
+#   config_path   the -p value (validated here, absolutized by the caller)
+#   env_args      the forwarded "-e <env>" pair
+#   broker_args   the options to forward to the broker, one per line: the
+#                 broker-only options first, then the -e pair
 #
-# the loop is bounded by the original argument count ($argc): the scan rotates
-# consumed options to the tail, they must never be scanned twice
+# the loop is bounded by the original argument count ($argc): the scan
+# rotates consumed options to the tail, they must never be scanned twice.
+# call it directly, not in a command substitution — the side effects must
+# not run in a subshell
+scan_arguments()
+{
+    argc=$#
+    i=0
+    while [ $i -lt $argc ]; do
+        case $1 in
+            -h|--help)
+                echo "Usage: sh mqstart [-e <env>] [-p <config directory>] [broker options]"
+                echo "  -e <env>    running environment for both processes: embedded, develop, production (default), docker, benchmark"
+                echo "  -p <dir>    config directory holding broker.yml, store.yml and registry.yml (default: \$WOLFMQ_HOME/conf)"
+                echo "  [options]   broker options, forwarded to bin/mqbroker"
+                echo "  stop again: sh bin/mqshutdown broker && sh bin/mqshutdown registry"
+                exit 0
+                ;;
+            -p|--configPath)
+                [ $# -ge 2 ] || error_exit "option $1 needs a config directory"
+                config_path=$2
+                shift 2
+                i=$((i + 2))
+                ;;
+            -e|--env)
+                [ $# -ge 2 ] || error_exit "option $1 needs a value"
+                WOLFMQ_ENV=$2
+                export WOLFMQ_ENV
+                env_args="${env_args} -e $2"
+                set -- "$@" "$1" "$2"
+                shift 2
+                i=$((i + 2))
+                ;;
+            *)
+                set -- "$@" "$1"
+                shift
+                i=$((i + 1))
+                ;;
+        esac
+    done
 
-config_path=""
-env_args=""
-argc=$#
-i=0
-while [ $i -lt $argc ]; do
-  case $1 in
-    -h|--help)
-      echo "Usage: sh mqstart [-e <env>] [-p <config directory>] [broker options]"
-      echo "  -e <env>    running environment for both processes: embedded, develop, production (default), docker, benchmark"
-      echo "  -p <dir>    config directory holding broker.yml, store.yml and registry.yml (default: \$WOLFMQ_HOME/conf)"
-      echo "  [options]   broker options, forwarded to bin/mqbroker"
-      echo "  stop again: sh bin/mqshutdown broker && sh bin/mqshutdown registry"
-      exit 0
-      ;;
-    -p|--configPath)
-      [ $# -ge 2 ] || error_exit "option $1 needs a config directory"
-      config_path=$2
-      shift 2
-      i=$((i + 2))
-      ;;
-    -e|--env)
-      [ $# -ge 2 ] || error_exit "option $1 needs a value"
-      WOLFMQ_ENV=$2
-      export WOLFMQ_ENV
-      env_args="${env_args} -e $2"
-      set -- "$@" "$1" "$2"
-      shift 2
-      i=$((i + 2))
-      ;;
-    *)
-      set -- "$@" "$1"
-      shift
-      i=$((i + 1))
-      ;;
-  esac
-done
+    # the remaining (rotated) arguments are the broker forwarding list
+    broker_args=$(printf '%s\n' "$@")
+}
 
 #===========================================================================================
 # pre-flight checks
 #===========================================================================================
-[ -z "$config_path" ] && config_path="${WOLFMQ_HOME}/conf"
-
-# make it fully qualified
-config_path=$(absolute_path "$config_path")
-
 # refuse to start twice, the second broker would die on the ports of the first
-running=$(pgrep -f ' com\.(wolfmq\.broker\.Broker|wolfmq\.registry\.Registry)( |$)')
-[ -n "$running" ] && error_exit "wolfmq is already running (pid: ${running}), stop it first: sh bin/mqshutdown broker && sh bin/mqshutdown registry"
+check_not_already_running()
+{
+    running=$(pgrep -f ' com\.(wolfmq\.broker\.Broker|wolfmq\.registry\.Registry)( |$)')
+    [ -n "$running" ] && error_exit "wolfmq is already running (pid: ${running}), stop it first: sh bin/mqshutdown broker && sh bin/mqshutdown registry"
+}
 
 #===========================================================================================
 # start
@@ -83,22 +86,51 @@ running=$(pgrep -f ' com\.(wolfmq\.broker\.Broker|wolfmq\.registry\.Registry)( |
 # the registry first, the broker afterwards: the broker registers at the
 # registry while starting up
 
-# env_args intentionally word-splits into the two forwarded options (-e and its value);
-# POSIX sh has no arrays
+# env_args intentionally word-splits into the two forwarded options (-e and
+# its value); POSIX sh has no arrays
 # shellcheck disable=SC2086
-nohup sh "${WOLFMQ_HOME}/bin/mqregistry" -p "${config_path}" ${env_args} > registry.out 2>&1 &
-registry_pid=$!
+start_registry()
+{
+    nohup sh "${WOLFMQ_HOME}/bin/mqregistry" -p "${config_path}" ${env_args} > registry.out 2>&1 &
+    registry_pid=$!
 
-# give the registry time to bind its port before the broker registers, and
-# detect a registry that died instantly (e.g. port already in use)
-sleep 2
-kill -0 "$registry_pid" 2>/dev/null || error_exit "registry died on startup, see registry.out"
+    # give the registry time to bind its port before the broker registers, and
+    # detect a registry that died instantly (e.g. port already in use)
+    sleep 2
+    kill -0 "$registry_pid" 2>/dev/null || error_exit "registry died on startup, see registry.out"
+}
 
-nohup sh "${WOLFMQ_HOME}/bin/mqbroker" -p "${config_path}" "$@" > broker.out 2>&1 &
-broker_pid=$!
+start_broker()
+{
+    nohup sh "${WOLFMQ_HOME}/bin/mqbroker" -p "${config_path}" "$@" > broker.out 2>&1 &
+    broker_pid=$!
+}
 
 #===========================================================================================
-# report
+# main
 #===========================================================================================
+scan_arguments "$@"
+
+[ -z "$config_path" ] && config_path="${WOLFMQ_HOME}/conf"
+
+# make it fully qualified
+config_path=$(absolute_path "$config_path")
+
+check_not_already_running
+
+# the forwarding list is newline separated (one option per line, see
+# scan_arguments); split it back into positional parameters so that "$@"
+# keeps every option as one word — a space inside an option survives, only
+# an embedded newline would split, which is not a realistic option value
+broker_ifs=$IFS
+IFS="
+"
+# shellcheck disable=SC2086
+set -- $broker_args
+IFS=$broker_ifs
+
+start_registry
+start_broker "$@"
+
 echo "Registry(pid ${registry_pid}) and Broker(pid ${broker_pid}) launched, config: ${config_path}"
 echo "logs: ${WOLFMQ_LOG_DIR}, console output: registry.out / broker.out"
