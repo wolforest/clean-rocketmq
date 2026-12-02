@@ -44,8 +44,8 @@ public class StoreConfig extends ServerIdentity {
     private int permission = PermName.PERM_READ | PermName.PERM_WRITE;
 
 
+    private boolean enableStoreRegister = true;
     private String registryAddress = "127.0.0.1:9876";
-    //private String registryAddress = System.getProperty(RegistryUtils.NAMESRV_ADDR_PROPERTY, System.getenv(RegistryUtils.NAMESRV_ADDR_ENV));
 
     private boolean fetchRegistryAddressByDns = false;
     private boolean fetchRegistryAddressByHttp = false;

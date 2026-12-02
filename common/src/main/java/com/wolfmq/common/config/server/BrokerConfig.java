@@ -15,6 +15,7 @@ import com.wolfmq.common.config.network.GrpcConfig;
 import com.wolfmq.common.config.network.RpcClientConfig;
 import com.wolfmq.common.config.network.RpcServerConfig;
 import com.wolfmq.common.server.registry.RegistryUtils;
+import java.io.File;
 import java.io.Serializable;
 import java.net.InetSocketAddress;
 import java.net.SocketAddress;
@@ -28,6 +29,8 @@ import lombok.extern.slf4j.Slf4j;
 public class BrokerConfig extends ServerIdentity implements Serializable {
     private String host = NetworkUtil.getLocalAddress();
     private Integer port = ConfigAttribute.GRPC_PORT;
+
+    private String rootDir = System.getProperty("user.home") + File.separator + "mq";
 
     private boolean enableGrpc = true;
     private boolean enableRpc = false;
