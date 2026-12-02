@@ -2,8 +2,8 @@
 
 # JVM related operations: locate and lock the JDK, assemble the JVM options
 # from the environment profile, and run the JVM. It is sourced by the run
-# scripts (bin/lib/runbroker.sh, bin/lib/runserver.sh), do not run it
-# directly.
+# scripts (bin/lib/runbroker.sh, bin/lib/runserver.sh, bin/lib/runclass.sh),
+# do not run it directly.
 
 . "$(cd "$(dirname "$0")" && pwd)/launcher.sh"
 
@@ -14,9 +14,7 @@ JAVA_MAJOR_VERSION_REQUIRED=21
 
 find_java_home()
 {
-    if [ -e "$JAVA_HOME/bin/java" ]; then
-        return
-    fi
+    [ -e "$JAVA_HOME/bin/java" ] && return
 
     case "$(uname)" in
         Darwin)
@@ -29,17 +27,18 @@ find_java_home()
     esac
 
     # sdkman, jenv and some package managers put java on PATH without setting JAVA_HOME
-    if [ ! -e "$JAVA_HOME/bin/java" ]; then
-        JAVA_ON_PATH=$(command -v java 2>/dev/null)
-        if [ -n "$JAVA_ON_PATH" ]; then
-            JAVA_ON_PATH=$(readlink -f "$JAVA_ON_PATH" 2>/dev/null || echo "$JAVA_ON_PATH")
-            JAVA_HOME=$(dirname "$(dirname "$JAVA_ON_PATH")")
-        fi
+    JAVA_ON_PATH=$(command -v java 2>/dev/null)
+    if [ -n "$JAVA_ON_PATH" ]; then
+        JAVA_ON_PATH=$(readlink -f "$JAVA_ON_PATH" 2>/dev/null || echo "$JAVA_ON_PATH")
+        JAVA_ON_PATH=$(dirname "$(dirname "$JAVA_ON_PATH")")
     fi
 
-    [ ! -e "$JAVA_HOME/bin/java" ] && JAVA_HOME=$HOME/jdk/java
-    [ ! -e "$JAVA_HOME/bin/java" ] && JAVA_HOME=/usr/java
-    [ -e "$JAVA_HOME/bin/java" ] || error_exit "Please set the JAVA_HOME variable in your environment, wolfmq needs JDK $JAVA_MAJOR_VERSION_REQUIRED!"
+    # pick the first candidate that really holds a java binary
+    for JAVA_HOME in "$JAVA_HOME" "$JAVA_ON_PATH" "$HOME/jdk/java" /usr/java; do
+        [ -e "$JAVA_HOME/bin/java" ] && return
+    done
+
+    error_exit "Please set the JAVA_HOME variable in your environment, wolfmq needs JDK $JAVA_MAJOR_VERSION_REQUIRED!"
 }
 
 check_java_version()
@@ -61,7 +60,7 @@ export JAVA="$JAVA_HOME/bin/java"
 # run of the run scripts
 resolve_wolfmq_home "$0" 2
 export BASE_DIR="$WOLFMQ_HOME"
-# only add the classpath once, jvm.sh is sourced by launcher and run script
+# only add the classpath once, jvm.sh is sourced once per process
 case ":${CLASSPATH}:" in
     *":${BASE_DIR}/conf:"*) ;;
     *) export CLASSPATH=".:${BASE_DIR}/conf:${BASE_DIR}/lib/*:${CLASSPATH}" ;;
@@ -96,11 +95,12 @@ JAVA_OPT="${JAVA_OPT} -XX:HeapDumpPath=${WOLFMQ_LOG_DIR}/${WOLFMQ_LOG_NAME:-wolf
 # WOLFMQ_*_XMS/XMX variables still override the profile heap (set them before
 # starting), except in docker which sizes the heap from the container quota.
 #
-# Profile output consumed by runbroker.sh/runserver.sh:
+# Profile output consumed by runbroker.sh/runserver.sh/runclass.sh:
 #   WOLFMQ_BROKER_HEAP / WOLFMQ_REGISTRY_HEAP   -Xms/-Xmx or RAM percentages
 #   WOLFMQ_DIRECT_MEMORY                        -XX:MaxDirectMemorySize (broker)
 #   WOLFMQ_PRE_TOUCH                            -XX:+AlwaysPreTouch or empty
-#   WOLFMQ_GC_FLAGS                             G1 region size / pause target
+#   WOLFMQ_GC_FLAGS                             G1 region size (G1-only)
+#   WOLFMQ_PAUSE_FLAGS                          -XX:MaxGCPauseMillis (G1 and ZGC)
 #   WOLFMQ_JIT_FLAGS                            startup vs throughput trade-off
 #   WOLFMQ_CONTAINER_FLAGS                      container quota awareness
 #   WOLFMQ_OOM_FLAGS                            OOM exit / heap dump policy
@@ -115,7 +115,8 @@ apply_env_profile()
             WOLFMQ_REGISTRY_XMX="${WOLFMQ_REGISTRY_XMX:-128m}"
             WOLFMQ_DIRECT_MEMORY="${WOLFMQ_DIRECT_MEMORY:-256m}"
             WOLFMQ_PRE_TOUCH=""
-            WOLFMQ_GC_FLAGS="-XX:G1HeapRegionSize=8m -XX:MaxGCPauseMillis=200"
+            WOLFMQ_GC_FLAGS="-XX:G1HeapRegionSize=8m"
+            WOLFMQ_PAUSE_FLAGS="-XX:MaxGCPauseMillis=200"
             WOLFMQ_JIT_FLAGS="-XX:TieredStopAtLevel=1"
             WOLFMQ_CONTAINER_FLAGS=""
             WOLFMQ_OOM_FLAGS="-XX:+HeapDumpOnOutOfMemoryError"
@@ -128,6 +129,7 @@ apply_env_profile()
             WOLFMQ_DIRECT_MEMORY="${WOLFMQ_DIRECT_MEMORY:-1g}"
             WOLFMQ_PRE_TOUCH=""
             WOLFMQ_GC_FLAGS="-XX:G1HeapRegionSize=8m"
+            WOLFMQ_PAUSE_FLAGS=""
             WOLFMQ_JIT_FLAGS="-XX:TieredStopAtLevel=1"
             WOLFMQ_CONTAINER_FLAGS=""
             WOLFMQ_OOM_FLAGS="-XX:+HeapDumpOnOutOfMemoryError -XX:NativeMemoryTracking=summary"
@@ -140,6 +142,7 @@ apply_env_profile()
             WOLFMQ_DIRECT_MEMORY="${WOLFMQ_DIRECT_MEMORY:-2g}"
             WOLFMQ_PRE_TOUCH=""
             WOLFMQ_GC_FLAGS="-XX:G1HeapRegionSize=8m"
+            WOLFMQ_PAUSE_FLAGS=""
             WOLFMQ_JIT_FLAGS=""
             WOLFMQ_CONTAINER_FLAGS="-XX:+UseContainerSupport -XX:+PrintContainerInfo"
             WOLFMQ_OOM_FLAGS="-XX:+ExitOnOutOfMemoryError -XX:+HeapDumpOnOutOfMemoryError"
@@ -151,7 +154,8 @@ apply_env_profile()
             WOLFMQ_REGISTRY_XMX="${WOLFMQ_REGISTRY_XMX:-512m}"
             WOLFMQ_DIRECT_MEMORY="${WOLFMQ_DIRECT_MEMORY:-16g}"
             WOLFMQ_PRE_TOUCH="-XX:+AlwaysPreTouch"
-            WOLFMQ_GC_FLAGS="-XX:G1HeapRegionSize=16m -XX:MaxGCPauseMillis=500"
+            WOLFMQ_GC_FLAGS="-XX:G1HeapRegionSize=16m"
+            WOLFMQ_PAUSE_FLAGS="-XX:MaxGCPauseMillis=500"
             WOLFMQ_JIT_FLAGS="-XX:ReservedCodeCacheSize=512m"
             WOLFMQ_CONTAINER_FLAGS=""
             WOLFMQ_OOM_FLAGS=""
@@ -164,6 +168,7 @@ apply_env_profile()
             WOLFMQ_DIRECT_MEMORY="${WOLFMQ_DIRECT_MEMORY:-8g}"
             WOLFMQ_PRE_TOUCH="-XX:+AlwaysPreTouch"
             WOLFMQ_GC_FLAGS="-XX:G1HeapRegionSize=16m"
+            WOLFMQ_PAUSE_FLAGS=""
             WOLFMQ_JIT_FLAGS="-XX:ReservedCodeCacheSize=256m"
             WOLFMQ_CONTAINER_FLAGS=""
             WOLFMQ_OOM_FLAGS="-XX:+ExitOnOutOfMemoryError -XX:+HeapDumpOnOutOfMemoryError"
@@ -182,14 +187,15 @@ apply_env_profile()
         WOLFMQ_REGISTRY_HEAP="-Xms${WOLFMQ_REGISTRY_XMS} -Xmx${WOLFMQ_REGISTRY_XMX}"
     fi
 
-    # select the garbage collector; the per-env G1 tuning above only applies to G1
+    # select the garbage collector. GC_FLAGS carries the G1-only tuning
+    # (region size) and is dropped for zgc; PAUSE_FLAGS (MaxGCPauseMillis)
+    # is honored by both G1 and ZGC and survives the switch
     case "${WOLFMQ_GC}" in
         g1)
             WOLFMQ_COLLECTOR_FLAGS="-XX:+UseG1GC"
             ;;
         zgc)
             WOLFMQ_COLLECTOR_FLAGS="-XX:+UseZGC"
-            # G1 region/pause tuning does not apply, tune via JAVA_OPT_EXT if needed
             WOLFMQ_GC_FLAGS=""
             ;;
         *)

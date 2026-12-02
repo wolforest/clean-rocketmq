@@ -127,7 +127,9 @@ All profiles except `benchmark` write an OOM heap dump to
 
 The collector defaults to G1 with per-profile region/pause tuning; switch to
 ZGC with `WOLFMQ_GC=zgc` (JDK 21 ships the non-generational ZGC, from JDK 23
-on it is generational). The profile heap is overridden per process by
+on it is generational). The pause target (`MaxGCPauseMillis`) is honored by
+both G1 and ZGC, the G1 region size is dropped under ZGC. The profile heap is
+overridden per process by
 `WOLFMQ_BROKER_XMS`, `WOLFMQ_BROKER_XMX`, `WOLFMQ_REGISTRY_XMS` and
 `WOLFMQ_REGISTRY_XMX`; `WOLFMQ_DIRECT_MEMORY` overrides the profile direct
 memory. `JAVA_OPT_EXT` is appended last and overrides everything:
