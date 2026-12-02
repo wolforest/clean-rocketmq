@@ -65,7 +65,7 @@ else
 * soft nofile 655350
 * hard nofile 655350
 EOF
-    echo "append nofile limits to $LIMITS_CONF ok"
+    echo "append no file limits to $LIMITS_CONF ok"
 fi
 
 if [ -f /etc/profile.d/wolfmq.sh ]; then
@@ -84,5 +84,9 @@ echo "---------------------------------------------------------------"
 sysctl vm.overcommit_memory vm.max_map_count vm.swappiness vm.zone_reclaim_mode
 sysctl vm.dirty_background_ratio vm.dirty_ratio
 sysctl vm.dirty_writeback_centisecs vm.page_cluster
-echo "ulimit -n: $(ulimit -n)"
+# os.sh runs as root and is Linux-only, so /proc/self/limits is always there
+# and shows the limits of the *current* process — more accurate than the
+# shell builtin, which is unaffected by /etc/security/limits.conf until a
+# new login shell is opened
+echo "open files (soft/hard): $(grep 'Max open files' /proc/self/limits | awk '{print $4"/"$5}')"
 echo "os tuning done, a login shell is required for the new open file limits."

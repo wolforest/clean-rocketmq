@@ -229,5 +229,10 @@ run_java()
         || echo "WARN: can not write the pid file ${WOLFMQ_LOG_DIR}/${WOLFMQ_LOG_NAME:-wolfmq}.pid" >&2
 
     echo "$JAVA ${JAVA_OPT} ${JAVA_OPT_EXT} -cp ${CLASSPATH} $*"
+
+    # JAVA_OPT / JAVA_OPT_EXT intentionally hold multiple JVM flags and must
+    # word-split here; POSIX sh has no arrays, so quoting them would pass the
+    # whole string as one argument and break the JVM
+    # shellcheck disable=SC2086
     exec "$JAVA" ${JAVA_OPT} ${JAVA_OPT_EXT} -cp "${CLASSPATH}" "$@"
 }
