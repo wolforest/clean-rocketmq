@@ -20,15 +20,20 @@ import com.wolfmq.common.server.registry.ServerInfo;
 import com.wolfmq.common.server.registry.StoreInfo;
 import com.wolfmq.common.server.registry.route.TopicInfo;
 import java.util.List;
+import java.util.concurrent.TimeUnit;
+import java.util.concurrent.locks.Lock;
+import java.util.concurrent.locks.ReentrantLock;
 import java.util.function.Supplier;
 import lombok.extern.slf4j.Slf4j;
 
-
 @Slf4j
 public class StoreRegister implements Lifecycle {
+    private static final long REGISTER_LOCK_TIMEOUT = 3000L;
+
     private final Supplier<TopicService> topicServiceSupplier;
     private final StoreConfig storeConfig;
     private final RegistryClient registryClient;
+    private final Lock registerLock = new ReentrantLock();
 
     public StoreRegister(
         StoreConfig storeConfig,
@@ -47,6 +52,8 @@ public class StoreRegister implements Lifecycle {
     @Override
     public void start() throws Exception {
         this.registryClient.start();
+
+        // @todo: registerStore if needed
     }
 
     @Override
@@ -55,33 +62,54 @@ public class StoreRegister implements Lifecycle {
     }
 
     public void registerTopic(Topic topic) {
-        Topic registerTopic = mergeServerPermission(topic);
-        TopicInfo topicInfo = createTopicInfo(registerTopic);
+        try {
+            registerLock.lock();
 
-        registryClient.registerTopic(topicInfo);
+            Topic registerTopic = mergeServerPermission(topic);
+            TopicInfo topicInfo = createTopicInfo(registerTopic);
+
+            registryClient.registerTopic(topicInfo);
+        } finally {
+            unlockRegister();
+        }
     }
 
     public void registerStore(boolean updateOrderConfig, boolean oneway, boolean forceRegister) {
-        StoreInfo storeInfo = createStoreInfo(oneway, forceRegister);
-        List<RegisterStoreResult> results = registryClient.registerStore(storeInfo);
-        updateClusterInfo(results, updateOrderConfig);
+        if (!tryRegisterLock()) {
+            return;
+        }
 
-        log.debug("register store, request: {}; response: {}", storeInfo, results);
+        try {
+            StoreInfo storeInfo = createStoreInfo(oneway, forceRegister);
+            List<RegisterStoreResult> results = registryClient.registerStore(storeInfo);
+            updateClusterInfo(results, updateOrderConfig);
+
+            log.debug("register store, request: {}; response: {}", storeInfo, results);
+        } finally {
+            unlockRegister();
+        }
     }
 
     public void unregisterStore() {
-        ServerInfo serverInfo = ServerInfo.builder()
-            .clusterName(storeConfig.getCluster())
-            .groupName(storeConfig.getGroup())
-            .groupNo(storeConfig.getGroupNo())
-            .address(storeConfig.getHost() + ":" + storeConfig.getPort())
-            .build();
+        if (!tryRegisterLock()) {
+            log.error("unregister is proceeding, skip it.");
+            return;
+        }
 
-        registryClient.unregisterStore(serverInfo);
+        try {
+            ServerInfo serverInfo = createServerInfo();
+            registryClient.unregisterStore(serverInfo);
+        } finally {
+            unlockRegister();
+        }
     }
 
     public void heartbeat() {
         if (!storeConfig.isEnableRegistryHeartbeat()) {
+            return;
+        }
+
+        if (!tryRegisterLock()) {
             return;
         }
 
@@ -90,7 +118,32 @@ public class StoreRegister implements Lifecycle {
             registryClient.storeHeartbeat(heartBeat);
         } catch (Exception e) {
             log.error("store registry heartbeat error", e);
+        } finally {
+            unlockRegister();
         }
+    }
+
+    @SuppressWarnings("BooleanMethodIsAlwaysInverted")
+    private boolean tryRegisterLock() {
+        try {
+            return registerLock.tryLock(REGISTER_LOCK_TIMEOUT, TimeUnit.MILLISECONDS);
+        } catch (Exception e) {
+            log.warn("StoreRegister tryLock exception: ", e);
+            return false;
+        }
+    }
+
+    private void unlockRegister() {
+        registerLock.unlock();
+    }
+
+    private ServerInfo createServerInfo() {
+        return ServerInfo.builder()
+            .clusterName(storeConfig.getCluster())
+            .groupName(storeConfig.getGroup())
+            .groupNo(storeConfig.getGroupNo())
+            .address(storeConfig.getHost() + ":" + storeConfig.getPort())
+            .build();
     }
 
     private TopicConfigSerializeWrapper getTopicInfo() {
