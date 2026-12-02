@@ -9,8 +9,8 @@ port: 8081
 # default: the local ip, do not set it to 0.0.0.0
 # host: 192.168.1.10
 
-# register the broker at the registry
-# enableBrokerRegister: true
+# register the broker at the registry, and keep the registration alive with
+# heartbeats (without them the registry's idle scanner evicts the broker)
 # registryAddress: 127.0.0.1:9876
 
 # embed the store into the broker process (default), set it to false to use a remote store
