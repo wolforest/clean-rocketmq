@@ -1,9 +1,12 @@
 #!/bin/sh
 
 # Stop a wolfmq process:
-#   sh mqshutdown {broker|registry}
+#   sh mqshutdown {broker|registry|all}
 # SIGTERM is sent first and the process gets WOLFMQ_SHUTDOWN_TIMEOUT seconds
 # (default 30) to shut down gracefully, then it is killed.
+#
+# "all" stops the broker first, then the registry, so the broker can flush and
+# unregister before the registry goes away.
 #
 # The launcher scripts write a pid file to $WOLFMQ_LOG_DIR/<process>.pid;
 # mqshutdown prefers the pid file (after validating it) and falls back to
@@ -17,29 +20,8 @@ GRACE_SECONDS="${WOLFMQ_SHUTDOWN_TIMEOUT:-30}"
 _BIN=$(dirname "$(readlink -f "$0" 2>/dev/null || echo "$0")")
 . "$_BIN/lib/launcher.sh"
 
-# true if the process exists and has not exited yet
-is_running()
-{
-    kill -0 "$1" 2>/dev/null || return 1
-
-    # an exited process is still visible until its parent reaps it
-    state=$(ps -o stat= -p "$1" 2>/dev/null)
-    case "$state" in
-        Z*) return 1 ;;
-    esac
-
-    return 0
-}
-
-# true once none of the given pids is running anymore; $1 holds one or more
-# pids separated by spaces
-all_stopped()
-{
-    for p in $1; do
-        is_running "$p" && return 1
-    done
-    return 0
-}
+# stop everything: the broker first, then the registry. A process that is not
+# running only prints "No mqX running.", the sequence continues either way.
 
 case $1 in
     broker)
@@ -50,8 +32,13 @@ case $1 in
         main_class='com\.wolfmq\.registry\.Registry'
         pid_file="${WOLFMQ_LOG_DIR}/registry.pid"
         ;;
+    all)
+        sh "$_BIN/mqshutdown" broker
+        sh "$_BIN/mqshutdown" registry
+        exit $?
+        ;;
     *)
-        echo "Usage: sh mqshutdown {broker|registry}"
+        echo "Usage: sh mqshutdown {broker|registry|all}"
         exit 1
         ;;
 esac
@@ -91,16 +78,16 @@ done
 echo "Send shutdown request to mq$1(${pid}) OK"
 
 # wait for the graceful shutdown
-if ! all_stopped "$pid"; then
+if ! pids_all_stopped "$pid"; then
     i=0
     while [ "$i" -lt "$GRACE_SECONDS" ]; do
-        all_stopped "$pid" && break
+        pids_all_stopped "$pid" && break
         sleep 1
         i=$((i + 1))
     done
 fi
 
-if ! all_stopped "$pid"; then
+if ! pids_all_stopped "$pid"; then
     echo "mq$1(${pid}) did not stop within ${GRACE_SECONDS}s, force kill it."
     for p in ${pid}; do
         kill -9 "$p"
@@ -108,7 +95,7 @@ if ! all_stopped "$pid"; then
 
     # a process in uninterruptible sleep can ignore even SIGKILL, verify it
     sleep 1
-    if ! all_stopped "$pid"; then
+    if ! pids_all_stopped "$pid"; then
         echo "ERROR: mq$1(${pid}) is still running after kill -9." >&2
         exit 1
     fi
