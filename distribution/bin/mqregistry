@@ -20,6 +20,13 @@ argc=$#
 i=0
 while [ $i -lt $argc ]; do
   case $1 in
+    -h|--help)
+      echo "Usage: sh mqregistry [-e <env>] [-p <config directory>] [registry options]"
+      echo "  -e <env>    running environment: embedded, develop, production (default), docker, benchmark"
+      echo "  -p <dir>    config directory holding registry.yml (default: \$WOLFMQ_HOME/conf)"
+      echo "  registry options are forwarded to com.wolfmq.registry.Registry (picocli), e.g. -o/-r"
+      exit 0
+      ;;
     -p|--configPath)
       [ $# -ge 2 ] || error_exit "option $1 needs a config directory"
       config_path=$2
