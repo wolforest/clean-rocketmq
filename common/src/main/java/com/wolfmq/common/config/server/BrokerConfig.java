@@ -51,11 +51,12 @@ public class BrokerConfig extends ServerIdentity implements Serializable {
     private int consumerThreadNum = SystemUtil.getProcessorNumber();
     private int consumerQueueCapacity = 10000;
 
-    private boolean enableBrokerRegister = true;
+    private boolean enableBrokerRegister = false;
     private String registryAddress = "127.0.0.1:9876";
     private boolean fetchRegistryAddressByDns = false;
     private boolean fetchRegistryAddressByHttp = false;
     private boolean enableRegistryHeartbeat = false;
+
     private int fetchRegistryAddressInterval = 60 * 1000;
     private int registryTimeout = 24_000;
     private int registryHeartbeatInterval = 1_000;

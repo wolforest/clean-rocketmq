@@ -49,7 +49,7 @@ public class StoreConfig extends ServerIdentity {
 
     private boolean fetchRegistryAddressByDns = false;
     private boolean fetchRegistryAddressByHttp = false;
-    private boolean enableRegistryHeartbeat = false;
+    private boolean enableRegistryHeartbeat = true;
     private int fetchRegistryAddressInterval = 60 * 1000;
 
     // register request timeout
