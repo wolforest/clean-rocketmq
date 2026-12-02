@@ -30,6 +30,7 @@ resolve_target()
             pid_file="${WOLFMQ_LOG_DIR}/broker.pid"
             ;;
         registry)
+            # shellcheck disable=SC2034
             main_class='com\.wolfmq\.registry\.Registry'
             pid_file="${WOLFMQ_LOG_DIR}/registry.pid"
             ;;
@@ -40,59 +41,6 @@ resolve_target()
         exit 1
         ;;
     esac
-}
-
-# resolve the pid of the current target: the pid file first (after
-# validating it), then the process list as the fallback. Echoes the pid(s)
-# or nothing, and sets pid_from_file=1 when the pid came from the pid file.
-resolve_pid()
-{
-    pid=$(pid_from_pid_file "$pid_file" "$main_class")
-    pid_from_file=""
-    if [ -n "$pid" ]; then
-        pid_from_file=1
-        return
-    fi
-
-    pid=$(pid_from_process_list "$main_class")
-}
-
-# stop the pids of the current target: SIGTERM, wait GRACE_SECONDS for a
-# graceful stop, then SIGKILL and verify. Echoes the progress messages.
-# Returns non-zero if a pid survived even the SIGKILL.
-stop_pids()
-{
-    echo "The mq$1(${pid}) is running..."
-    for p in ${pid}; do
-        kill "$p" || exit 1
-    done
-    echo "Send shutdown request to mq$1(${pid}) OK"
-
-    # wait for the graceful shutdown
-    if ! pids_all_stopped "$pid"; then
-        i=0
-        while [ "$i" -lt "$GRACE_SECONDS" ]; do
-            pids_all_stopped "$pid" && break
-            sleep 1
-            i=$((i + 1))
-        done
-    fi
-
-    if ! pids_all_stopped "$pid"; then
-        echo "mq$1(${pid}) did not stop within ${GRACE_SECONDS}s, force kill it."
-        for p in ${pid}; do
-            kill -9 "$p"
-        done
-
-        # a process in uninterruptible sleep can ignore even SIGKILL, verify it
-        sleep 1
-        if ! pids_all_stopped "$pid"; then
-            echo "ERROR: mq$1(${pid}) is still running after kill -9." >&2
-            return 1
-        fi
-    fi
-
-    return 0
 }
 
 # stop one target end to end: resolve its identity, its pid, then stop it,
@@ -110,7 +58,7 @@ stop_target()
         return 1
     fi
 
-    if ! stop_pids "$1"; then
+    if ! stop_pids "$1" "$GRACE_SECONDS"; then
         return 1
     fi
 
