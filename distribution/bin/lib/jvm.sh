@@ -4,6 +4,12 @@
 # from the environment profile, and run the JVM. It is sourced by the run
 # scripts (bin/lib/runbroker.sh, bin/lib/runserver.sh, bin/lib/runclass.sh),
 # do not run it directly.
+#
+# Flow of this file: the main section at the bottom runs at source time —
+# locate the JDK, resolve WOLFMQ_HOME/CLASSPATH, initialize WOLFMQ_ENV/WOLFMQ_GC
+# and the base JAVA_OPT. The run scripts then call apply_env_profile() to add
+# the per-environment flags, use_logback_config() for the logback wiring and
+# finally run_java() to exec the JVM.
 
 . "$(cd "$(dirname "$0")" && pwd)/launcher.sh"
 
@@ -12,6 +18,9 @@
 # Keep it in sync with java.version of the root pom.
 JAVA_MAJOR_VERSION_REQUIRED=21
 
+#===========================================================================================
+# JDK location and version lock
+#===========================================================================================
 find_java_home()
 {
     [ -e "$JAVA_HOME/bin/java" ] && return
@@ -49,61 +58,73 @@ check_java_version()
     [ "$JAVA_MAJOR_VERSION" = "$JAVA_MAJOR_VERSION_REQUIRED" ] || error_exit "wolfmq needs JDK $JAVA_MAJOR_VERSION_REQUIRED, but ${JAVA_HOME:-JAVA_HOME} is java ${JAVA_VERSION:-unknown}. Please set JAVA_HOME to JDK $JAVA_MAJOR_VERSION_REQUIRED."
 }
 
-find_java_home
-check_java_version
+locate_java()
+{
+    find_java_home
+    check_java_version
 
-export JAVA_HOME
-export JAVA="$JAVA_HOME/bin/java"
+    export JAVA_HOME
+    export JAVA="$JAVA_HOME/bin/java"
+}
 
+#===========================================================================================
+# working directory and classpath
+#===========================================================================================
 # the run scripts live in bin/lib/, two levels below WOLFMQ_HOME; the
 # launchers already export WOLFMQ_HOME, resolve_wolfmq_home covers a direct
 # run of the run scripts
-resolve_wolfmq_home "$0" 2
-export BASE_DIR="$WOLFMQ_HOME"
-# only add the classpath once, jvm.sh is sourced once per process
-case ":${CLASSPATH}:" in
-    *":${BASE_DIR}/conf:"*) ;;
-    *) export CLASSPATH=".:${BASE_DIR}/conf:${BASE_DIR}/lib/*:${CLASSPATH}" ;;
-esac
+init_runtime_paths()
+{
+    resolve_wolfmq_home "$0" 2
+    export BASE_DIR="$WOLFMQ_HOME"
 
-# running environment: embedded, develop, production, docker, benchmark
-# selected by the -e/--env option of the launchers, or exported by the operator
-WOLFMQ_ENV="${WOLFMQ_ENV:-production}"
-export WOLFMQ_ENV
-
-# garbage collector: g1 (default) or zgc. On JDK 21 zgc is non-generational;
-# the generational (default) form is available from JDK 23 on.
-WOLFMQ_GC="${WOLFMQ_GC:-g1}"
-export WOLFMQ_GC
+    # only add the classpath once, jvm.sh is sourced once per process
+    case ":${CLASSPATH}:" in
+        *":${BASE_DIR}/conf:"*) ;;
+        *) export CLASSPATH=".:${BASE_DIR}/conf:${BASE_DIR}/lib/*:${CLASSPATH}" ;;
+    esac
+}
 
 #===========================================================================================
-# JVM Configuration
+# environment selection
 #===========================================================================================
-# JAVA_OPT_EXT is appended last, so that it can override the options below.
-JAVA_OPT="${JAVA_OPT} -XX:MetaspaceSize=128m -XX:-OmitStackTraceInFastThrow"
+init_environment_selection()
+{
+    # running environment: embedded, develop, production, docker, benchmark
+    # selected by the -e/--env option of the launchers, or exported by the operator
+    WOLFMQ_ENV="${WOLFMQ_ENV:-production}"
+    export WOLFMQ_ENV
 
-# the dependency jars are compiled with --enable-preview
-JAVA_OPT="${JAVA_OPT} --enable-preview"
+    # garbage collector: g1 (default) or zgc. On JDK 21 zgc is non-generational;
+    # the generational (default) form is available from JDK 23 on.
+    WOLFMQ_GC="${WOLFMQ_GC:-g1}"
+    export WOLFMQ_GC
+}
 
-# gc log of the unified JVM logging
-JAVA_OPT="${JAVA_OPT} -Xlog:gc*:file=${WOLFMQ_LOG_DIR}/gc_%p_%t.log:time,tags:filecount=5,filesize=30M"
+#===========================================================================================
+# base JVM options (environment independent)
+#===========================================================================================
+init_base_java_options()
+{
+    # JAVA_OPT_EXT is appended last, so that it can override the options below.
+    JAVA_OPT="${JAVA_OPT} -XX:MetaspaceSize=128m -XX:-OmitStackTraceInFastThrow"
 
-# OOM heap dump location (the OOM trigger flags come from the env profile)
-JAVA_OPT="${JAVA_OPT} -XX:HeapDumpPath=${WOLFMQ_LOG_DIR}/${WOLFMQ_LOG_NAME:-wolfmq}.hprof"
+    # the dependency jars are compiled with --enable-preview
+    JAVA_OPT="${JAVA_OPT} --enable-preview"
 
+    # gc log of the unified JVM logging
+    JAVA_OPT="${JAVA_OPT} -Xlog:gc*:file=${WOLFMQ_LOG_DIR}/gc_%p_%t.log:time,tags:filecount=5,filesize=30M"
+
+    # OOM heap dump location (the OOM trigger flags come from the env profile)
+    JAVA_OPT="${JAVA_OPT} -XX:HeapDumpPath=${WOLFMQ_LOG_DIR}/${WOLFMQ_LOG_NAME:-wolfmq}.hprof"
+}
+
+#===========================================================================================
+# environment profile
+#===========================================================================================
 # map the running environment to JVM memory and GC defaults. The per-process
 # WOLFMQ_*_XMS/XMX variables still override the profile heap (set them before
 # starting), except in docker which sizes the heap from the container quota.
-#
-# Profile output consumed by runbroker.sh/runserver.sh/runclass.sh:
-#   WOLFMQ_BROKER_HEAP / WOLFMQ_REGISTRY_HEAP   -Xms/-Xmx or RAM percentages
-#   WOLFMQ_DIRECT_MEMORY                        -XX:MaxDirectMemorySize (broker)
-#   WOLFMQ_PRE_TOUCH                            -XX:+AlwaysPreTouch or empty
-#   WOLFMQ_GC_FLAGS                             G1 region size (G1-only)
-#   WOLFMQ_PAUSE_FLAGS                          -XX:MaxGCPauseMillis (G1 and ZGC)
-#   WOLFMQ_JIT_FLAGS                            startup vs throughput trade-off
-#   WOLFMQ_CONTAINER_FLAGS                      container quota awareness
-#   WOLFMQ_OOM_FLAGS                            OOM exit / heap dump policy
 # shellcheck disable=SC2034  # the profile outputs are consumed by the run scripts
 apply_env_profile()
 {
@@ -178,18 +199,28 @@ apply_env_profile()
             ;;
     esac
 
-    # compose the absolute heap flags from the XMS/XMX values, unless the
-    # profile already set them (docker uses RAM percentages)
+    compose_heap_flags
+    select_collector
+}
+
+# compose the absolute heap flags from the XMS/XMX values, unless the
+# profile already set them (docker uses RAM percentages)
+compose_heap_flags()
+{
     if [ -z "$WOLFMQ_BROKER_HEAP" ]; then
         WOLFMQ_BROKER_HEAP="-Xms${WOLFMQ_BROKER_XMS} -Xmx${WOLFMQ_BROKER_XMX}"
     fi
     if [ -z "$WOLFMQ_REGISTRY_HEAP" ]; then
         WOLFMQ_REGISTRY_HEAP="-Xms${WOLFMQ_REGISTRY_XMS} -Xmx${WOLFMQ_REGISTRY_XMX}"
     fi
+}
 
-    # select the garbage collector. GC_FLAGS carries the G1-only tuning
-    # (region size) and is dropped for zgc; PAUSE_FLAGS (MaxGCPauseMillis)
-    # is honored by both G1 and ZGC and survives the switch
+# select the garbage collector. GC_FLAGS carries the G1-only tuning
+# (region size) and is dropped for zgc; PAUSE_FLAGS (MaxGCPauseMillis)
+# is honored by both G1 and ZGC and survives the switch
+# shellcheck disable=SC2034  # the profile outputs are consumed by the run scripts
+select_collector()
+{
     case "${WOLFMQ_GC}" in
         g1)
             WOLFMQ_COLLECTOR_FLAGS="-XX:+UseG1GC"
@@ -204,6 +235,9 @@ apply_env_profile()
     esac
 }
 
+#===========================================================================================
+# logging and JVM launcher
+#===========================================================================================
 # log to $WOLFMQ_LOG_DIR/$WOLFMQ_LOG_NAME.log when conf/logback.xml exists,
 # the console only shows WARN and ERROR, set WOLFMQ_CONSOLE_LEVEL to change it
 use_logback_config()
@@ -236,3 +270,11 @@ run_java()
     # shellcheck disable=SC2086
     exec "$JAVA" ${JAVA_OPT} ${JAVA_OPT_EXT} -cp "${CLASSPATH}" "$@"
 }
+
+#===========================================================================================
+# main — executed at source time, the run scripts then call apply_env_profile
+#===========================================================================================
+locate_java
+init_runtime_paths
+init_environment_selection
+init_base_java_options
