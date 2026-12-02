@@ -20,6 +20,13 @@ argc=$#
 i=0
 while [ $i -lt $argc ]; do
   case $1 in
+    -h|--help)
+      echo "Usage: sh mqbroker [-e <env>] [-p <config directory>] [broker options]"
+      echo "  -e <env>    running environment: embedded, develop, production (default), docker, benchmark"
+      echo "  -p <dir>    config directory holding broker.yml and store.yml (default: \$WOLFMQ_HOME/conf)"
+      echo "  broker options are forwarded to com.wolfmq.broker.Broker (picocli), e.g. -b/-s/-r/-o"
+      exit 0
+      ;;
     -p|--configPath)
       [ $# -ge 2 ] || error_exit "option $1 needs a config directory"
       config_path=$2
