@@ -37,6 +37,32 @@ pids_all_stopped()
     return 0
 }
 
+# echo the pid stored in the pid file $1, but only if it is numeric and
+# really runs the expected main class $2; echo nothing otherwise
+pid_from_pid_file()
+{
+    pid_file=$1
+    main_class=$2
+
+    [ -f "$pid_file" ] || return
+
+    candidate=$(cat "$pid_file" 2>/dev/null)
+    case "$candidate" in
+        ''|*[!0-9]*) return ;;
+    esac
+
+    if ps -p "$candidate" -o command= 2>/dev/null | grep -Eq " ${main_class}( |$)"; then
+        echo "$candidate"
+    fi
+}
+
+# echo the pids of every java process running the expected main class $1,
+# matched exactly so that e.g. BrokerBootstrap is not taken for Broker
+pid_from_process_list()
+{
+    pgrep -f " ${1}( |$)"
+}
+
 # resolve WOLFMQ_HOME from the given launcher path (follows symlinks) and
 # export it. An exported WOLFMQ_HOME wins. depth is the number of directory
 # levels between the script and WOLFMQ_HOME: 1 for the bin/ entries
