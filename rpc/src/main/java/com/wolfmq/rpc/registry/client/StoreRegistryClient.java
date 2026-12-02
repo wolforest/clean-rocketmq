@@ -204,7 +204,11 @@ public class StoreRegistryClient  {
         requestHeader.setBrokerId(storeInfo.getGroupNo());
         requestHeader.setClusterName(storeInfo.getClusterName());
         requestHeader.setHaServerAddr(storeInfo.getHaAddress());
-        requestHeader.setHeartbeatTimeoutMillis((long) storeInfo.getStoreNotActiveTimeout());
+
+        if (null != storeInfo.getStoreNotActiveTimeout()) {
+            requestHeader.setHeartbeatTimeoutMillis((long) storeInfo.getStoreNotActiveTimeout());
+        }
+
         requestHeader.setEnableActingMaster(storeInfo.isEnableReplicaPromotion());
 
         return requestHeader;
