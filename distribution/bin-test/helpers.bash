@@ -117,57 +117,60 @@ EOF
     chmod +x "$FAKEBIN/ps"
 }
 
+# 场景查询助手：kill() 依赖它们，必须一起 export -f，子 bash 才能看到
+scenario_registered() { grep -qE "^${1} " "$PROCESSES_FILE" 2>/dev/null; }
+scenario_alive() { grep -qx "$1" "$ALIVE_FILE" 2>/dev/null; }
+scenario_survives() { grep -qx "$1" "$SURVIVES_FILE" 2>/dev/null; }
+# 从存活集移除；注意 grep -vx 在输出为空（只剩该 pid）时退出码为 1，
+# 不能用 && 串联 mv
+scenario_drop() {
+    grep -vx "$1" "$ALIVE_FILE" > "$ALIVE_FILE.tmp" 2>/dev/null || true
+    mv "$ALIVE_FILE.tmp" "$ALIVE_FILE"
+}
+
 # fake kill：不能用 PATH 劫持 —— kill 是 shell 内建命令。
 # 改为 bash 函数注入（export -f kill），因此涉及 kill 的被测脚本必须
 # 以 `run bash` 调用（bash 中函数优先于内建）。
 # 语义：-0 探测存活；SIGTERM 移出存活集（survives 名单豁免 = 模拟杀不死）；
 # -9 无条件移除（FAKE_KILL9_FAILS=1 时模拟不可中断）。
-# 剧本内登记的 pid 以存活集为准（避免本机真实 pid 复用误判）；
-# 未登记的 pid 回退到真正的 kill（如 mqstart 对存活子进程的探活）。
 install_fake_kill() {
-    # shellcheck disable=SC2329  # 通过 export -f 注入子进程，非直接调用
+    # shellcheck disable=SC2329,SC2317  # 通过 export -f 注入子进程，非直接调用
     kill() {
         local op="${1:-}"
         [ $# -gt 0 ] && shift
-
-        if [ "$op" = "-0" ]; then
-            local p
-            for p in "$@"; do
-                if grep -qE "^${p} " "$PROCESSES_FILE" 2>/dev/null; then
-                    grep -qx "$p" "$ALIVE_FILE" 2>/dev/null && return 0
-                    return 1
-                fi
-                builtin kill -0 "$p" 2>/dev/null && return 0
-            done
-            return 1
-        fi
-
-        if [ "$op" = "-9" ]; then
-            local p
-            for p in "$@"; do
-                # FAKE_KILL9_FAILS=1 模拟不可中断进程：-9 也杀不死
-                [ "${FAKE_KILL9_FAILS:-}" = "1" ] && continue
-                if grep -qx "$p" "$ALIVE_FILE" 2>/dev/null; then
-                    # 注意：grep -vx 在输出为空（只剩该 pid）时退出码为 1，
-                    # 不能用 && 串联 mv
-                    grep -vx "$p" "$ALIVE_FILE" > "$ALIVE_FILE.tmp" 2>/dev/null || true
-                    mv "$ALIVE_FILE.tmp" "$ALIVE_FILE"
-                fi
-            done
-            return 0
-        fi
-
         local p
-        for p in "$@"; do
-            if grep -qx "$p" "$ALIVE_FILE" 2>/dev/null \
-                && ! grep -qx "$p" "$SURVIVES_FILE" 2>/dev/null; then
-                grep -vx "$p" "$ALIVE_FILE" > "$ALIVE_FILE.tmp" 2>/dev/null || true
-                mv "$ALIVE_FILE.tmp" "$ALIVE_FILE"
-            fi
-        done
-        return 0
+
+        case "$op" in
+            -0)
+                # 剧本内登记的 pid 以存活集为准（避免本机真实 pid 复用误判），
+                # 未登记的交给真正的 kill（如 mqstart 对存活子进程的探活）
+                for p in "$@"; do
+                    if scenario_registered "$p"; then
+                        scenario_alive "$p" && return 0
+                        continue
+                    fi
+                    builtin kill -0 "$p" 2>/dev/null && return 0
+                done
+                return 1
+                ;;
+            -9)
+                for p in "$@"; do
+                    # FAKE_KILL9_FAILS=1 模拟不可中断进程：-9 也杀不死
+                    [ "${FAKE_KILL9_FAILS:-}" = "1" ] && continue
+                    scenario_alive "$p" && scenario_drop "$p"
+                done
+                return 0
+                ;;
+            *)
+                # SIGTERM（及默认信号）：移出存活集，survives 名单豁免
+                for p in "$@"; do
+                    scenario_alive "$p" && ! scenario_survives "$p" && scenario_drop "$p"
+                done
+                return 0
+                ;;
+        esac
     }
-    export -f kill
+    export -f kill scenario_registered scenario_alive scenario_survives scenario_drop
 }
 
 # 环境注入：PATH 前置 fakebin，JAVA_HOME 指向 fakehome，
