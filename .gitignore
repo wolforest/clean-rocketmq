@@ -74,3 +74,8 @@ bin/dts/shard_tool/dump/*
 
 # ssl
 bin/ssl/output
+
+# bin-test 运行产物：mqstart 的 console 重定向落盘在 cwd
+
+distribution/bin-test/*.out
+*.out
