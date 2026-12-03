@@ -1,14 +1,18 @@
 package com.wolfmq.broker.domain.meta;
 
+import ch.qos.logback.classic.Level;
+import ch.qos.logback.classic.Logger;
 import com.wolfmq.broker.infra.embed.EmbedTopicStore;
 import com.wolfmq.common.config.business.TopicConfig;
 import com.wolfmq.common.config.server.BrokerConfig;
 import com.wolfmq.common.server.registry.route.RouteInfo;
 import com.wolfmq.common.domain.meta.topic.Topic;
+import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.mockito.Mock;
 import org.mockito.MockitoAnnotations;
+import org.slf4j.LoggerFactory;
 
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.*;
@@ -25,6 +29,8 @@ class RouteMockerTest {
     private EmbedTopicStore topicStore;
 
     private RouteMocker routeMocker;
+    private Logger routeMockerLogger;
+    private Level originalLogLevel;
 
     @BeforeEach
     void setUp() {
@@ -38,6 +44,15 @@ class RouteMockerTest {
         when(topicConfig.isEnableAutoCreation()).thenReturn(true);
 
         routeMocker = new RouteMocker(brokerConfig, topicConfig, topicStore);
+
+        routeMockerLogger = (Logger) LoggerFactory.getLogger(RouteMocker.class);
+        originalLogLevel = routeMockerLogger.getLevel();
+        routeMockerLogger.setLevel(Level.OFF);
+    }
+
+    @AfterEach
+    void tearDown() {
+        routeMockerLogger.setLevel(originalLogLevel);
     }
 
     @Test
@@ -87,15 +102,15 @@ class RouteMockerTest {
     }
 
     @Test
-    void testGetRouteNullTopic() {
-        when(topicStore.getTopic("NullTopic")).thenReturn(null);
-        when(topicConfig.isEnableAutoCreation()).thenReturn(true);
-        when(topicConfig.getDefaultQueueNum()).thenReturn(8);
+    void getRoute_saveTopicFails_returnsEmptyRoute() {
         doThrow(new RuntimeException("Save failed")).when(topicStore).saveTopic(any());
 
-        RouteInfo routeInfo = routeMocker.getRoute("NullTopic");
+        RouteInfo routeInfo = routeMocker.getRoute("MissingTopic");
 
-        // Should handle exception gracefully
         assertNotNull(routeInfo);
+        assertNull(routeInfo.getTopicName());
+        assertTrue(routeInfo.getQueueDatas().isEmpty());
+        assertTrue(routeInfo.getBrokerDatas().isEmpty());
+        verify(topicStore).saveTopic(any());
     }
 }
