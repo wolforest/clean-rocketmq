@@ -1,4 +1,4 @@
-package com.wolfmq.common.monitor.telemetry;
+package com.wolfmq.common.monitor.context;
 
 import java.io.Serializable;
 import java.util.HashMap;
@@ -12,21 +12,8 @@ public final class Labels implements Serializable {
     private final Map<String, String> map;
 
     public static Labels of(String... kvs) {
-        if (kvs == null || kvs.length == 0) {
-            return EMPTY;
-        }
-
-        if (kvs.length % 2 != 0) {
-            throw new IllegalArgumentException("kvs must be even");
-        }
-
         Labels labels = new Labels();
-        for (int i = 0; i < kvs.length; i += 2) {
-            labels.put(
-                kvs[i],
-                kvs[i + 1]
-            );
-        }
+        labels.putPairs(kvs);
 
         return labels;
     }
@@ -37,6 +24,23 @@ public final class Labels implements Serializable {
 
     public Labels(Map<String, String> map) {
         this.map = map;
+    }
+
+    public void putPairs(String... kvs) {
+        if (kvs == null || kvs.length == 0) {
+            return;
+        }
+
+        if (kvs.length % 2 != 0) {
+            throw new IllegalArgumentException("kvs must be even");
+        }
+
+        for (int i = 0; i < kvs.length; i += 2) {
+            put(
+                kvs[i],
+                kvs[i + 1]
+            );
+        }
     }
 
     public void put(String key, String value) {
