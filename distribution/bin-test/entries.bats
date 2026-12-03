@@ -38,11 +38,10 @@ setup() {
 }
 
 @test "mqbroker 相对 -p 被绝对化后转发" {
-    cd "$SANDBOX"
-    run sh "$SANDBOX/bin/mqbroker" -p conf
+    # cd 放子进程内，避免污染 bats 主 shell 的 cwd
+    run bash -c "cd '$SANDBOX' && sh bin/mqbroker -p conf"
     [ "$status" -eq 0 ]
     java_invoked_with "com.wolfmq.broker.Broker" "-p $SANDBOX/conf"
-    # -p 追加在参数尾部（picocli 后者生效）
     last=$(tail -1 "$FAKE_JAVA_LOG")
     [[ "$last" == *"-p $SANDBOX/conf" ]]
 }
@@ -53,6 +52,16 @@ setup() {
     java_invoked_with "com.wolfmq.broker.Broker" "-e develop"
     [ "$(cat "$WOLFMQ_LOG_DIR/broker.pid")" != "" ]
     [ "$(cat "$WOLFMQ_LOG_DIR/broker.pid")" -eq "$(cat "$WOLFMQ_LOG_DIR/broker.pid")" ]
+}
+
+@test "mqbroker -e develop：档位映射到 JVM 旗标（run_java 回显）" {
+    run sh "$SANDBOX/bin/mqbroker" -e develop -p "$SANDBOX/conf"
+    [ "$status" -eq 0 ]
+    [[ "$output" == *"-Xms512m -Xmx1g"* ]]
+    [[ "$output" == *"MaxDirectMemorySize=1g"* ]]
+    [[ "$output" == *"G1HeapRegionSize=8m"* ]]
+    [[ "$output" == *"NativeMemoryTracking=summary"* ]]
+    [[ "$output" == *"HeapDumpPath=$WOLFMQ_LOG_DIR/broker.hprof"* ]]
 }
 
 @test "mqregistry 与 mqbroker 对称：-h / happy path" {
@@ -78,7 +87,6 @@ setup() {
 @test "已知缺口 C：等号形式 --configPath=dir 绕过校验（记录现状）" {
     # 现状：等号形式原样转发给 picocli（Java 侧接受），但 launcher 不校验/不绝对化。
     # 该用例锁定转发行为本身，防止无意回归；等号支持是否实现待产品决策。
-    cd "$SANDBOX"
     run sh "$SANDBOX/bin/mqbroker" --configPath="$SANDBOX/conf"
     [ "$status" -eq 0 ]
     java_invoked_with "com.wolfmq.broker.Broker" "--configPath=$SANDBOX/conf"
