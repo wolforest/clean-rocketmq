@@ -37,22 +37,29 @@ pids_all_stopped()
     return 0
 }
 
-# echo the pid stored in the pid file $1, but only if it is numeric and
-# really runs the expected main class $2; echo nothing otherwise
+# set $pid to the pid stored in the pid file $pid_file, but only if it is
+# numeric and really runs the expected main class $main_class; sets $pid
+# empty otherwise. Sets a global marker $pid_file_garbage=1 when the file
+# exists but holds a non-numeric value — such a file is stale garbage no
+# instance could have written, and the caller may clean it even when
+# falling back. Called directly by resolve_pid (no command substitution).
+# shellcheck disable=SC2154  # pid_file/main_class 由 resolve_target 设置
 pid_from_pid_file()
 {
-    pid_file=$1
-    main_class=$2
+    pid=""
 
     [ -f "$pid_file" ] || return
 
     candidate=$(cat "$pid_file" 2>/dev/null)
     case "$candidate" in
-        ''|*[!0-9]*) return ;;
+        ''|*[!0-9]*)
+            pid_file_garbage=1
+            return
+        ;;
     esac
 
     if ps -p "$candidate" -o command= 2>/dev/null | grep -Eq " ${main_class}( |$)"; then
-        echo "$candidate"
+        pid=$candidate
     fi
 }
 
@@ -70,8 +77,13 @@ pid_from_process_list()
 # pid file based on that marker.
 resolve_pid()
 {
-    pid=$(pid_from_pid_file "$pid_file" "$main_class")
+    pid=""
     pid_from_file=""
+    # shellcheck disable=SC2034  # pid_file_garbage 由 mqshutdown 的 stop_target 消费
+    pid_file_garbage=""
+
+    # 直接调用而非命令替换：pid_file_garbage 副作用不能丢在子 shell 里
+    pid_from_pid_file
     if [ -n "$pid" ]; then
         # shellcheck disable=SC2034
         pid_from_file=1
