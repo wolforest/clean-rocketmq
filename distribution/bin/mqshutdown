@@ -62,9 +62,13 @@ stop_target()
         return 1
     fi
 
-    # only clean the pid file we actually used; a stale file found while the
-    # pid came from the process list belongs to another instance's bookkeeping
-    [ -n "$pid_from_file" ] && rm -f "$pid_file"
+    # clean the pid file we actually used; a stale file found while the pid
+    # came from the process list belongs to another instance's bookkeeping —
+    # except a non-numeric file, which is garbage no instance could have
+    # written and is always safe to remove
+    if [ -n "$pid_from_file" ] || [ -n "$pid_file_garbage" ]; then
+        rm -f "$pid_file"
+    fi
     echo "mq$1(${pid}) stopped."
     return 0
 }
