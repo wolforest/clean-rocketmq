@@ -1,0 +1,176 @@
+# bin-test 公共脚手架：沙箱、fake 命令注入、断言助手。由 bats 文件 load。
+
+BIN_SRC_DIR="$(cd "$(dirname "${BATS_TEST_FILENAME}")/../bin" && pwd)"
+
+SANDBOX=""
+FAKEBIN=""
+FAKE_JAVA_LOG=""
+PROCESSES_FILE=""
+ALIVE_FILE=""
+SURVIVES_FILE=""
+
+# 搭建隔离沙箱：PATH 前置 fakebin，JAVA_HOME 指向 fakehome，
+# WOLFMQ_HOME/WOLFMQ_LOG_DIR 指向沙箱；被测脚本从真实 bin/ 复制（始终测当前代码）。
+setup_sandbox() {
+    SANDBOX=$(mktemp -d "${TMPDIR:-/tmp}/wolfmq-bin-test.XXXXXX")
+    # 规范化：TMPDIR 带尾部斜杠时 mktemp 保留路径中的 //，而 $(pwd) 会折叠
+    # 双斜杠，两者不一致会让相对路径的断言失败
+    SANDBOX=$(cd "$SANDBOX" && pwd)
+    FAKEBIN="$SANDBOX/fakebin"
+    mkdir -p "$FAKEBIN" "$SANDBOX/bin/lib" "$SANDBOX/bin/utils" "$SANDBOX/conf" "$SANDBOX/fakehome/bin"
+
+    # 被测对象：真实 bin 脚本的副本
+    cp "$BIN_SRC_DIR/mqshutdown" "$SANDBOX/bin/"
+    for f in mqbroker mqregistry mqstart; do
+        [ -f "$BIN_SRC_DIR/$f" ] && cp "$BIN_SRC_DIR/$f" "$SANDBOX/bin/"
+    done
+    for f in launcher.sh jvm.sh runbroker.sh runserver.sh; do
+        [ -f "$BIN_SRC_DIR/lib/$f" ] && cp "$BIN_SRC_DIR/lib/$f" "$SANDBOX/bin/lib/"
+    done
+    chmod +x "$SANDBOX/bin"/* "$SANDBOX/bin/lib"/*.sh
+
+    # 进程剧本：每行 "pid mainClass 其余参数"
+    PROCESSES_FILE="$SANDBOX/processes"
+    ALIVE_FILE="$SANDBOX/alive"
+    SURVIVES_FILE="$SANDBOX/survives"
+    : > "$PROCESSES_FILE"
+    : > "$ALIVE_FILE"
+    : > "$SURVIVES_FILE"
+
+    # fake java：-version 报 21（通过版本锁）；其余调用记录到 FAKE_JAVA_LOG，
+    # 可选 FAKE_JAVA_LIFETIME 控制存活时长（mqstart 的存活检测需要）
+    cat > "$SANDBOX/fakehome/bin/java" <<'EOF'
+#!/bin/sh
+if [ "${1:-}" = "-version" ]; then
+    echo 'openjdk version "21.0.8"' >&2
+    exit 0
+fi
+printf '%s\n' "$*" >> "${FAKE_JAVA_LOG:?}"
+[ -n "${FAKE_JAVA_LIFETIME:-}" ] && sleep "$FAKE_JAVA_LIFETIME"
+exit 0
+EOF
+    chmod +x "$SANDBOX/fakehome/bin/java"
+
+    # fake pgrep：调用形态 pgrep -f "<ERE>"，从进程剧本按 ERE 过滤输出 pid 列
+    cat > "$FAKEBIN/pgrep" <<'EOF'
+#!/bin/sh
+# 调用形态: pgrep -f "<ERE>"；$1=-f $2=ERE
+grep -E "${2:-}" "${PROCESSES_FILE:?}" 2>/dev/null | awk '{print $1}'
+EOF
+    chmod +x "$FAKEBIN/pgrep"
+
+    # fake ps：支持 ps -p PID -o command= 与 ps -o stat= -p PID
+    cat > "$FAKEBIN/ps" <<'EOF'
+#!/bin/sh
+PROCESSES="${PROCESSES_FILE:?}"
+ALIVE="${ALIVE_FILE:?}"
+pid=""; fmt=""; prev=""
+for a in "$@"; do
+  if [ "$prev" = "-p" ]; then pid=$a; prev=""; continue; fi
+  if [ "$prev" = "-o" ]; then fmt=$a; prev=""; continue; fi
+  case "$a" in
+    -p) prev="-p" ;;
+    -o) prev="-o" ;;
+  esac
+done
+line=$(grep -E "^${pid} " "$PROCESSES" 2>/dev/null)
+[ -n "$line" ] || exit 1
+if [ "$fmt" = "stat" ]; then
+    p=${line%% *}
+    if grep -qx "$p" "$ALIVE" 2>/dev/null; then echo "S"; else echo "Z"; fi
+else
+    echo "java -XX ${line#* }"
+fi
+EOF
+    chmod +x "$FAKEBIN/ps"
+
+    # fake kill：不能用 PATH 劫持 —— kill 是 shell 内建命令。
+    # 改为 bash 函数注入（export -f kill），因此涉及 kill 的被测脚本必须
+    # 以 `run bash` 调用（bash 中函数优先于内建）。
+    # 语义与原剧本设计一致：-0 探测存活；SIGTERM 移出存活集（survives 名单
+    # 豁免 = 模拟杀不死）；-9 无条件移除（FAKE_KILL9_FAILS=1 时模拟不可中断）。
+    # 不在存活集里的 pid 回退到真正的 kill（如 mqstart 对存活子进程的探活）。
+    kill() {
+        local op="${1:-}"
+        [ $# -gt 0 ] && shift
+
+        if [ "$op" = "-0" ]; then
+            local p
+            for p in "$@"; do
+                # 剧本内登记的 pid：以存活集为准，避免本机真实 pid 复用
+                # （如恰好存在 pid 555）造成误判
+                if grep -qE "^${p} " "$PROCESSES_FILE" 2>/dev/null; then
+                    grep -qx "$p" "$ALIVE_FILE" 2>/dev/null && return 0
+                    return 1
+                fi
+                # 未登记的 pid：交给真正的 kill 判断（如 mqstart 对存活
+                # 子进程的探活）
+                builtin kill -0 "$p" 2>/dev/null && return 0
+            done
+            return 1
+        fi
+
+        if [ "$op" = "-9" ]; then
+            local p
+            for p in "$@"; do
+                # FAKE_KILL9_FAILS=1 模拟不可中断进程：-9 也杀不死
+                [ "${FAKE_KILL9_FAILS:-}" = "1" ] && continue
+                if grep -qx "$p" "$ALIVE_FILE" 2>/dev/null; then
+                    # 注意：grep -vx 在输出为空（只剩该 pid）时退出码为 1，
+                    # 不能用 && 串联 mv
+                    grep -vx "$p" "$ALIVE_FILE" > "$ALIVE_FILE.tmp" 2>/dev/null || true
+                    mv "$ALIVE_FILE.tmp" "$ALIVE_FILE"
+                fi
+            done
+            return 0
+        fi
+
+        local p
+        for p in "$@"; do
+            if grep -qx "$p" "$ALIVE_FILE" 2>/dev/null \
+                && ! grep -qx "$p" "$SURVIVES_FILE" 2>/dev/null; then
+                grep -vx "$p" "$ALIVE_FILE" > "$ALIVE_FILE.tmp" 2>/dev/null || true
+                mv "$ALIVE_FILE.tmp" "$ALIVE_FILE"
+            fi
+        done
+        return 0
+    }
+    export -f kill
+
+    # 环境注入
+    PATH="$FAKEBIN:$SANDBOX/fakehome/bin:$PATH"
+    JAVA_HOME="$SANDBOX/fakehome"
+    export JAVA_HOME PATH
+    export PROCESSES_FILE ALIVE_FILE SURVIVES_FILE
+    WOLFMQ_LOG_DIR="$SANDBOX/log"
+    mkdir -p "$WOLFMQ_LOG_DIR"
+    export WOLFMQ_LOG_DIR
+    export WOLFMQ_HOME="$SANDBOX"
+    FAKE_JAVA_LOG="$SANDBOX/java-args.log"
+    : > "$FAKE_JAVA_LOG"
+    export FAKE_JAVA_LOG
+}
+
+# 场景：登记一个假进程（pid 主类 其余命令行...），并标记为存活
+add_process() {
+    echo "$1 $2 ${*:3}" >> "$PROCESSES_FILE"
+    echo "$1" >> "$ALIVE_FILE"
+}
+
+# 场景：把 pid 写进对应 pid 文件
+write_pid_file() {
+    echo "$1" > "$WOLFMQ_LOG_DIR/$2.pid"
+}
+
+# 断言：java 调用记录里存在同时包含两段文本的行。
+# 带 2s 重试：mqstart 的 broker 子进程是 nohup 后台启动，写日志与父进程
+# 退出存在竞态，立即断言会偶发失败
+java_invoked_with() { # mainClass expectedArg
+    n=0
+    until grep -F "$1" "$FAKE_JAVA_LOG" 2>/dev/null | grep -F -- "$2" >/dev/null; do
+        n=$((n + 1))
+        [ "$n" -ge 20 ] && return 1
+        sleep 0.1
+    done
+    return 0
+}
