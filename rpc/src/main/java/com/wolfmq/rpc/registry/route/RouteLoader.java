@@ -150,20 +150,22 @@ public class RouteLoader implements Lifecycle {
     }
 
     private void handleRouteUpdateException(Exception e, String topicName) {
-        log.error("Load route info Exception", e);
-
         if (!(e instanceof RpcException rpcException)) {
+            log.info("Load route info Exception, topicName: {}", topicName, e);
             return;
         }
 
         if (NamespaceUtils.isRetryTopic(topicName)) {
+            log.info("Load route info RpcException, retryTopic: {}", topicName, e);
             return;
         }
 
         if (ResponseCode.TOPIC_NOT_EXIST != rpcException.getCode()) {
+            log.info("Load route info RpcException, topicName: {}", topicName, e);
             return;
         }
 
+        log.error("Load route info Exception, topic not exists: {}", topicName, e);
         route.removeSubscription(topicName);
     }
 
