@@ -62,6 +62,9 @@ public class PubSubTest extends ApiBaseTest {
     public void beforeMethod() {
         TopicManager.createTopic(TOPIC);
         GroupManager.createGroup(CONSUMER_GROUP);
+        LOG.info("Created: topic {}, group {}", TOPIC, CONSUMER_GROUP);
+
+
         createProducer();
         startConsumer();
     }
@@ -73,6 +76,7 @@ public class PubSubTest extends ApiBaseTest {
             stopProducer();
             TopicManager.deleteTopic(TOPIC);
             GroupManager.deleteGroup(CONSUMER_GROUP);
+            LOG.info("Deleted: topic: {} group {}", TOPIC, CONSUMER_GROUP);
         } catch (Exception e) {
             LOG.error("PubSub afterMethod exception: ", e);
         }
