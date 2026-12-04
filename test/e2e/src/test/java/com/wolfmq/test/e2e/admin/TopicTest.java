@@ -50,7 +50,7 @@ public class TopicTest extends ApiBaseTest {
         String topic = TopicManager.createUniqueTopic();
         boolean status = TopicManager.createTopic(topic);
         if (!status) {
-            LOG.error("Can not connect to Server, Skill Test.");
+            LOG.error("Can not connect to Server, Skip Test.");
             return;
         }
 
@@ -71,7 +71,7 @@ public class TopicTest extends ApiBaseTest {
         String topic = TopicManager.createUniqueTopic();
         boolean status = TopicManager.createFIFOTopic(topic);
         if (!status) {
-            LOG.error("Can not connect to Server, Skill Test.");
+            LOG.error("Can not connect to Server, Skip Test.");
             return;
         }
 
@@ -92,7 +92,7 @@ public class TopicTest extends ApiBaseTest {
         String topic = TopicManager.createUniqueTopic();
         boolean status = TopicManager.createDelayTopic(topic);
         if (!status) {
-            LOG.error("Can not connect to Server, Skill Test.");
+            LOG.error("Can not connect to Server, Skip Test.");
             return;
         }
 
@@ -113,7 +113,7 @@ public class TopicTest extends ApiBaseTest {
         String topic = TopicManager.createUniqueTopic();
         boolean status = TopicManager.createTransactionalTopic(topic);
         if (!status) {
-            LOG.error("Can not connect to Server, Skill Test.");
+            LOG.error("Can not connect to Server, Skip Test.");
             return;
         }
 

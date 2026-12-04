@@ -78,7 +78,7 @@ public class CheckFailureTest extends ApiBaseTest {
     @Test
     public void testSendOk() {
         if (producer == null) {
-            LOG.error("Can not connect to Server, Skill Test.");
+            LOG.error("Can not connect to Server, Skip Test.");
             return;
         }
 
