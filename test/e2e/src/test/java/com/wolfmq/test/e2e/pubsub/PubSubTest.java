@@ -24,6 +24,9 @@ import java.util.Collections;
 import java.util.HashSet;
 import java.util.Map;
 import java.util.Set;
+import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.CountDownLatch;
+import java.util.concurrent.TimeUnit;
 import com.wolfmq.test.e2e.manager.ClientManager;
 import com.wolfmq.test.e2e.manager.ConsumerManager;
 import com.wolfmq.test.e2e.manager.GroupManager;
@@ -51,11 +54,15 @@ public class PubSubTest extends ApiBaseTest {
     private static final String CONSUMER_GROUP = GroupManager.createUniqueGroup();
     private static final String MESSAGE_PREFIX = "MQT_";
     private static final String MESSAGE_BODY = "test message body: ";
+    private static final int MESSAGE_COUNT = 100;
+    private static final int CONSUME_TIMEOUT_SECONDS = 30;
 
     private PushConsumer consumer;
     private Producer producer;
 
     private final Set<String> messageIdSet = new HashSet<>();
+    private final Set<String> consumedMessageIds = ConcurrentHashMap.newKeySet();
+    private final CountDownLatch consumeLatch = new CountDownLatch(MESSAGE_COUNT);
 
 
     @BeforeMethod
@@ -83,13 +90,13 @@ public class PubSubTest extends ApiBaseTest {
     }
 
     @Test
-    public void testSendOk() {
+    public void testSendOk() throws InterruptedException {
         if (producer == null) {
             LOG.error("Can not connect to Server, Skip Test.");
             return;
         }
 
-        for (int i = 0; i < 100; i++) {
+        for (int i = 0; i < MESSAGE_COUNT; i++) {
             Message message = createMessage(i);
 
             try {
@@ -105,6 +112,11 @@ public class PubSubTest extends ApiBaseTest {
                 LOG.error("Failed to send message: {}", i, t);
             }
         }
+
+        boolean consumedAll = consumeLatch.await(CONSUME_TIMEOUT_SECONDS, TimeUnit.SECONDS);
+        Assert.assertTrue(consumedAll,
+            "consume unfinished, sent=" + messageIdSet.size() + ", consumed=" + consumedMessageIds.size());
+        Assert.assertEquals(consumedMessageIds, messageIdSet);
     }
 
     private void createProducer() {
@@ -127,9 +139,11 @@ public class PubSubTest extends ApiBaseTest {
             LOG.info("Consume message={}", message);
             String messageId = message.getMessageId().toString();
 
-
             Assert.assertEquals(TOPIC, message.getTopic());
-            Assert.assertFalse(messageIdSet.contains(messageId));
+
+            if (consumedMessageIds.add(messageId)) {
+                consumeLatch.countDown();
+            }
 
             return ConsumeResult.SUCCESS;
         };
@@ -140,7 +154,8 @@ public class PubSubTest extends ApiBaseTest {
             return;
         }
 
-        ThreadUtil.sleep(10000);
+        // consumption is asserted via CountDownLatch in the test, keep a small grace for async acks
+        ThreadUtil.sleep(1000);
         LOG.info("stop consumer");
 
         consumer.close();
