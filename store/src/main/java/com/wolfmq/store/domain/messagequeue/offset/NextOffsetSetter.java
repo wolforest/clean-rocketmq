@@ -56,7 +56,7 @@ public class NextOffsetSetter {
 
     private void setMinOffset(DequeueRequest request, DequeueResult result) {
         long offset = consumeQueue.getMinOffset(
-            request.getConsumerGroup(),
+            request.getTopicName(),
             request.getQueueId()
         );
 
@@ -65,7 +65,7 @@ public class NextOffsetSetter {
 
     private void setMaxOffset(DequeueRequest request, DequeueResult result) {
         long offset = consumeQueue.getMaxOffset(
-            request.getConsumerGroup(),
+            request.getTopicName(),
             request.getQueueId()
         );
 
@@ -139,6 +139,13 @@ public class NextOffsetSetter {
     }
 
     private void setOffsetByMessageList(DequeueRequest request, DequeueResult result) {
+        if (result.isEmpty()) {
+            // keep the requested offset for an empty queue,
+            // otherwise an empty queue would advance its offset to 1
+            result.setNextOffset(request.getOffset());
+            return;
+        }
+
         long maxOffset = 0;
 
         for (MessageBO messageBO : result.getMessageList()) {
