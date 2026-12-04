@@ -60,6 +60,12 @@ public class RouteCache implements Serializable {
         return Sets.union(topicSetForPopAssignment, topicSetForEscapeBridge);
     }
 
+    public void removeTopic(String topic) {
+        routeMap.remove(topic);
+        subscriptionMap.remove(topic);
+        publishMap.remove(topic);
+    }
+
     public boolean containsSubscription(String topicName) {
         return this.subscriptionMap.containsKey(topicName);
     }
