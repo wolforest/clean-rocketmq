@@ -55,8 +55,8 @@ class NextOffsetSetterTest {
 
         ConsumeQueueFacade consumeQueue = mock(ConsumeQueueFacade.class);
         when(consumeQueue.existsQueue("TOPIC_B", 1)).thenReturn(true);
-        when(consumeQueue.getMinOffset("GROUP_B", 1)).thenReturn(1L);
-        when(consumeQueue.getMaxOffset("GROUP_B", 1)).thenReturn(10L);
+        when(consumeQueue.getMinOffset("TOPIC_B", 1)).thenReturn(1L);
+        when(consumeQueue.getMaxOffset("TOPIC_B", 1)).thenReturn(10L);
 
         NextOffsetSetter setter = new NextOffsetSetter(storeConfig, consumeQueue);
 
