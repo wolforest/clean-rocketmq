@@ -22,7 +22,9 @@ public class Broker implements Lifecycle {
      * @param args command line argument
      */
     public static void main(String[] args) throws Exception {
-        new Broker(args).start();
+        Broker broker = new Broker(args);
+        broker.initialize();
+        broker.start();
     }
 
     private final String[] args;
@@ -49,8 +51,6 @@ public class Broker implements Lifecycle {
     @Override
     public void start() throws Exception {
         try {
-            this.initialize();
-
             this.state = State.STARTING;
             this.componentManager.start();
             this.state = State.RUNNING;
