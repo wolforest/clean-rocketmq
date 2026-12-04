@@ -46,14 +46,12 @@ public class NettyMonitor {
 
         String inBoundSnapshotString = requestCodeCounter.getInBoundSnapshotString();
         if (inBoundSnapshotString != null) {
-            log.info("Port: {}, RequestCode Distribution: {}",
-                config.getPort(), inBoundSnapshotString);
+            log.info("Port: {}, InBound RequestCode: {}", config.getPort(), inBoundSnapshotString);
         }
 
         String outBoundSnapshotString = requestCodeCounter.getOutBoundSnapshotString();
         if (outBoundSnapshotString != null) {
-            log.info("Port: {}, ResponseCode Distribution: {}",
-                config.getPort(), outBoundSnapshotString);
+            log.info("Port: {}, OutBound ResponseCode: {}", config.getPort(), outBoundSnapshotString);
         }
     }
 
