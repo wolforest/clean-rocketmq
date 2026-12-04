@@ -34,6 +34,9 @@ public class DispatcherBootstrap implements Lifecycle {
             commitConfig, queueProgress, commitLogManager, handlerManager
         );
         context.register(dispatchManager);
+
+        // create listeners/dispatchers here, otherwise start() iterates empty lists
+        dispatchManager.initialize();
     }
 
     @Override
