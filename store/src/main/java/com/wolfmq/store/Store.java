@@ -32,7 +32,9 @@ import lombok.extern.slf4j.Slf4j;
 public class Store implements Lifecycle {
 
     public static void main(String[] args) throws Exception {
-        new Store(args).start();
+        Store store = new Store(args);
+        store.initialize();
+        store.start();
     }
 
     private final StoreConfigLoader configLoader;
@@ -68,8 +70,6 @@ public class Store implements Lifecycle {
     @Override
     public void start() throws Exception {
         log.info("Store is starting");
-
-        this.initialize();
 
         startupLock.lock();
         this.componentManager.start();
