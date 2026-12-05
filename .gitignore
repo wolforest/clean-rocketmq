@@ -19,6 +19,7 @@ rpc/src/main/java/apache/
 .lingma
 .sisyphus
 .opencode
+.zcode
 skills-lock.json
 
 # Log file
