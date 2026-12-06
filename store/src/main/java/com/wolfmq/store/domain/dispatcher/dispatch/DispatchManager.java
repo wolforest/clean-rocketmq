@@ -8,6 +8,7 @@ import com.wolfmq.store.domain.commitlog.file.CommitLogManager;
 import com.wolfmq.store.domain.dispatcher.CommitHandlerManager;
 import java.util.ArrayList;
 import java.util.List;
+import lombok.Getter;
 
 /**
  * Manage a group of CommitListener/Dispatcher
@@ -22,7 +23,9 @@ public class DispatchManager implements Lifecycle {
     private final CommitLogManager manager;
     private final CommitHandlerManager handlerManager;
 
+    @Getter
     private final List<CommitListener> listenerList = new ArrayList<>();
+    @Getter
     private final List<CommitDispatcher> dispatcherList = new ArrayList<>();
 
     public DispatchManager(
