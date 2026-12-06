@@ -29,7 +29,6 @@
 
     <properties>
         <revision>0.2.0</revision>
-        <maven.compiler.enablePreview>true</maven.compiler.enablePreview>
         <!-- must match the mockito version resolved by dependencyManagement,
              the surefire argLine attaches mockito-core as a java agent from this path -->
         <mockito.version>5.24.0</mockito.version>
@@ -75,22 +74,21 @@
                 <groupId>org.apache.maven.plugins</groupId>
                 <artifactId>maven-compiler-plugin</artifactId>
                 <configuration>
-                    <compilerArgs>
-                        <arg>--enable-preview</arg>
-                    </compilerArgs>
+                    <!-- from JDK 23 on javac no longer runs annotation processors by default -->
+                    <proc>full</proc>
                 </configuration>
             </plugin>
             <plugin>
                 <groupId>org.apache.maven.plugins</groupId>
                 <artifactId>maven-surefire-plugin</artifactId>
                 <configuration>
-                    <argLine>--enable-preview --add-opens java.base/sun.nio.ch=ALL-UNNAMED -javaagent:${settings.localRepository}/org/mockito/mockito-core/${mockito.version}/mockito-core-${mockito.version}.jar</argLine>
+                    <argLine>--add-opens java.base/sun.nio.ch=ALL-UNNAMED -javaagent:${settings.localRepository}/org/mockito/mockito-core/${mockito.version}/mockito-core-${mockito.version}.jar</argLine>
                 </configuration>
                 <executions>
                     <execution>
                         <id>default-test</id>
                         <configuration>
-                            <argLine>--enable-preview --add-opens java.base/sun.nio.ch=ALL-UNNAMED -javaagent:${settings.localRepository}/org/mockito/mockito-core/${mockito.version}/mockito-core-${mockito.version}.jar</argLine>
+                            <argLine>--add-opens java.base/sun.nio.ch=ALL-UNNAMED -javaagent:${settings.localRepository}/org/mockito/mockito-core/${mockito.version}/mockito-core-${mockito.version}.jar</argLine>
                         </configuration>
                     </execution>
                 </executions>
