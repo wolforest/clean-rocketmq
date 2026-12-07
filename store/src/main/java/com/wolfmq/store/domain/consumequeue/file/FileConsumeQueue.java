@@ -241,14 +241,46 @@ public class FileConsumeQueue implements ConsumeQueue {
             return true;
         }
 
-        MappedFile mappedFile = getMappedFile(messageBO.getQueueOffset(), offset);
-        if (mappedFile == null) {
+        MappedFile mappedFile = getAndInitMappedFile(messageBO.getQueueOffset(), offset);
+        if (!holdMappedFile(mappedFile, messageBO)) {
             return false;
         }
 
         setWriteBuffer(event);
-        mappedFile.insert(this.writeBuffer);
-        setMaxOffset(messageBO.getQueueOffset());
+        insertMappedFile(mappedFile, this.writeBuffer, true);
+        return true;
+    }
+
+    private void insertMappedFile(MappedFile mappedFile, ByteBuffer buffer) {
+        insertMappedFile(mappedFile, buffer, false);
+    }
+
+    private void insertMappedFile(MappedFile mappedFile, ByteBuffer buffer, boolean releaseFile) {
+        try {
+            if (queueConfig.isEnableInsertByFileChannel()) {
+                mappedFile.insertToChannel(buffer);
+            } else {
+                mappedFile.insert(buffer);
+            }
+        } finally {
+            if (releaseFile) {
+                mappedFile.release();
+            }
+        }
+    }
+
+    private boolean holdMappedFile(MappedFile mappedFile, MessageBO messageBO) {
+        if (mappedFile == null) {
+            return false;
+        }
+
+        if (!mappedFile.hold()) {
+            log.warn("Failed to hold mappedFile, topic: {}, queueId: {}",
+                messageBO.getTopic(), messageBO.getQueueId()
+            );
+            return false;
+        }
+
         return true;
     }
 
@@ -293,7 +325,7 @@ public class FileConsumeQueue implements ConsumeQueue {
      * @param queueOffset queue offset
      * @return mappedFile
      */
-    private MappedFile getMappedFile(long queueIndex, long queueOffset) {
+    private MappedFile getAndInitMappedFile(long queueIndex, long queueOffset) {
         MappedFile last = mappedFileQueue.getLastMappedFile();
         if (last != null && last.containsOffset(queueOffset)) {
             return last;
@@ -319,22 +351,22 @@ public class FileConsumeQueue implements ConsumeQueue {
             return;
         }
 
-//        if (0 == MIN_OFFSET_UPDATER.get(this) || queueOffset < MIN_OFFSET_UPDATER.get(this)) {
-//            MIN_OFFSET_UPDATER.set(this, queueOffset);
-//        }
+        mappedFileQueue.setFlushPosition(queueOffset);
+        mappedFileQueue.setCommitPosition(queueOffset);
 
         preFillBlank(mappedFile, queueOffset);
+        log.info("pre fill blank to file: {}, offset: {}.", mappedFile.getFileName(), queueOffset);
     }
 
-    private void preFillBlank(final MappedFile mappedFile, final long size) {
+    private void preFillBlank(final MappedFile mappedFile, final long offset) {
         ByteBuffer byteBuffer = ByteBuffer.allocate(queueConfig.getUnitSize());
         byteBuffer.putLong(0L);
         byteBuffer.putInt(Integer.MAX_VALUE);
         byteBuffer.putLong(0L);
 
-        int until = (int) (size % mappedFile.getFileSize());
+        int until = (int) (offset % mappedFile.getFileSize());
         for (int i = 0; i < until; i += queueConfig.getUnitSize()) {
-            mappedFile.insert(byteBuffer.array());
+            insertMappedFile(mappedFile, byteBuffer);
         }
     }
 
@@ -347,8 +379,8 @@ public class FileConsumeQueue implements ConsumeQueue {
         this.writeBuffer.putInt(messageBO.getMessageLength());
         this.writeBuffer.putLong(messageBO.getTagsCode());
 
-        this.writeBuffer.flip();
-        this.writeBuffer.limit(queueConfig.getUnitSize());
+        // this.writeBuffer.flip();
+        // this.writeBuffer.limit(queueConfig.getUnitSize());
     }
 
     private boolean preEnqueue(CommitEvent event) {
