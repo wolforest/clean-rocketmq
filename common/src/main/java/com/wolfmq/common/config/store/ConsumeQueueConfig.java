@@ -8,6 +8,8 @@ import lombok.Data;
 public class ConsumeQueueConfig implements Serializable {
     private boolean enableRocksDB = ConfigAttribute.ENABLE_ROCKSDB;
 
+    private boolean enableInsertByFileChannel = true;
+
     private int unitSize = 20;
     // fileSize = unitNum * unitSize
     private int fileSize = 300_000 * 20;
@@ -17,6 +19,7 @@ public class ConsumeQueueConfig implements Serializable {
     private int flushAllInterval = 1000 * 60;
 
     private int maxEnqueueRetry = 30;
+
 
 
 }
