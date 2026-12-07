@@ -166,6 +166,7 @@ public class RouteLoader implements Lifecycle {
         }
 
         log.error("Load route info Exception, topic not exists: {}", topicName, e);
+        // todo: check whether change it to removeTopic
         route.removeSubscription(topicName);
     }
 
