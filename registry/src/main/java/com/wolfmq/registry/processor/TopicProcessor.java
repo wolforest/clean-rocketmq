@@ -2,7 +2,7 @@ package com.wolfmq.registry.processor;
 
 import cn.coderule.common.util.lang.string.StringUtil;
 import com.wolfmq.common.config.server.RegistryConfig;
-import com.wolfmq.registry.domain.store.service.RegistryTopicService;
+import com.wolfmq.registry.domain.store.service.RouteService;
 import com.wolfmq.rpc.common.rpc.RpcProcessor;
 import com.wolfmq.rpc.common.rpc.core.exception.RemotingCommandException;
 import com.wolfmq.rpc.common.rpc.core.invoke.RpcCommand;
@@ -20,7 +20,7 @@ import lombok.extern.slf4j.Slf4j;
 @Slf4j
 public class TopicProcessor implements RpcProcessor {
     private final RegistryConfig config;
-    private final RegistryTopicService topicService;
+    private final RouteService topicService;
 
     @Getter
     private final ExecutorService executor;
@@ -36,7 +36,7 @@ public class TopicProcessor implements RpcProcessor {
         RequestCode.GET_HAS_UNIT_SUB_UNUNIT_TOPIC_LIST
     );
 
-    public TopicProcessor(RegistryConfig config, RegistryTopicService topicService, ExecutorService executor) {
+    public TopicProcessor(RegistryConfig config, RouteService topicService, ExecutorService executor) {
         this.config = config;
         this.topicService = topicService;
         this.executor = executor;

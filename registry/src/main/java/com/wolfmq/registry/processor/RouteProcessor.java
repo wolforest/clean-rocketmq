@@ -2,7 +2,7 @@ package com.wolfmq.registry.processor;
 
 import com.wolfmq.common.config.server.RegistryConfig;
 import com.wolfmq.registry.domain.kv.KVService;
-import com.wolfmq.registry.domain.store.service.RegistryTopicService;
+import com.wolfmq.registry.domain.store.service.RouteService;
 import com.wolfmq.rpc.common.rpc.RpcProcessor;
 import com.wolfmq.rpc.common.rpc.core.exception.RemotingCommandException;
 import com.wolfmq.rpc.common.rpc.core.invoke.RpcCommand;
@@ -23,7 +23,7 @@ import lombok.extern.slf4j.Slf4j;
 public class RouteProcessor implements RpcProcessor {
     private final RegistryConfig registryConfig;
 
-    private final RegistryTopicService topicService;
+    private final RouteService topicService;
     private final KVService kvService;
 
     private final long startTime;
@@ -39,7 +39,7 @@ public class RouteProcessor implements RpcProcessor {
 
     public RouteProcessor(
         RegistryConfig registryConfig,
-        RegistryTopicService topicService,
+        RouteService topicService,
         KVService kvService,
         ExecutorService executor) {
         this.registryConfig = registryConfig;

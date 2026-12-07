@@ -10,7 +10,7 @@ import com.wolfmq.registry.domain.store.model.Route;
 import com.wolfmq.registry.domain.store.service.ChannelCloser;
 import com.wolfmq.registry.domain.store.service.ClusterService;
 import com.wolfmq.registry.domain.store.service.IdleScanner;
-import com.wolfmq.registry.domain.store.service.RegistryTopicService;
+import com.wolfmq.registry.domain.store.service.RouteService;
 import com.wolfmq.registry.processor.ClusterProcessor;
 import com.wolfmq.registry.processor.RegistryProcessor;
 import com.wolfmq.registry.processor.RouteProcessor;
@@ -32,7 +32,7 @@ public class StoreBootstrap implements Lifecycle {
     private StoreRegistry storeRegistry;
     private IdleScanner idleScanner;
     private ClusterService clusterService;
-    private RegistryTopicService topicService;
+    private RouteService topicService;
 
     @Override
     public void initialize() throws Exception {
@@ -62,7 +62,7 @@ public class StoreBootstrap implements Lifecycle {
 
         this.idleScanner = new IdleScanner(registryConfig, storeRegistry, route);
         this.clusterService = new ClusterService(registryConfig, route);
-        this.topicService = new RegistryTopicService(registryConfig, route);
+        this.topicService = new RouteService(registryConfig, route);
 
         ChannelCloser channelCloser = new ChannelCloser(storeRegistry, route);
         context.register(channelCloser);
