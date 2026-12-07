@@ -74,6 +74,12 @@ public interface MappedFile {
     InsertResult insert(ByteBuffer data);
 
     /**
+     * Appends ByteBuffer data to fileChannel
+     * @param data byte buffer data
+     * @return InsertResult
+     */
+    InsertResult insertToChannel(ByteBuffer data);
+    /**
      * Appends a raw message data represents by a byte array to the current {@code MappedFile},
      * starting at the given offset in the array.
      *

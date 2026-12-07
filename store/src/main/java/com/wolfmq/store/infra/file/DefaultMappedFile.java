@@ -153,6 +153,30 @@ public class DefaultMappedFile extends ReferenceResource implements MappedFile {
     }
 
     @Override
+    public InsertResult insertToChannel(ByteBuffer data) {
+        int currentPosition = WRITE_POSITION_UPDATER.get(this);
+        if ((currentPosition + data.remaining()) > this.fileSize) {
+            return InsertResult.endOfFile();
+        }
+
+        try {
+            this.fileChannel.position(currentPosition);
+
+            int bytes = this.fileChannel.write(data);
+            if (bytes > 0) {
+                int length = data.capacity();
+                WRITE_POSITION_UPDATER.addAndGet(this, length);
+                return InsertResult.success(currentPosition, length);
+            }
+
+            return InsertResult.failure();
+        } catch (Throwable e) {
+            log.error("Error occurred when append message to mappedFile.", e);
+            return InsertResult.failure();
+        }
+    }
+
+    @Override
     public InsertResult insert(byte[] data, int offset, int length) {
         int currentPosition = WRITE_POSITION_UPDATER.get(this);
         if ((currentPosition + length) > this.fileSize) {
