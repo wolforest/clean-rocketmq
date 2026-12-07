@@ -32,8 +32,7 @@ public class ClusterTest extends ApiBaseTest {
     public void testGetClusterInfoWork() {
         ClusterInfo clusterInfo = BrokerManager.getClusterInfo();
         if (clusterInfo == null) {
-            LOG.error("Can not connect to Server, Skip Test.");
-            return;
+            throw new IllegalStateException("Can not connect to Server");
         }
 
         Assert.assertFalse(clusterInfo.getBrokerAddrTable().isEmpty());

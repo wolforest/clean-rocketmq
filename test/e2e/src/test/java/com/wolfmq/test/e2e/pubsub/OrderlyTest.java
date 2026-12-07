@@ -88,8 +88,7 @@ public class OrderlyTest extends ApiBaseTest {
     @Test
     public void testSendOk() {
         if (producer == null) {
-            LOG.error("Can not connect to Server, Skip Test.");
-            return;
+            throw new IllegalStateException("Can not connect to Server");
         }
 
         for (int i = 0; i < 100; i++) {

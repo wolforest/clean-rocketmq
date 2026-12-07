@@ -33,8 +33,7 @@ public class GroupTest extends ApiBaseTest {
         String group = GroupManager.createUniqueGroup();
         boolean status = GroupManager.createGroup(group);
         if (!status) {
-            LOG.error("Can not connect to Server, Skip Test.");
-            return;
+            throw new IllegalStateException("Can not connect to Server");
         }
 
         SubscriptionGroupConfig groupConfig = GroupManager.findGroup(group);

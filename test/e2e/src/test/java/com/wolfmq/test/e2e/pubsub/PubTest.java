@@ -48,8 +48,7 @@ public class PubTest extends ApiBaseTest {
     @Test
     public void testSendOk() {
         if (producer == null) {
-            LOG.error("Can not connect to Server, Skip Test.");
-            return;
+            throw new IllegalStateException("Can not connect to Server");
         }
         Message message = createMessage();
 
