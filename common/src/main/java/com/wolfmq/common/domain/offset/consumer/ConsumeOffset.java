@@ -69,7 +69,8 @@ public class ConsumeOffset implements Serializable {
             return -1;
         }
 
-        return map.get(queueId);
+        Long offset = map.get(queueId);
+        return offset == null ? -1 : offset;
     }
 
     @JSONField(serialize = false)
@@ -81,7 +82,6 @@ public class ConsumeOffset implements Serializable {
         }
 
         Long old = map.remove(queueId);
-
         return old == null ? -1 : old;
     }
 
