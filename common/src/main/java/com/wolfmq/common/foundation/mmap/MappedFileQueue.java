@@ -72,7 +72,10 @@ public interface MappedFileQueue {
     long getMaxOffset();
 
     long getCommitPosition();
+    void setCommitPosition(long commitPosition);
     long getFlushPosition();
+    void setFlushPosition(long flushPosition);
+
     long getStoreTimestamp();
 
     long getUnCommittedSize();

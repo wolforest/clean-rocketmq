@@ -14,6 +14,7 @@ import java.util.Iterator;
 import java.util.List;
 import java.util.concurrent.CopyOnWriteArrayList;
 import lombok.Getter;
+import lombok.Setter;
 import lombok.extern.slf4j.Slf4j;
 
 /**
@@ -28,9 +29,9 @@ public class DefaultMappedFileQueue implements MappedFileQueue {
     @Getter
     private final CopyOnWriteArrayList<MappedFile> mappedFiles = new CopyOnWriteArrayList<>();
 
-    @Getter
+    @Getter @Setter
     private long flushPosition;
-    @Getter
+    @Getter @Setter
     private long commitPosition;
 
     /**

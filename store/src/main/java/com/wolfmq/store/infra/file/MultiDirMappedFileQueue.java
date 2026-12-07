@@ -258,6 +258,15 @@ public class MultiDirMappedFileQueue implements MappedFileQueue {
     }
 
     @Override
+    public void setCommitPosition(long commitPosition) {
+        for (DefaultMappedFileQueue queue : queues) {
+            if (commitPosition > queue.getMinOffset() && commitPosition < queue.getMaxOffset()) {
+                queue.setCommitPosition(commitPosition);
+            }
+        }
+    }
+
+    @Override
     public long getFlushPosition() {
         long minFlush = Long.MAX_VALUE;
         for (DefaultMappedFileQueue queue : queues) {
@@ -266,6 +275,15 @@ public class MultiDirMappedFileQueue implements MappedFileQueue {
             }
         }
         return minFlush == Long.MAX_VALUE ? 0 : minFlush;
+    }
+
+    @Override
+    public void setFlushPosition(long flushPosition) {
+        for (DefaultMappedFileQueue queue : queues) {
+            if (flushPosition > queue.getMinOffset() && flushPosition < queue.getMaxOffset()) {
+                queue.setFlushPosition(flushPosition);
+            }
+        }
     }
 
     @Override
