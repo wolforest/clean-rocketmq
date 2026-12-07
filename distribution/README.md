@@ -1,6 +1,6 @@
 ### Prerequisites
 
-JDK 21 — the dependencies are compiled with `--enable-preview`,
+JDK 25 — the sources are compiled with `--release 25`,
 a release runs only on the JDK it was compiled with (checked by the scripts).
 
 Build the release from the project root (the distribution needs the whole reactor):
@@ -126,8 +126,8 @@ All profiles except `benchmark` write an OOM heap dump to
 `$WOLFMQ_LOG_DIR/<process>.hprof`.
 
 The collector defaults to G1 with per-profile region/pause tuning; switch to
-ZGC with `WOLFMQ_GC=zgc` (JDK 21 ships the non-generational ZGC, from JDK 23
-on it is generational). The pause target (`MaxGCPauseMillis`) is honored by
+ZGC with `WOLFMQ_GC=zgc` (ZGC is generational since JDK 23, the form JDK 25
+ships). The pause target (`MaxGCPauseMillis`) is honored by
 both G1 and ZGC, the G1 region size is dropped under ZGC. The profile heap is
 overridden per process by
 `WOLFMQ_BROKER_XMS`, `WOLFMQ_BROKER_XMX`, `WOLFMQ_REGISTRY_XMS` and
@@ -147,5 +147,5 @@ Note: every message encoding thread holds a direct buffer of `maxRequestSize`
 ### Troubleshooting
 
 * port already in use: `lsof -nP -iTCP:<port> -sTCP:LISTEN`, then `sh bin/mqshutdown <name>`
-* wrong java: the release needs JDK 21, check `java -version` of the resolved
+* wrong java: the release needs JDK 25, check `java -version` of the resolved
   `$JAVA_HOME` (the scripts print it on mismatch) and set `JAVA_HOME` accordingly
