@@ -26,6 +26,9 @@
 
     <properties>
         <project.root>${basedir}/..</project.root>
+        <!-- 测试聚合模块的构件不落本地仓库、不发布 -->
+        <maven.deploy.skip>true</maven.deploy.skip>
+        <maven.install.skip>true</maven.install.skip>
     </properties>
 
 </project>
