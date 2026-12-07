@@ -21,10 +21,10 @@ import java.util.Set;
 import lombok.extern.slf4j.Slf4j;
 
 @Slf4j
-public class RegistryTopicService {
+public class RouteService {
     private final Route route;
 
-    public RegistryTopicService(RegistryConfig config, Route route) {
+    public RouteService(RegistryConfig config, Route route) {
         this.route = route;
     }
 
@@ -290,7 +290,7 @@ public class RegistryTopicService {
     }
 
     private void getGroupInfo(RouteInfo routeInfo, String topicName) {
-        Set<String> groupSet = route.getTopicByGroup(topicName);
+        Set<String> groupSet = route.getGroupByTopic(topicName);
         for (String groupName : groupSet) {
             GroupInfo groupInfo = route.getGroup(groupName);
             if (groupInfo == null) {
