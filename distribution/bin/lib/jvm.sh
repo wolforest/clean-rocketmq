@@ -13,10 +13,9 @@
 
 . "$(cd "$(dirname "$0")" && pwd)/launcher.sh"
 
-# wolfmq and its dependencies are compiled with --enable-preview, so a release
-# can only run on the JDK it was compiled with.
-# Keep it in sync with java.version of the root pom.
-JAVA_MAJOR_VERSION_REQUIRED=21
+# wolfmq is compiled for java.version of the root pom (JDK 25) without
+# --enable-preview; keep it in sync with that property.
+JAVA_MAJOR_VERSION_REQUIRED=25
 
 #===========================================================================================
 # JDK location and version lock
@@ -95,8 +94,8 @@ init_environment_selection()
     WOLFMQ_ENV="${WOLFMQ_ENV:-production}"
     export WOLFMQ_ENV
 
-    # garbage collector: g1 (default) or zgc. On JDK 21 zgc is non-generational;
-    # the generational (default) form is available from JDK 23 on.
+    # garbage collector: g1 (default) or zgc. ZGC is generational since JDK 23,
+    # which is the only form JDK 25 (this release) ships.
     WOLFMQ_GC="${WOLFMQ_GC:-g1}"
     export WOLFMQ_GC
 }
@@ -108,9 +107,6 @@ init_base_java_options()
 {
     # JAVA_OPT_EXT is appended last, so that it can override the options below.
     JAVA_OPT="${JAVA_OPT} -XX:MetaspaceSize=128m -XX:-OmitStackTraceInFastThrow"
-
-    # the dependency jars are compiled with --enable-preview
-    JAVA_OPT="${JAVA_OPT} --enable-preview"
 
     # gc log of the unified JVM logging
     JAVA_OPT="${JAVA_OPT} -Xlog:gc*:file=${WOLFMQ_LOG_DIR}/gc_%p_%t.log:time,tags:filecount=5,filesize=30M"
