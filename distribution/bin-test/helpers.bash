@@ -64,13 +64,14 @@ init_scenario_files() {
     : > "$SURVIVES_FILE"
 }
 
-# fake java：-version 报 21（通过版本锁）；其余调用记录到 FAKE_JAVA_LOG，
-# 可选 FAKE_JAVA_LIFETIME 控制存活时长（mqstart 的存活检测需要）
+# fake java：-version 报 25（通过版本锁，与 pom 的 java.version 一致）；
+# 其余调用记录到 FAKE_JAVA_LOG，可选 FAKE_JAVA_LIFETIME 控制存活时长
+# （mqstart 的存活检测需要）
 install_fake_java() {
     cat > "$SANDBOX/fakehome/bin/java" <<'EOF'
 #!/bin/sh
 if [ "${1:-}" = "-version" ]; then
-    echo 'openjdk version "21.0.8"' >&2
+    echo 'openjdk version "25.0.3"' >&2
     exit 0
 fi
 printf '%s\n' "$*" >> "${FAKE_JAVA_LOG:?}"
