@@ -115,7 +115,7 @@ public class ContextBuilder {
     }
 
     private void  compensateRetrySubscription(PopContext context) {
-        if (!context.shouldRetry()) {
+        if (!context.shouldRetry() || context.getRetryTopic() == null) {
             return;
         }
 

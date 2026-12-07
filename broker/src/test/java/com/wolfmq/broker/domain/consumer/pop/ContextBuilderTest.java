@@ -157,6 +157,43 @@ class ContextBuilderTest {
         assertThrows(InvalidRequestException.class, () -> contextBuilder.build(request));
     }
 
+    @Test
+    void testBuildWithMissingRetryTopicShouldNotThrow() {
+        // take the retry branch on every request
+        MessageConfig messageConfig = new MessageConfig();
+        messageConfig.setPopRetryProbability(100);
+        when(brokerConfig.getMessage()).thenReturn(messageConfig);
+
+        String topicName = "TestTopic";
+        String consumerGroup = "testGroup";
+        String retryTopicName = "%RETRY%" + consumerGroup + "_" + topicName;
+
+        PopRequest request = createPopRequest(topicName, consumerGroup);
+
+        Topic topic = Topic.builder()
+            .topicName(topicName)
+            .readQueueNums(8)
+            .writeQueueNums(8)
+            .perm(6)
+            .build();
+
+        SubscriptionGroup subscriptionGroup = SubscriptionGroup.builder()
+            .groupName(consumerGroup)
+            .consumeEnable(true)
+            .build();
+
+        when(topicFacade.getTopic(topicName)).thenReturn(topic);
+        // the pop retry topic does not exist in store
+        when(topicFacade.getTopic(retryTopicName)).thenReturn(null);
+        when(subscriptionFacade.getGroup(topicName, consumerGroup)).thenReturn(subscriptionGroup);
+
+        assertDoesNotThrow(() -> {
+            for (int i = 0; i < 10; i++) {
+                contextBuilder.build(request);
+            }
+        });
+    }
+
     private PopRequest createPopRequest(String topicName, String consumerGroup) {
         SubscriptionData subscriptionData = new SubscriptionData();
         subscriptionData.setTopic(topicName);
