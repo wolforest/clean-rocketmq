@@ -363,6 +363,7 @@ public class FileConsumeQueue implements ConsumeQueue {
         byteBuffer.putLong(0L);
         byteBuffer.putInt(Integer.MAX_VALUE);
         byteBuffer.putLong(0L);
+        byteBuffer.flip();
 
         int until = (int) (offset % mappedFile.getFileSize());
         for (int i = 0; i < until; i += queueConfig.getUnitSize()) {
@@ -379,8 +380,7 @@ public class FileConsumeQueue implements ConsumeQueue {
         this.writeBuffer.putInt(messageBO.getMessageLength());
         this.writeBuffer.putLong(messageBO.getTagsCode());
 
-        // this.writeBuffer.flip();
-        // this.writeBuffer.limit(queueConfig.getUnitSize());
+        this.writeBuffer.flip();
     }
 
     private boolean preEnqueue(CommitEvent event) {

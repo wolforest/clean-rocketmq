@@ -29,7 +29,7 @@ class FileConsumeQueueTest {
 
     @Test
     void testInsertAndSelect(@TempDir Path tmpDir) {
-        ConsumeQueue queue = createConsumeQueue(tmpDir.toString());
+        ConsumeQueue queue = createConsumeQueue(tmpDir.toString(), QueueMock.createTopic(), 0, true);
 
         CommitEvent event = null;
         for (int i = 0; i < 10; i++) {
@@ -46,26 +46,46 @@ class FileConsumeQueueTest {
         assertEquals(1, second.getQueueOffset());
         assertEquals(2, third.getQueueOffset());
 
-        // TODO: 内容断言待生产修复 setWriteBuffer 的 flip（当前写入的是空单元）
-        // assertEquals(50, first.getCommitOffset());
-        // assertEquals(50, second.getCommitOffset());
-        // assertEquals(50, third.getCommitOffset());
-        //
-        // assertEquals(30, first.getMessageSize());
-        // assertEquals(30, second.getMessageSize());
-        // assertEquals(30, third.getMessageSize());
+        assertEquals(50, first.getCommitOffset());
+        assertEquals(50, second.getCommitOffset());
+        assertEquals(50, third.getCommitOffset());
 
-
+        assertEquals(30, first.getMessageSize());
+        assertEquals(30, second.getMessageSize());
+        assertEquals(30, third.getMessageSize());
 
         List<QueueUnit> units = queue.get(0, 20);
         assertEquals(10, units.size());
 
         QueueUnit last = units.getLast();
-        // TODO: 内容断言待生产修复 setWriteBuffer 的 flip（当前写入的是空单元）
-        // assertEquals(event.getMessageBO().getCommitOffset(), last.getCommitOffset());
-        // assertEquals(event.getMessageBO().getMessageLength(), last.getMessageSize());
-        // assertEquals(event.getMessageBO().getTagsCode(), last.getTagsCode());
         assertEquals(event.getMessageBO().getQueueOffset(), last.getQueueOffset());
+        assertEquals(event.getMessageBO().getCommitOffset(), last.getCommitOffset());
+        assertEquals(event.getMessageBO().getMessageLength(), last.getMessageSize());
+        assertEquals(event.getMessageBO().getTagsCode(), last.getTagsCode());
+
+        queue.destroy();
+    }
+
+    @Test
+    void testInsertAndSelect_MmapPath(@TempDir Path tmpDir) {
+        ConsumeQueue queue = createConsumeQueue(tmpDir.toString(), QueueMock.createTopic(), 0, false);
+
+        CommitEvent event = null;
+        for (int i = 0; i < 10; i++) {
+            event = createCommitEvent(queue);
+            queue.enqueue(event);
+        }
+
+        ((FileConsumeQueue) queue).getMappedFileQueue().flush(0);
+
+        List<QueueUnit> units = queue.get(0, 10);
+        assertEquals(10, units.size());
+
+        assertEquals(0, units.get(0).getQueueOffset());
+        assertEquals(9, units.getLast().getQueueOffset());
+        assertEquals(50, units.get(0).getCommitOffset());
+        assertEquals(30, units.get(0).getMessageSize());
+        assertEquals(8, units.get(0).getTagsCode());
 
         queue.destroy();
     }
@@ -330,10 +350,21 @@ class FileConsumeQueueTest {
         StoreConfig storeConfig = ConfigMock.createStoreConfig(dir);
         ConsumeQueueConfig queueConfig = storeConfig.getConsumeQueue();
         queueConfig.setFileSize(MMAP_FILE_SIZE);
-        // 用 mmap 路径：FileConsumeQueue.setWriteBuffer 目前没有在填充后翻转
-        // buffer（position == limit），insertToChannel 会写 0 字节且不推进写
-        // 位置，导致所有读取为 null；等生产修复翻转后再切回
         queueConfig.setEnableInsertByFileChannel(false);
+
+        return new FileConsumeQueue(
+            topic,
+            queueId,
+            storeConfig,
+            createQueueProgress(dir)
+        );
+    }
+
+    private ConsumeQueue createConsumeQueue(String dir, String topic, int queueId, boolean byFileChannel) {
+        StoreConfig storeConfig = ConfigMock.createStoreConfig(dir);
+        ConsumeQueueConfig queueConfig = storeConfig.getConsumeQueue();
+        queueConfig.setFileSize(MMAP_FILE_SIZE);
+        queueConfig.setEnableInsertByFileChannel(byFileChannel);
 
         return new FileConsumeQueue(
             topic,
