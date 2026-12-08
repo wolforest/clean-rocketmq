@@ -60,8 +60,10 @@ public class CommitLogFacade {
 
             long position = offsetCodec.decode(offset);
             return commitLog.select(position, size);
-        } catch (EnqueueException e) {
-            log.error("[CommitLogManager]select message failed: {}",  e.getMessage());
+        } catch (Exception e) {
+            // a corrupted commitOffset routes to a nonexistent shard etc.
+            // degrade to not-found instead of killing the whole dequeue batch
+            log.error("[CommitLogFacade]select message failed: offset={}, size={}, error={}", offset, size, e.getMessage());
             return MessageBO.notFound();
         }
     }
@@ -72,7 +74,8 @@ public class CommitLogFacade {
 
             long position = offsetCodec.decode(offset);
             return commitLog.select(position);
-        } catch (EnqueueException e) {
+        } catch (Exception e) {
+            log.error("[CommitLogFacade]select message failed: offset={}, error={}", offset, e.getMessage());
             return MessageBO.notFound();
         }
     }
