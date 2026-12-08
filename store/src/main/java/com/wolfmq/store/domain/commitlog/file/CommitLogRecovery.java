@@ -53,6 +53,19 @@ public class CommitLogRecovery {
             return;
         }
 
+        /*
+         * the checkpoint may be stale: valid records may extend beyond it after an
+         * abnormal shutdown misjudged as a clean one. adopt the scanned frontier to
+         * avoid rolling the write position back and overwriting existing records,
+         * which leaves permanent holes in the commitlog.
+         */
+        Long frontier = findMaxOffsetInFile(mappedFile, maxOffset);
+        if (null != frontier && frontier > maxOffset) {
+            log.warn("commitLog has valid records beyond the checkpoint offset, adopt the scanned frontier: checkpointOffset={}, frontier={}",
+                maxOffset, frontier);
+            maxOffset = frontier;
+        }
+
         mappedFile.setInsertOffset(maxOffset);
     }
 
