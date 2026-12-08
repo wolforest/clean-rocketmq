@@ -22,7 +22,11 @@ public class PopRequest implements Serializable {
     private String topicName;
     private String consumerGroup;
     private String storeGroup;
-    private int queueId;
+    /**
+     * valid queueId >= 0
+     */
+    @Builder.Default
+    private int queueId = -1;
 
     private int maxNum;
     private long invisibleTime;
