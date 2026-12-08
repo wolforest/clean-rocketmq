@@ -11,7 +11,9 @@ import com.wolfmq.store.domain.commitlog.CommitLogFacade;
 import com.wolfmq.store.domain.consumequeue.service.ConsumeQueueFacade;
 import java.util.List;
 import lombok.NonNull;
+import lombok.extern.slf4j.Slf4j;
 
+@Slf4j
 public class MessageService {
     private final CommitLogFacade commitLogFacade;
     private final ConsumeQueueFacade consumeQueueFacade;
@@ -62,7 +64,9 @@ public class MessageService {
 
         for (QueueUnit unit : unitList) {
             messageBO = commitLogFacade.select(unit.getCommitOffset(), unit.getMessageSize());
-            if (messageBO == null) {
+            if (!isValidMessage(messageBO)) {
+                log.error("[BUG] consumequeue unit can not be decoded, skip it. queueOffset={}, commitOffset={}, messageSize={}",
+                    unit.getQueueOffset(), unit.getCommitOffset(), unit.getMessageSize());
                 continue;
             }
 
@@ -72,6 +76,10 @@ public class MessageService {
 
         result.setStatusByMessageList();
         return result;
+    }
+
+    private boolean isValidMessage(MessageBO messageBO) {
+        return null != messageBO && messageBO.isValid();
     }
 
     /**
