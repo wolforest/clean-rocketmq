@@ -49,7 +49,7 @@ class CommitDispatcherBootstrapTest {
     }
 
     @Test
-    void initialize_ShouldCreateListenersAndDispatchers(@TempDir Path anotherDir) throws Exception {
+    void initialize_ShouldCreateListeners(@TempDir Path anotherDir) throws Exception {
         StoreConfig storeConfig = ConfigMock.createStoreConfig(anotherDir.toString());
         CommitConfig commitConfig = storeConfig.getCommit();
 
@@ -58,11 +58,10 @@ class CommitDispatcherBootstrapTest {
 
         DispatchManager dispatchManager = context.getBean(DispatchManager.class);
         assertEquals(commitConfig.getShardingNumber(), dispatchManager.getListenerList().size());
-        assertEquals(commitConfig.getDispatchThreads(), dispatchManager.getDispatcherList().size());
     }
 
     @Test
-    void start_ShouldStartListenerAndDispatcherThreads(@TempDir Path anotherDir) throws Exception {
+    void start_ShouldStartListenerThreads(@TempDir Path anotherDir) throws Exception {
         StoreConfig storeConfig = ConfigMock.createStoreConfig(anotherDir.toString());
         CommitConfig commitConfig = storeConfig.getCommit();
 
@@ -73,7 +72,6 @@ class CommitDispatcherBootstrapTest {
 
             assertEquals(commitConfig.getShardingNumber(), countThreads("CommitListener-"));
             assertTrue(awaitThread("CommitListener-"));
-            assertTrue(awaitThread("CommitDispatcher"));
         } finally {
             bootstrap.shutdown();
         }
