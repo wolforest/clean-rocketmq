@@ -20,13 +20,6 @@ public class CommitConfig implements Serializable {
     private int shardingNumber = ConfigAttribute.COMMITLOG_SHARDING_NUM;
 
 
-    /**
-     * dispatch must be single-threaded: the consumeQueue commitOffset checkpoint
-     * is a monotonic watermark, concurrent dispatch threads process events of the
-     * same (topic, queue, shard) out of order and the stale events get dropped
-     * silently, which leaves permanent holes in the consume queue.
-     */
-    private int dispatchThreads = 1;
     private int dispatchInterval = 10;
 
     private String dirName = "commitlog";
