@@ -182,8 +182,7 @@ public class EnqueueService implements Lifecycle {
         MessageBO message = produceContext.getMessageBO();
 
         MessageQueue messageQueue = queueSelector.select(context, message);
-        //message.setQueueId(messageQueue.getQueueId());
-        message.setQueueId(0);
+        message.setQueueId(messageQueue.getQueueId());
 
         produceContext.setMessageQueue(messageQueue);
     }
