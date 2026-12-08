@@ -28,7 +28,6 @@ class DispatchManagerTest {
     void setUp() {
         config = new CommitConfig();
         config.setShardingNumber(2);
-        config.setDispatchThreads(3);
 
         queueProgress = mock(QueueProgress.class);
 
@@ -95,18 +94,6 @@ class DispatchManagerTest {
     @Test
     void testZeroShardingNumber() throws Exception {
         config.setShardingNumber(0);
-        dispatchManager = new DispatchManager(config, queueProgress, commitLogManager, handlerManager);
-        dispatchManager.initialize();
-
-        dispatchManager.start();
-        Thread.sleep(50);
-
-        dispatchManager.shutdown();
-    }
-
-    @Test
-    void testZeroDispatchThreads() throws Exception {
-        config.setDispatchThreads(0);
         dispatchManager = new DispatchManager(config, queueProgress, commitLogManager, handlerManager);
         dispatchManager.initialize();
 

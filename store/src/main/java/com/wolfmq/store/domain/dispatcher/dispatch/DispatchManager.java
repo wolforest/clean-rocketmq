@@ -11,7 +11,11 @@ import java.util.List;
 import lombok.Getter;
 
 /**
- * Manage a group of CommitListener/Dispatcher
+ * Manage a group of per-shard CommitListeners.
+ *
+ * dispatch is single-threaded per shard: one CommitListener per commitLog shard
+ * reads events in commitlog order and dispatches them synchronously, which keeps
+ * the per-shard event order and the monotonic queue-commitOffset watermark consistent.
  *
  * @renamed from DispatcherManager to DispatchManager
  */
@@ -19,14 +23,11 @@ public class DispatchManager implements Lifecycle {
     private final CommitConfig config;
 
     private final QueueProgress queueProgress;
-    private final DispatchQueue queue;
     private final CommitLogManager manager;
     private final CommitHandlerManager handlerManager;
 
     @Getter
     private final List<CommitListener> listenerList = new ArrayList<>();
-    @Getter
-    private final List<CommitDispatcher> dispatcherList = new ArrayList<>();
 
     public DispatchManager(
         CommitConfig config,
@@ -38,13 +39,11 @@ public class DispatchManager implements Lifecycle {
         this.queueProgress = queueProgress;
         this.manager = manager;
         this.handlerManager = handlerManager;
-        this.queue = new DispatchQueue(config);
     }
 
     @Override
     public void initialize() throws Exception {
         createListeners();
-        createDispatchers();
     }
 
     @Override
@@ -52,18 +51,10 @@ public class DispatchManager implements Lifecycle {
         for (CommitListener listener : listenerList) {
             listener.start();
         }
-
-        for (CommitDispatcher dispatcher : dispatcherList) {
-            dispatcher.start();
-        }
     }
 
     @Override
     public void shutdown() throws Exception {
-        for (CommitDispatcher dispatcher : dispatcherList) {
-            dispatcher.shutdown();
-        }
-
         for (CommitListener listener : listenerList) {
             listener.shutdown();
         }
@@ -72,15 +63,8 @@ public class DispatchManager implements Lifecycle {
     private void createListeners() {
         for (int i = 0; i < config.getShardingNumber(); i++) {
             CommitLog commitLog = manager.selectByShard(i);
-            CommitListener listener = new CommitListener(queue, commitLog, queueProgress, config);
+            CommitListener listener = new CommitListener(handlerManager, commitLog, queueProgress, config);
             listenerList.add(listener);
-        }
-    }
-
-    private void createDispatchers() {
-        for (int i = 0; i < config.getDispatchThreads(); i++) {
-            CommitDispatcher dispatcher = new CommitDispatcher(queue, handlerManager, queueProgress);
-            dispatcherList.add(dispatcher);
         }
     }
 
