@@ -6,6 +6,8 @@ pom.xml.releaseBackup
 release.properties
 *.class
 target/
+# IDE importers may write output to this literal, unexpanded path
+**/${project.build.directory}/
 crhttp/
 testhttp/
 .bak/

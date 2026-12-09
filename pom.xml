@@ -69,6 +69,9 @@
     <dependencies>
     </dependencies>
     <build>
+        <!-- declare it explicitly: some IDE importers otherwise keep the
+             ${project.build.directory} expression unexpanded as the module output path -->
+        <directory>${project.basedir}/target</directory>
         <plugins>
             <plugin>
                 <groupId>org.apache.maven.plugins</groupId>
