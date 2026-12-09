@@ -11,9 +11,9 @@ import java.util.List;
 import lombok.Getter;
 
 /**
- * Manage a group of per-shard CommitListeners.
+ * Manage a group of per-shard CommitDispatchers.
  *
- * dispatch is single-threaded per shard: one CommitListener per commitLog shard
+ * dispatch is single-threaded per shard: one CommitDispatcher per commitLog shard
  * reads events in commitlog order and dispatches them synchronously, which keeps
  * the per-shard event order and the monotonic queue-commitOffset watermark consistent.
  *
@@ -27,7 +27,7 @@ public class DispatchManager implements Lifecycle {
     private final CommitHandlerManager handlerManager;
 
     @Getter
-    private final List<CommitListener> listenerList = new ArrayList<>();
+    private final List<CommitDispatcher> dispatcherList = new ArrayList<>();
 
     public DispatchManager(
         CommitConfig config,
@@ -43,28 +43,28 @@ public class DispatchManager implements Lifecycle {
 
     @Override
     public void initialize() throws Exception {
-        createListeners();
+        createDispatchers();
     }
 
     @Override
     public void start() throws Exception {
-        for (CommitListener listener : listenerList) {
-            listener.start();
+        for (CommitDispatcher dispatcher : dispatcherList) {
+            dispatcher.start();
         }
     }
 
     @Override
     public void shutdown() throws Exception {
-        for (CommitListener listener : listenerList) {
-            listener.shutdown();
+        for (CommitDispatcher dispatcher : dispatcherList) {
+            dispatcher.shutdown();
         }
     }
 
-    private void createListeners() {
+    private void createDispatchers() {
         for (int i = 0; i < config.getShardingNumber(); i++) {
             CommitLog commitLog = manager.selectByShard(i);
-            CommitListener listener = new CommitListener(handlerManager, commitLog, queueProgress, config);
-            listenerList.add(listener);
+            CommitDispatcher dispatcher = new CommitDispatcher(handlerManager, commitLog, queueProgress, config);
+            dispatcherList.add(dispatcher);
         }
     }
 

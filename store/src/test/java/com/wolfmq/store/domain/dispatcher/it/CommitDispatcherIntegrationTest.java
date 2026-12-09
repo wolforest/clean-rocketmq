@@ -5,9 +5,8 @@ import com.wolfmq.common.config.store.CommitConfig;
 import com.wolfmq.common.domain.commitlog.dispatch.CommitEvent;
 import com.wolfmq.common.domain.message.MessageBO;
 import com.wolfmq.common.testing.MessageMock;
-import com.wolfmq.store.domain.dispatcher.dispatch.CommitListener;
+import com.wolfmq.store.domain.dispatcher.dispatch.CommitDispatcher;
 import com.wolfmq.store.domain.dispatcher.dispatch.DispatchManager;
-import com.wolfmq.store.domain.dispatcher.dispatch.DispatchQueue;
 import com.wolfmq.common.domain.offset.QueueProgress;
 import com.wolfmq.common.domain.offset.checkpoint.bakeup.CheckPoint;
 import org.junit.jupiter.api.Test;
@@ -21,50 +20,50 @@ import static org.junit.jupiter.api.Assertions.*;
 class CommitDispatcherIntegrationTest extends BaseCommitDispatcherIntegrationTest {
 
     @Test
-    void testCommitListenerDispatchedOffsetInitialization() {
-        CommitListener listener = createCommitListener();
+    void testCommitDispatcherDispatchedOffsetInitialization() {
+        CommitDispatcher dispatcher = createCommitDispatcher();
 
-        assertEquals(0, listener.getDispatchedOffset());
+        assertEquals(0, dispatcher.getDispatchedOffset());
     }
 
     @Test
-    void testCommitListenerSetDispatchedOffset() {
-        CommitListener listener = createCommitListener();
+    void testCommitDispatcherSetDispatchedOffset() {
+        CommitDispatcher dispatcher = createCommitDispatcher();
 
-        listener.setDispatchedOffset(500L);
+        dispatcher.setDispatchedOffset(500L);
 
-        assertEquals(500L, listener.getDispatchedOffset());
+        assertEquals(500L, dispatcher.getDispatchedOffset());
     }
 
     @Test
-    void testCommitListenerIncreaseDispatchedOffset() {
-        CommitListener listener = createCommitListener();
+    void testCommitDispatcherIncreaseDispatchedOffset() {
+        CommitDispatcher dispatcher = createCommitDispatcher();
 
-        listener.setDispatchedOffset(0);
-        long result = listener.increaseDispatchedOffset(128);
+        dispatcher.setDispatchedOffset(0);
+        long result = dispatcher.increaseDispatchedOffset(128);
 
         assertEquals(128, result);
-        assertEquals(128, listener.getDispatchedOffset());
+        assertEquals(128, dispatcher.getDispatchedOffset());
     }
 
     @Test
-    void testCommitListenerIncreaseOffsetMultipleTimes() {
-        CommitListener listener = createCommitListener();
+    void testCommitDispatcherIncreaseOffsetMultipleTimes() {
+        CommitDispatcher dispatcher = createCommitDispatcher();
 
-        listener.setDispatchedOffset(0);
-        listener.increaseDispatchedOffset(100);
-        listener.increaseDispatchedOffset(200);
-        long result = listener.increaseDispatchedOffset(50);
+        dispatcher.setDispatchedOffset(0);
+        dispatcher.increaseDispatchedOffset(100);
+        dispatcher.increaseDispatchedOffset(200);
+        long result = dispatcher.increaseDispatchedOffset(50);
 
         assertEquals(350, result);
-        assertEquals(350, listener.getDispatchedOffset());
+        assertEquals(350, dispatcher.getDispatchedOffset());
     }
 
     @Test
-    void testCommitListenerServiceName() {
-        CommitListener listener = createCommitListener();
+    void testCommitDispatcherServiceName() {
+        CommitDispatcher dispatcher = createCommitDispatcher();
 
-        assertEquals("CommitListener-0", listener.getServiceName());
+        assertEquals("CommitDispatcher-0", dispatcher.getServiceName());
     }
 
     @Test
@@ -97,44 +96,8 @@ class CommitDispatcherIntegrationTest extends BaseCommitDispatcherIntegrationTes
     }
 
     @Test
-    void testDispatchQueuePutAndPoll() throws InterruptedException {
-        CommitConfig config = new CommitConfig();
-        DispatchQueue queue = new DispatchQueue(config);
-
-        MessageBO message = MessageMock.createMessage("TEST_TOPIC", 100);
-        CommitEvent event = CommitEvent.of(message);
-
-        queue.put(event);
-        assertFalse(queue.isEmpty());
-
-        CommitEvent polled = queue.poll();
-        assertNotNull(polled);
-        assertEquals("TEST_TOPIC", polled.getMessageBO().getTopic());
-    }
-
-    @Test
-    void testDispatchQueueFifoOrder() throws InterruptedException {
-        CommitConfig config = new CommitConfig();
-        DispatchQueue queue = new DispatchQueue(config);
-
-        for (int i = 0; i < 5; i++) {
-            MessageBO message = MessageMock.createMessage("TOPIC", 100, 0, i);
-            queue.put(CommitEvent.of(message));
-        }
-
-        long lastOffset = -1;
-        for (int i = 0; i < 5; i++) {
-            CommitEvent polled = queue.poll();
-            assertNotNull(polled);
-            assertTrue(polled.getMessageBO().getQueueOffset() > lastOffset);
-            lastOffset = polled.getMessageBO().getQueueOffset();
-        }
-    }
-
-    @Test
     void testDispatchManagerIntegration() throws Exception {
         CommitConfig config = storeConfig.getCommit();
-        config.setDispatchThreads(2);
 
         QueueProgress queueProgress = context.getBean(QueueProgress.class);
         DispatchManager dispatchManager = new DispatchManager(
@@ -158,18 +121,18 @@ class CommitDispatcherIntegrationTest extends BaseCommitDispatcherIntegrationTes
         List<String> dispatchedTopics = new CopyOnWriteArrayList<>();
         handlerManager.register(event -> dispatchedTopics.add(event.getMessageBO().getTopic()));
 
-        CommitListener listener = createCommitListener();
-        listener.start();
+        CommitDispatcher dispatcher = createCommitDispatcher();
+        dispatcher.start();
 
         byte[] data = "dispatcher integration test".getBytes();
         commitLogStore.insert(0, data, 0, data.length);
 
         Thread.sleep(200);
 
-        listener.shutdown();
+        dispatcher.shutdown();
         Thread.sleep(50);
 
-        assertTrue(listener.getDispatchedOffset() >= 0,
+        assertTrue(dispatcher.getDispatchedOffset() >= 0,
             "dispatchedOffset should advance after commitLog has data");
     }
 
@@ -205,7 +168,7 @@ class CommitDispatcherIntegrationTest extends BaseCommitDispatcherIntegrationTes
     }
 
     @Test
-    void testCommitListenerCheckpointIntegration() {
+    void testCommitDispatcherCheckpointIntegration() {
         CheckPoint checkpoint = context.getBean(CheckPoint.class);
 
         Long dispatchedOffset = checkpoint.getMaxOffset().getDispatchedOffset(0);
@@ -221,7 +184,6 @@ class CommitDispatcherIntegrationTest extends BaseCommitDispatcherIntegrationTes
     @Test
     void testDispatchManagerLifecycleWithRealCommitLog() throws Exception {
         CommitConfig config = storeConfig.getCommit();
-        config.setDispatchThreads(1);
 
         QueueProgress queueProgress = context.getBean(QueueProgress.class);
         DispatchManager dispatchManager = new DispatchManager(

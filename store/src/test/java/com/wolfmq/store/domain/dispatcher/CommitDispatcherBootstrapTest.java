@@ -57,7 +57,7 @@ class CommitDispatcherBootstrapTest {
         bootstrap.initialize();
 
         DispatchManager dispatchManager = context.getBean(DispatchManager.class);
-        assertEquals(commitConfig.getShardingNumber(), dispatchManager.getListenerList().size());
+        assertEquals(commitConfig.getShardingNumber(), dispatchManager.getDispatcherList().size());
     }
 
     @Test
@@ -70,8 +70,8 @@ class CommitDispatcherBootstrapTest {
         try {
             bootstrap.start();
 
-            assertEquals(commitConfig.getShardingNumber(), countThreads("CommitListener-"));
-            assertTrue(awaitThread("CommitListener-"));
+            assertEquals(commitConfig.getShardingNumber(), countThreads("CommitDispatcher-"));
+            assertTrue(awaitThread("CommitDispatcher-"));
         } finally {
             bootstrap.shutdown();
         }
@@ -91,7 +91,7 @@ class CommitDispatcherBootstrapTest {
         context.register(topicService, TopicService.class);
 
         CommitLogFactory logFactory = mock(CommitLogFactory.class);
-        // CommitListener casts the commitLog to FileCommitLog
+        // CommitDispatcher casts the commitLog to FileCommitLog
         when(logFactory.createByShardId(anyInt())).thenReturn(mock(FileCommitLog.class));
 
         CommitLogManager logManager = new CommitLogManager(storeConfig.getCommit(), logFactory);

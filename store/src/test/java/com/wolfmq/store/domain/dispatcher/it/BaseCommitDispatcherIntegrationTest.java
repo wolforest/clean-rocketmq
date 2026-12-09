@@ -21,8 +21,7 @@ import com.wolfmq.store.domain.commitlog.CommitLogFacade;
 import com.wolfmq.store.domain.commitlog.file.CommitLogManager;
 import com.wolfmq.store.domain.commitlog.file.route.TopicPartitioner;
 import com.wolfmq.store.domain.dispatcher.CommitHandlerManager;
-import com.wolfmq.store.domain.dispatcher.dispatch.CommitListener;
-import com.wolfmq.store.domain.dispatcher.dispatch.DispatchQueue;
+import com.wolfmq.store.domain.dispatcher.dispatch.CommitDispatcher;
 import com.wolfmq.store.infra.file.AllocateMappedFileService;
 import com.wolfmq.store.server.bootstrap.StoreCheckpoint;
 import org.junit.jupiter.api.AfterEach;
@@ -46,7 +45,6 @@ public abstract class BaseCommitDispatcherIntegrationTest {
     protected CommitLogFacade commitLogFacade;
     protected CommitLogStore commitLogStore;
     protected CommitHandlerManager handlerManager;
-    protected DispatchQueue dispatchQueue;
     protected QueueProgress queueProgress;
 
     @BeforeEach
@@ -71,7 +69,6 @@ public abstract class BaseCommitDispatcherIntegrationTest {
         initCommitLog();
 
         handlerManager = new CommitHandlerManager(queueProgress);
-        dispatchQueue = new DispatchQueue(storeConfig.getCommit());
     }
 
     @AfterEach
@@ -152,9 +149,9 @@ public abstract class BaseCommitDispatcherIntegrationTest {
         return new DefaultQueueProgress(store, offsetCodec, assigner);
     }
 
-    protected CommitListener createCommitListener() {
+    protected CommitDispatcher createCommitDispatcher() {
         CommitLog commitLog = logManager.selectByShard(0);
-        return new CommitListener(dispatchQueue, commitLog, context.getBean(QueueProgress.class), storeConfig.getCommit());
+        return new CommitDispatcher(handlerManager, commitLog, context.getBean(QueueProgress.class), storeConfig.getCommit());
     }
 
     protected AtomicInteger registerCountingHandler() {
