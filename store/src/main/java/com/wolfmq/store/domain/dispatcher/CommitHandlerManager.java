@@ -4,10 +4,12 @@ import com.wolfmq.common.domain.commitlog.dispatch.CommitEvent;
 import com.wolfmq.common.domain.commitlog.dispatch.CommitHandler;
 import com.wolfmq.common.domain.offset.QueueProgress;
 import java.util.ArrayList;
+import lombok.extern.slf4j.Slf4j;
 
 /**
  * @renamed from CommitEventHandlerManager to CommitHandlerManager
  */
+@Slf4j
 public class CommitHandlerManager implements CommitHandler {
     // question: list -> set ?
     private final ArrayList<CommitHandler> handlerList = new ArrayList<>();
@@ -35,7 +37,11 @@ public class CommitHandlerManager implements CommitHandler {
         if (handlerList.isEmpty()) return;
 
         for (CommitHandler handler : handlerList) {
-            handler.handle(event);
+            try {
+                handler.handle(event);
+            } catch (Exception e) {
+                log.error("Error handling commit", e);
+            }
         }
 
         long offset = event.getMessageBO().getCommitOffset();
