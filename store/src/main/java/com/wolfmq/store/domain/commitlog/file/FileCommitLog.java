@@ -22,6 +22,7 @@ import com.wolfmq.common.foundation.lock.commitlog.CommitLogReentrantLock;
 import com.wolfmq.common.domain.commitlog.CommitLog;
 import com.wolfmq.common.foundation.mmap.MappedFileQueue;
 import com.wolfmq.common.domain.message.MessageBO;
+import com.wolfmq.common.domain.message.property.MessageConst;
 import com.wolfmq.store.domain.commitlog.vo.EnqueueThreadLocal;
 import com.wolfmq.store.infra.memory.CLibrary;
 import java.nio.ByteBuffer;
@@ -53,6 +54,9 @@ public class FileCommitLog implements CommitLog {
     private final MappedFileQueue mappedFileQueue;
     private final CommitLogLock commitLogLock;
     private ThreadLocal<EnqueueThreadLocal> localEncoder;
+
+    /** max bytes scanned by a single findNextDispatchableOffset call */
+    private static final int RESYNC_SCAN_MAX_SIZE = 32 * 1024 * 1024;
 
     public FileCommitLog(
         StoreConfig storeConfig,
@@ -167,9 +171,12 @@ public class FileCommitLog implements CommitLog {
 
         ByteBuffer byteBuffer = buffer.getByteBuffer();
         int size = byteBuffer.getInt();
+        if (size <= 0) {
+            return MessageBO.blankMessage();
+        }
+
         byteBuffer.limit(size);
         byteBuffer.rewind();
-
         MessageBO messageBO = MessageDecoder.decode(buffer.getByteBuffer());
 
         buffer.release();
@@ -196,6 +203,66 @@ public class FileCommitLog implements CommitLog {
 
         int position = (int) (offset % commitConfig.getFileSize());
         return mappedFile.select(position, size);
+    }
+
+    /**
+     * find the nearest valid record boundary after the dirty data at fromOffset.
+     *
+     * each call scans at most RESYNC_SCAN_MAX_SIZE bytes and returns the scan end
+     * if no valid record is found, so the caller can re-invoke it progressively
+     * until a valid record is found or the commitlog maxOffset is reached.
+     */
+    public Long findNextMessageOffset(long fromOffset) {
+        long maxOffset = getMaxOffset();
+        if (fromOffset >= maxOffset) {
+            // caught up: nothing to skip, tell the caller to wait for new records
+            return null;
+        }
+
+        SelectedMappedBuffer buffer = selectBuffer(fromOffset);
+        if (null == buffer) {
+            return null;
+        }
+
+        try {
+            ByteBuffer byteBuffer = buffer.getByteBuffer();
+            int windowSize = Math.min(byteBuffer.remaining(), RESYNC_SCAN_MAX_SIZE);
+
+            for (int index = 1; index + 8 <= windowSize; index++) {
+                int size = byteBuffer.getInt(index);
+                int magicCode = byteBuffer.getInt(index + 4);
+                if (!isRecordHeader(size, magicCode)) {
+                    continue;
+                }
+
+                long candidate = fromOffset + index;
+                if (isValidRecord(candidate)) {
+                    return candidate;
+                }
+            }
+
+            return fromOffset + windowSize;
+        } finally {
+            buffer.release();
+        }
+    }
+
+    private boolean isRecordHeader(int size, int magicCode) {
+        if (size <= 0 || size > messageConfig.getMaxRequestSize()) {
+            return false;
+        }
+
+        return MessageConst.MESSAGE_MAGIC_CODE_V1 == magicCode
+            || MessageConst.MESSAGE_MAGIC_CODE_V2 == magicCode;
+    }
+
+    private boolean isValidRecord(long offset) {
+        try {
+            MessageBO messageBO = select(offset);
+            return null != messageBO && messageBO.isValid();
+        } catch (Exception e) {
+            return false;
+        }
     }
 
     @Override
