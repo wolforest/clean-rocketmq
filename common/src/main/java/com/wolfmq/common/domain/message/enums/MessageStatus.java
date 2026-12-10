@@ -7,6 +7,8 @@ public enum MessageStatus {
 
     NO_MATCHED_MESSAGE,
 
+    BLANK_MESSAGE,
+
     MESSAGE_WAS_REMOVING,
 
     OFFSET_FOUND_NULL,

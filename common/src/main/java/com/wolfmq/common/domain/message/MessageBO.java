@@ -92,8 +92,18 @@ public class MessageBO extends Message implements Serializable {
 
     public static MessageBO notFound() {
         MessageBO messageBO = new MessageBO();
-        messageBO.status = MessageStatus.NO_MATCHED_MESSAGE;
+        messageBO.setStatus(MessageStatus.NO_MATCHED_MESSAGE);
         return messageBO;
+    }
+
+    public static MessageBO blankMessage() {
+        MessageBO messageBO = new MessageBO();
+        messageBO.setStatus(MessageStatus.BLANK_MESSAGE);
+        return messageBO;
+    }
+
+    public boolean isBlank() {
+        return status == MessageStatus.BLANK_MESSAGE;
     }
 
     public void setBody(byte[] body) {
