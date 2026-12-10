@@ -3,6 +3,7 @@ package com.wolfmq.store.domain.consumequeue;
 import com.wolfmq.common.domain.message.MessageBO;
 import com.wolfmq.common.domain.commitlog.dispatch.CommitEvent;
 import com.wolfmq.common.domain.commitlog.dispatch.CommitHandler;
+import com.wolfmq.common.foundation.lock.queue.EnqueueLock;
 import com.wolfmq.store.domain.consumequeue.service.ConsumeQueueFacade;
 
 /**
@@ -10,9 +11,11 @@ import com.wolfmq.store.domain.consumequeue.service.ConsumeQueueFacade;
  */
 public class ConsumeQueueCommitHandler implements CommitHandler {
     private final ConsumeQueueFacade consumeQueueFacade;
+    private final EnqueueLock enqueueLock;
 
     public ConsumeQueueCommitHandler(ConsumeQueueFacade consumeQueueFacade) {
         this.consumeQueueFacade = consumeQueueFacade;
+        enqueueLock = new EnqueueLock();
     }
 
     @Override
@@ -24,6 +27,15 @@ public class ConsumeQueueCommitHandler implements CommitHandler {
             return;
         }
 
-        consumeQueueFacade.enqueue(event);
+        String topic = messageBO.getTopic();
+        int queueId = messageBO.getQueueId();
+
+        try {
+            enqueueLock.lock(topic, queueId);
+
+            consumeQueueFacade.enqueue(event);
+        } finally {
+            enqueueLock.unlock(topic, queueId);
+        }
     }
 }
