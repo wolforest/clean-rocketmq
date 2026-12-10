@@ -238,6 +238,8 @@ public class FileConsumeQueue implements ConsumeQueue {
 
         long offset = messageBO.getQueueOffset() * queueConfig.getUnitSize();
         if (!validateOffset(messageBO.getQueueOffset(), offset)) {
+            log.warn("[BUG] consumequeue event rejected by validateOffset, topic: {}, queueId: {}, queueOffset: {}",
+                topic, queueId, messageBO.getQueueOffset());
             return true;
         }
 
