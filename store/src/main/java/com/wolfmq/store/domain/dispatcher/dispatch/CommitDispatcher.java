@@ -15,7 +15,7 @@ import lombok.extern.slf4j.Slf4j;
 /**
  * Commit Dispatcher
  *
- * one dispatcher thread per commitLog shard: reads events from its shard's
+ * <p>one dispatcher thread per commitLog shard: reads events from its shard's
  * commitlog in commitlog order and dispatches them synchronously to the
  * CommitHandlerManager, so the per-shard event order is preserved by the
  * thread model and the monotonic queue-commitOffset watermark never drops
@@ -64,6 +64,7 @@ public class CommitDispatcher extends ServiceThread {
             try {
                 if (!hasNewEvent()) {
                     await(commitConfig.getDispatchInterval());
+                    continue;
                 }
 
                 this.dispatch();
@@ -152,13 +153,13 @@ public class CommitDispatcher extends ServiceThread {
     private void handleInvalidMessage(long offset, MessageBO messageBO) {
         long maxOffset = commitLog.getMaxOffset();
 
-        // half flushed message
+        // caught up with the write frontier: nothing to skip, wait for new records
         if (offset >= maxOffset) {
             return;
         }
 
         // blank region: the pre-allocated file is zero there, records not written yet
-        if (commitLog.isBlank(offset)) {
+        if (messageBO.isBlank()) {
             if (!isBlankExpired()) {
                 return;
             }
@@ -167,10 +168,13 @@ public class CommitDispatcher extends ServiceThread {
                 BLANK_MAX_WAIT_MS, commitLog.getShardId(), offset, maxOffset);
         }
 
-        long nextOffset = commitLog.findNextDispatchableOffset(offset);
+        Long nextOffset = commitLog.findNextMessageOffset(offset);
         log.error("[BUG] dispatch to invalid message, skip the dirty data. shardId={}, fromOffset={}, nextOffset={}, maxOffset={}, messageBO={}",
             commitLog.getShardId(), offset, nextOffset, maxOffset, messageBO);
 
+        if (nextOffset == null) {
+            return;
+        }
         this.dispatchedOffset.set(nextOffset);
         this.blankSince = -1L;
     }
