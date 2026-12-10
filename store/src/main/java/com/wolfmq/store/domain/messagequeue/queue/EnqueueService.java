@@ -51,9 +51,9 @@ public class EnqueueService {
     }
 
     public CompletableFuture<EnqueueResult> enqueueAsync(MessageBO messageBO) {
-        lockMessageQueue(messageBO.getTopic(), messageBO.getQueueId());
-
         try {
+            lockMessageQueue(messageBO.getTopic(), messageBO.getQueueId());
+
             assignConsumeOffset(messageBO);
             EnqueueFuture result = commitLogFacade.insert(messageBO);
 
