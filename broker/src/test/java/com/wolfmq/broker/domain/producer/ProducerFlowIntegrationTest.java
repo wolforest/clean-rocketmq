@@ -14,12 +14,12 @@ import com.wolfmq.common.foundation.constant.code.InvalidCode;
 import com.wolfmq.common.domain.messagequeue.dto.EnqueueStatus;
 import com.wolfmq.common.foundation.exception.InvalidParameterException;
 import com.wolfmq.common.foundation.exception.InvalidRequestException;
-import com.wolfmq.common.domain.messagequeue.MessageQueue;
 import com.wolfmq.common.server.broker.ClientChannelInfo;
 import com.wolfmq.common.server.broker.RequestContext;
 import com.wolfmq.common.server.broker.MessageQueueView;
 import com.wolfmq.common.domain.message.MessageBO;
 import com.wolfmq.common.domain.meta.topic.Topic;
+import com.wolfmq.common.domain.meta.topic.constant.PermName;
 import com.wolfmq.common.domain.producer.ProduceContext;
 import com.wolfmq.common.domain.producer.hook.ProduceHook;
 import com.wolfmq.common.domain.messagequeue.dto.EnqueueRequest;
@@ -50,7 +50,6 @@ class ProducerFlowIntegrationTest {
 
     private BrokerConfig brokerConfig;
     private MessageConfig messageConfig;
-    private TimerConfig timerConfig;
 
     private MQFacade mqFacade;
     private TopicFacade topicFacade;
@@ -58,16 +57,14 @@ class ProducerFlowIntegrationTest {
     private RouteService routeService;
 
     private ProduceHookManager hookManager;
-    private QueueSelector queueSelector;
     private EnqueueService enqueueService;
     private ProducerManager producerManager;
-    private Producer producer;
     private ProducerController controller;
 
     @BeforeEach
-    void setUp() throws Exception {
+    void setUp() {
         messageConfig = new MessageConfig();
-        timerConfig = new TimerConfig();
+        TimerConfig timerConfig = new TimerConfig();
 
         brokerConfig = mock(BrokerConfig.class);
         when(brokerConfig.getMessage()).thenReturn(messageConfig);
@@ -89,12 +86,12 @@ class ProducerFlowIntegrationTest {
         routeService = mock(RouteService.class);
 
         hookManager = new ProduceHookManager();
-        queueSelector = new QueueSelector(routeService);
+        QueueSelector queueSelector = new QueueSelector(routeService);
         enqueueService = new EnqueueService(
             brokerConfig, hookManager, queueSelector, mqFacade, topicFacade, transaction
         );
         producerManager = new ProducerManager(brokerConfig);
-        producer = new Producer(enqueueService, producerManager);
+        Producer producer = new Producer(enqueueService, producerManager);
         controller = new ProducerController(brokerConfig, producer);
     }
 
@@ -114,6 +111,7 @@ class ProducerFlowIntegrationTest {
             .topicName(topicName)
             .readQueueNums(4)
             .writeQueueNums(4)
+            .perm(PermName.PERM_READ | PermName.PERM_WRITE)
             .attributes(attributes)
             .build();
     }
@@ -125,6 +123,7 @@ class ProducerFlowIntegrationTest {
             .topicName(topicName)
             .readQueueNums(4)
             .writeQueueNums(4)
+            .perm(PermName.PERM_READ | PermName.PERM_WRITE)
             .attributes(attributes)
             .build();
     }
@@ -138,14 +137,6 @@ class ProducerFlowIntegrationTest {
             message.setKeys(keys);
         }
         return message;
-    }
-
-    private MessageQueue createDefaultMessageQueue(String topicName) {
-        return MessageQueue.builder()
-            .topicName(topicName)
-            .groupName("DefaultCluster")
-            .queueId(0)
-            .build();
     }
 
     private EnqueueResult createSuccessEnqueueResult() {
@@ -231,7 +222,7 @@ class ProducerFlowIntegrationTest {
     }
 
     @Test
-    void produce_singleMessage_success_setsUniqueKeyIfAbsent() throws Exception {
+    void produce_singleMessage_success_setsUniqueKeyIfAbsent() {
         String topicName = "TestTopic";
         setupSuccessfulProduceMocks(topicName);
 
@@ -246,7 +237,7 @@ class ProducerFlowIntegrationTest {
     }
 
     @Test
-    void produce_singleMessage_success_preservesExistingUniqueKey() throws Exception {
+    void produce_singleMessage_success_preservesExistingUniqueKey() {
         String topicName = "TestTopic";
         setupSuccessfulProduceMocks(topicName);
 
@@ -282,7 +273,7 @@ class ProducerFlowIntegrationTest {
     }
 
     @Test
-    void produce_singleMessage_success_storesMessageViaMQFacade() throws Exception {
+    void produce_singleMessage_success_storesMessageViaMQFacade() {
         String topicName = "TestTopic";
         setupSuccessfulProduceMocks(topicName);
 
@@ -398,7 +389,7 @@ class ProducerFlowIntegrationTest {
     // ========== Scenario 5: Produce with reserved properties ==========
 
     @Test
-    void produce_withPopCkProperty_cleansReservedProperty() throws Exception {
+    void produce_withPopCkProperty_cleansReservedProperty() {
         String topicName = "TestTopic";
         setupSuccessfulProduceMocks(topicName);
 
@@ -643,7 +634,7 @@ class ProducerFlowIntegrationTest {
     // ========== Additional integration scenarios ==========
 
     @Test
-    void produce_fullFlow_setsStoreHostAndClusterOnMessage() throws Exception {
+    void produce_fullFlow_setsStoreHostAndClusterOnMessage() {
         String topicName = "TestTopic";
         setupSuccessfulProduceMocks(topicName);
 
@@ -657,7 +648,7 @@ class ProducerFlowIntegrationTest {
     }
 
     @Test
-    void produce_fullFlow_setsQueueIdOnMessage() throws Exception {
+    void produce_fullFlow_setsQueueIdOnMessage() {
         String topicName = "TestTopic";
         setupSuccessfulProduceMocks(topicName);
 
@@ -666,7 +657,9 @@ class ProducerFlowIntegrationTest {
 
         controller.produce(context, message);
 
-        assertEquals(0, message.getQueueId());
+        // queue selection starts at a random index and round-robins, so any queue is valid
+        int queueId = message.getQueueId();
+        assertTrue(queueId >= 0 && queueId < 4, "queueId should be within [0, 4) but was: " + queueId);
     }
 
     @Test
