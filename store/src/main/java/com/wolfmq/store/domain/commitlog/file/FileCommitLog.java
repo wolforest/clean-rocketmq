@@ -147,7 +147,7 @@ public class FileCommitLog implements CommitLog {
     public MessageBO select(long offset, int size) {
         MappedFile mappedFile = mappedFileQueue.getMappedFileByOffset(offset);
         if (mappedFile == null) {
-            return MessageInstance.notFound();
+            return MessageInstance.unknownError();
         }
 
         int position = (int) (offset % commitConfig.getFileSize());
@@ -205,7 +205,7 @@ public class FileCommitLog implements CommitLog {
     /**
      * find the nearest valid record boundary after the dirty data at fromOffset.
      *
-     * each call scans at most RESYNC_SCAN_MAX_SIZE bytes and returns the scan end
+     * <p>each call scans at most RESYNC_SCAN_MAX_SIZE bytes and returns the scan end
      * if no valid record is found, so the caller can re-invoke it progressively
      * until a valid record is found or the commitlog maxOffset is reached.
      */
