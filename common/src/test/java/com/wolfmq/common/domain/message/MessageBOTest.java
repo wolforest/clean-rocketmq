@@ -1,6 +1,7 @@
 package com.wolfmq.common.domain.message;
 
 import com.wolfmq.common.domain.message.enums.MessageStatus;
+import com.wolfmq.common.domain.message.utils.MessageInstance;
 import org.junit.jupiter.api.Test;
 
 import java.net.InetSocketAddress;
@@ -26,13 +27,13 @@ class MessageBOTest {
 
     @Test
     void testNotFound() {
-        MessageBO msg = MessageBO.notFound();
+        MessageBO msg = MessageInstance.notFound();
         assertEquals(MessageStatus.NO_MATCHED_MESSAGE, msg.getStatus());
     }
 
     @Test
     void testIsValid() {
-        MessageBO msg = MessageBO.notFound();
+        MessageBO msg = MessageInstance.notFound();
         assertFalse(msg.isValid());
 
         msg.setStatus(MessageStatus.FOUND);
