@@ -33,10 +33,6 @@ public class CommitDispatcher extends ServiceThread {
 
     private final AtomicLong dispatchedOffset = new AtomicLong(-1L);
 
-    /** start time of the consecutive blank reads at the current offset, -1 means no blank */
-    private volatile long blankSince = -1L;
-    private static final long BLANK_MAX_WAIT_MS = 10_000L;
-
     public CommitDispatcher(
         CommitHandlerManager handlerManager,
         CommitLog commitLog,
@@ -94,7 +90,7 @@ public class CommitDispatcher extends ServiceThread {
         long offset = this.dispatchedOffset.get();
         MessageBO messageBO = commitLog.select(offset);
         if (!isValid(messageBO)) {
-            this.handleInvalidMessage(offset, messageBO);
+            this.handleInvalidMessage(messageBO);
             return;
         }
 
@@ -102,7 +98,6 @@ public class CommitDispatcher extends ServiceThread {
         this.handlerManager.handle(event);
 
         this.dispatchedOffset.addAndGet(messageBO.getMessageLength());
-        this.blankSince = -1L;
     }
 
     private void initDispatchedOffset() {
@@ -144,58 +139,25 @@ public class CommitDispatcher extends ServiceThread {
         return offset;
     }
 
-
-    /**
-     * never get stuck on an invalid record: wait for blank regions (records not
-     * written yet), skip dirty data otherwise. the stall on a single offset is
-     * fatal to the whole shard, see e2e PubSubTest consume-stall incident.
-     */
-    private void handleInvalidMessage(long offset, MessageBO messageBO) {
-        long maxOffset = commitLog.getMaxOffset();
-
-        // caught up with the write frontier: nothing to skip, wait for new records
-        if (offset >= maxOffset) {
+    private void handleInvalidMessage(MessageBO messageBO) {
+        if (null == messageBO) {
             return;
         }
 
-        // blank region: the pre-allocated file is zero there, records not written yet
-        if (messageBO.isBlank()) {
-            if (!isBlankExpired()) {
-                return;
-            }
-
-            log.error("[BUG] dispatch to blank region for {} ms, try to skip the dirty data. shardId={}, offset={}, maxOffset={}",
-                BLANK_MAX_WAIT_MS, commitLog.getShardId(), offset, maxOffset);
-        }
-
-        Long nextOffset = commitLog.findNextMessageOffset(offset);
-        log.error("[BUG] dispatch to invalid message, skip the dirty data. shardId={}, fromOffset={}, nextOffset={}, maxOffset={}, messageBO={}",
-            commitLog.getShardId(), offset, nextOffset, maxOffset, messageBO);
-
-        if (nextOffset == null) {
+        if (messageBO.getMessageLength() <= 0) {
             return;
         }
-        this.dispatchedOffset.set(nextOffset);
-        this.blankSince = -1L;
-    }
 
-    private boolean isBlankExpired() {
-        long now = System.currentTimeMillis();
-
-        if (blankSince < 0) {
-            blankSince = now;
-            return false;
+        if (isOverflow(messageBO.getMessageLength())) {
+            return;
         }
 
-        return now - blankSince >= BLANK_MAX_WAIT_MS;
+        // skip half message
+        this.dispatchedOffset.addAndGet(messageBO.getMessageLength());
     }
 
     private boolean isValid(MessageBO messageBO) {
         if (null == messageBO) {
-            return false;
-        }
-
-        if (isOverflow(messageBO.getMessageLength())) {
             return false;
         }
 
