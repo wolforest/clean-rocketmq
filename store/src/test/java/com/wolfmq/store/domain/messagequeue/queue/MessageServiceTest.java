@@ -4,6 +4,7 @@ import com.wolfmq.common.domain.consumer.consume.dto.MessageRequest;
 import com.wolfmq.common.domain.consumer.consume.dto.MessageResult;
 import com.wolfmq.common.domain.message.enums.MessageStatus;
 import com.wolfmq.common.domain.consumequeue.QueueUnit;
+import com.wolfmq.common.domain.message.utils.MessageInstance;
 import com.wolfmq.common.domain.messagequeue.dto.DequeueResult;
 import com.wolfmq.common.domain.message.MessageBO;
 import com.wolfmq.common.testing.MessageMock;
@@ -26,7 +27,7 @@ class MessageServiceTest {
         ConsumeQueueFacade consumeQueueFacade = mock(ConsumeQueueFacade.class);
         MessageService service = new MessageService(commitLog, consumeQueueFacade);
 
-        MessageBO invalid = MessageBO.notFound();
+        MessageBO invalid = MessageInstance.notFound();
         when(commitLog.select(7L)).thenReturn(invalid);
 
         MessageResult result = service.getMessage(MessageRequest.builder().offset(7L).build());
