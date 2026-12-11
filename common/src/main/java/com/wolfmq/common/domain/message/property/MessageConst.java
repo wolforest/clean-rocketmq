@@ -21,6 +21,9 @@ public class MessageConst {
     public static final int QUEUE_OFFSET_POSITION = 4 + 4 + 4 + 4 + 4;
     public static final int SYSFLAG_POSITION = 4 + 4 + 4 + 4 + 4 + 8 + 8;
 
+    public static final int IPV4_LENGTH = 8;
+    public static final int IPV6_LENGTH = 20;
+
     /**
      * message keys
      */

@@ -3,6 +3,7 @@ package com.wolfmq.common.domain.message.codec;
 import cn.coderule.common.lang.type.Pair;
 import cn.coderule.common.util.lang.string.StringUtil;
 import com.wolfmq.common.config.business.MessageConfig;
+import com.wolfmq.common.domain.message.property.MessageSysFlag;
 import com.wolfmq.common.foundation.constant.MQConstants;
 import com.wolfmq.common.domain.message.property.MessageConst;
 import com.wolfmq.common.domain.message.MessageBO;
@@ -34,7 +35,8 @@ public class MessageEncoder {
             messageBO.getVersion(),
             messageBO.getBodyLength(),
             messageBO.getTopicLength(),
-            messageBO.getPropertyLength()
+            messageBO.getPropertyLength(),
+            messageBO.getSysFlag()
         );
     }
 
@@ -232,10 +234,10 @@ public class MessageEncoder {
     }
 
     private static int calculateMessageLength(MessageVersion messageVersion,
-        int bodyLength, int topicLength, int propertiesLength) {
+        int bodyLength, int topicLength, int propertiesLength, int sysFlag) {
 
-        int bornHostLength = 8;
-        int storeHostAddressLength = 8;
+        int bornHostLength = MessageSysFlag.getBornHostLength(sysFlag);
+        int storeHostLength = MessageSysFlag.getStoreHostLength(sysFlag);
 
         return 4 //TOTAL_SIZE
             + 4 //MAGIC_CODE
@@ -248,7 +250,7 @@ public class MessageEncoder {
             + 8 //BORN_TIMESTAMP
             + bornHostLength //BORN_HOST
             + 8 //STORE_TIMESTAMP
-            + storeHostAddressLength //STORE_HOST_ADDRESS
+            + storeHostLength //STORE_HOST_ADDRESS
             + 4 //RECONSUME_TIMES
             + 8 //Prepared Transaction Offset
             + 4 + bodyLength //BODY

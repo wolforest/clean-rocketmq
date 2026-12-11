@@ -75,4 +75,23 @@ public class MessageSysFlag {
         return (flag & expectedFlag) != 0;
     }
 
+    public static boolean isBornHostIPv6(int flag) {
+        return (flag & BORNHOST_V6_FLAG) == 0;
+    }
+
+    public static boolean isStoreHostIPv6(int flag) {
+        return (flag & STOREHOSTADDRESS_V6_FLAG) == 0;
+    }
+
+    public static int getBornHostLength(int flag) {
+        return isBornHostIPv6(flag)
+            ? MessageConst.IPV6_LENGTH
+            : MessageConst.IPV4_LENGTH;
+    }
+
+    public static int getStoreHostLength(int flag) {
+        return isStoreHostIPv6(flag)
+            ? MessageConst.IPV4_LENGTH
+            : MessageConst.IPV6_LENGTH;
+    }
 }

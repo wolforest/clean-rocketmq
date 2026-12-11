@@ -2,6 +2,7 @@ package com.wolfmq.common.domain.message.utils;
 
 import cn.coderule.common.util.lang.ByteUtil;
 import cn.coderule.common.util.lang.string.StringUtil;
+import com.wolfmq.common.domain.message.property.MessageConst;
 import com.wolfmq.common.domain.meta.topic.constant.TagMode;
 import com.wolfmq.common.domain.message.property.MessageId;
 import java.net.Inet4Address;
@@ -120,9 +121,9 @@ public class MessageUtils {
         InetAddress address = inetSocketAddress.getAddress();
         ByteBuffer byteBuffer;
         if (address instanceof Inet4Address) {
-            byteBuffer = ByteBuffer.allocate(4 + 4);
+            byteBuffer = ByteBuffer.allocate(MessageConst.IPV4_LENGTH);
         } else {
-            byteBuffer = ByteBuffer.allocate(16 + 4);
+            byteBuffer = ByteBuffer.allocate(MessageConst.IPV6_LENGTH);
         }
         return socketAddress2ByteBuffer(socketAddress, byteBuffer);
     }
