@@ -168,7 +168,7 @@ public class DefaultMappedFileQueue implements MappedFileQueue {
         }
 
         try {
-            return this.mappedFiles.get(0);
+            return this.mappedFiles.getFirst();
         } catch (Exception e) {
             log.error("getFirstMappedFile has exception.", e);
         }
@@ -183,8 +183,7 @@ public class DefaultMappedFileQueue implements MappedFileQueue {
         }
 
         try {
-            int last = this.mappedFiles.size() - 1;
-            return this.mappedFiles.get(last);
+            return this.mappedFiles.getLast();
         } catch (Exception e) {
             log.error("getFirstMappedFile has exception.", e);
         }
@@ -396,7 +395,7 @@ public class DefaultMappedFileQueue implements MappedFileQueue {
             return null;
         }
 
-        MappedFile first = this.mappedFiles.get(0);
+        MappedFile first = this.mappedFiles.getFirst();
         MappedFile targetFile = null;
         int index = (int) ((offset / this.fileSize) - (first.getMinOffset() / this.fileSize));
         try {
@@ -429,8 +428,8 @@ public class DefaultMappedFileQueue implements MappedFileQueue {
             return false;
         }
 
-        MappedFile first = this.mappedFiles.get(0);
-        MappedFile last = this.mappedFiles.get(this.mappedFiles.size() - 1);
+        MappedFile first = this.mappedFiles.getFirst();
+        MappedFile last = this.mappedFiles.getLast();
 
         if (offset < first.getMinOffset() || offset >  last.getMaxOffset()) {
             log.error("Offset not matched. Request offset: {}, firstOffset: {}, "
