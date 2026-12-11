@@ -1,4 +1,4 @@
-package com.wolfmq.store.domain.dispatcher.event;
+package com.wolfmq.common.domain.eventgraph;
 
 public class EventAggregator {
 }
