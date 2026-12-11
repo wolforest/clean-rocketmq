@@ -1,6 +1,7 @@
 package com.wolfmq.store.domain.commitlog.file;
 
 import com.wolfmq.common.config.server.StoreConfig;
+import com.wolfmq.common.domain.message.utils.MessageInstance;
 import com.wolfmq.common.foundation.constant.code.InvalidCode;
 import com.wolfmq.common.foundation.exception.InvalidRequestException;
 import com.wolfmq.common.domain.message.codec.MessageEncoder;
@@ -146,13 +147,13 @@ public class FileCommitLog implements CommitLog {
     public MessageBO select(long offset, int size) {
         MappedFile mappedFile = mappedFileQueue.getMappedFileByOffset(offset);
         if (mappedFile == null) {
-            return MessageBO.notFound();
+            return MessageInstance.notFound();
         }
 
         int position = (int) (offset % commitConfig.getFileSize());
         SelectedMappedBuffer buffer = mappedFile.select(position, size);
         if (buffer == null) {
-            return MessageBO.notFound();
+            return MessageInstance.notFound();
         }
 
         MessageBO messageBO = MessageDecoder.decode(buffer.getByteBuffer());
@@ -166,15 +167,11 @@ public class FileCommitLog implements CommitLog {
     public MessageBO select(long offset) {
         SelectedMappedBuffer buffer = selectBuffer(offset);
         if (buffer == null) {
-            return MessageBO.notFound();
+            return MessageInstance.notFound();
         }
 
         ByteBuffer byteBuffer = buffer.getByteBuffer();
         int size = byteBuffer.getInt();
-        if (size <= 0) {
-            return MessageBO.blankMessage();
-        }
-
         byteBuffer.limit(size);
         byteBuffer.rewind();
         MessageBO messageBO = MessageDecoder.decode(buffer.getByteBuffer());
