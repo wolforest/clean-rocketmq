@@ -5,6 +5,11 @@ public enum MessageStatus {
 
     UNKNOWN_ERROR,
 
+    // part of message was flushed
+    // it means message was flushing
+    // or server was shutdown abnormally
+    HALF_MESSAGE,
+
     NO_MATCHED_MESSAGE,
 
     INVALID_CRC,

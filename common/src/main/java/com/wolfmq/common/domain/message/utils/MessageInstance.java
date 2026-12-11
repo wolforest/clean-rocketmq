@@ -8,6 +8,10 @@ public class MessageInstance {
         .status(MessageStatus.NO_MATCHED_MESSAGE)
         .build();
 
+    public static final MessageBO UNKNOWN_ERROR = MessageBO.builder()
+        .status(MessageStatus.UNKNOWN_ERROR)
+        .build();
+
     public static final MessageBO INVALID_CRC = MessageBO.builder()
         .status(MessageStatus.INVALID_CRC)
         .build();
@@ -15,6 +19,17 @@ public class MessageInstance {
     public static final MessageBO BLANK_MESSAGE = MessageBO.builder()
         .status(MessageStatus.BLANK_MESSAGE)
         .build();
+
+    public static MessageBO halfMessage(int size) {
+        return MessageBO.builder()
+            .messageLength(size)
+            .status(MessageStatus.HALF_MESSAGE)
+            .build();
+    }
+
+    public static MessageBO unknownError() {
+        return MessageInstance.UNKNOWN_ERROR;
+    }
 
     public static MessageBO notFound() {
         return MessageInstance.NOT_FOUND;
