@@ -2,7 +2,9 @@ package com.wolfmq.common.domain.message.enums;
 
 import com.wolfmq.common.domain.message.property.MessageConst;
 import java.nio.ByteBuffer;
+import lombok.Getter;
 
+@Getter
 public enum MessageVersion {
     V1(MessageConst.MESSAGE_MAGIC_CODE_V1) {
         @Override
@@ -54,21 +56,18 @@ public enum MessageVersion {
     }
 
     public static MessageVersion valueOfMagicCode(int magicCode) {
-        for (MessageVersion version : MessageVersion.values()) {
-            if (version.getMagicCode() == magicCode) {
-                return version;
+        switch (magicCode) {
+            case MessageConst.MESSAGE_MAGIC_CODE -> {
+                return MessageVersion.V1;
             }
+            case MessageConst.MESSAGE_MAGIC_CODE_V2 ->  {
+                return MessageVersion.V2;
+            }
+            default -> throw new IllegalArgumentException("Invalid magicCode " + magicCode);
         }
-
-        throw new IllegalArgumentException("Invalid magicCode " + magicCode);
-    }
-
-    public int getMagicCode() {
-        return magicCode;
     }
 
     public abstract int getTopicLengthSize();
-
     public abstract int getTopicLength(ByteBuffer buffer);
     public abstract int getTopicLength(ByteBuffer buffer, int index);
     public abstract void putTopicLength(ByteBuffer buffer, int topicLength);
