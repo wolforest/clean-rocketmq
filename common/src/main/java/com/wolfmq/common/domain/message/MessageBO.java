@@ -90,16 +90,9 @@ public class MessageBO extends Message implements Serializable {
 
     private MessageVersion version = null;
 
-    public static MessageBO notFound() {
-        MessageBO messageBO = new MessageBO();
-        messageBO.setStatus(MessageStatus.NO_MATCHED_MESSAGE);
-        return messageBO;
-    }
 
-    public static MessageBO blankMessage() {
-        MessageBO messageBO = new MessageBO();
-        messageBO.setStatus(MessageStatus.BLANK_MESSAGE);
-        return messageBO;
+    public boolean isValid() {
+        return MessageStatus.FOUND.equals(status) && !this.isEmpty();
     }
 
     public boolean isBlank() {
@@ -220,10 +213,6 @@ public class MessageBO extends Message implements Serializable {
         }
 
         return MessageUtils.socketAddress2ByteBuffer(this.storeHost);
-    }
-
-    public boolean isValid() {
-        return MessageStatus.FOUND.equals(status) && !this.isEmpty();
     }
 
     public boolean isEmpty() {
