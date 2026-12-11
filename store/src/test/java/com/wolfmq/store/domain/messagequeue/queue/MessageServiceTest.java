@@ -54,6 +54,7 @@ class MessageServiceTest {
 
         MessageBO message = MessageMock.createMessage("TOPIC_A", 0, 1);
         message.setStatus(MessageStatus.FOUND);
+        message.setMessageLength(5);
         when(commitLog.select(10L, 5)).thenReturn(message);
         when(commitLog.select(20L, 7)).thenReturn(null);
 
