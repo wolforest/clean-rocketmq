@@ -1,5 +1,6 @@
 package com.wolfmq.store.domain.commitlog;
 
+import com.wolfmq.common.domain.message.utils.MessageInstance;
 import com.wolfmq.common.foundation.exception.EnqueueException;
 import com.wolfmq.common.domain.message.MessageBO;
 import com.wolfmq.common.domain.commitlog.CommitLog;
@@ -64,7 +65,7 @@ public class CommitLogFacade {
             // a corrupted commitOffset routes to a nonexistent shard etc.
             // degrade to not-found instead of killing the whole dequeue batch
             log.error("[CommitLogFacade]select message failed: offset={}, size={}, error={}", offset, size, e.getMessage());
-            return MessageBO.notFound();
+            return MessageInstance.notFound();
         }
     }
 
@@ -76,7 +77,7 @@ public class CommitLogFacade {
             return commitLog.select(position);
         } catch (Exception e) {
             log.error("[CommitLogFacade]select message failed: offset={}, error={}", offset, e.getMessage());
-            return MessageBO.notFound();
+            return MessageInstance.notFound();
         }
     }
 
