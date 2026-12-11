@@ -34,7 +34,7 @@ public class MessageSysFlag {
     public final static int ROLLBACK_MESSAGE = 0x3 << 2;
 
     public final static int BORNHOST_V6_FLAG = 0x1 << 4;
-    public final static int STOREHOSTADDRESS_V6_FLAG = 0x1 << 5;
+    public final static int STOREHOST_V6_FLAG = 0x1 << 5;
     //Mark the flag for batch to avoid conflict
     public final static int NEED_UNWRAP_FLAG = 0x1 << 6;
     public final static int INNER_BATCH_FLAG = 0x1 << 7;
@@ -76,11 +76,11 @@ public class MessageSysFlag {
     }
 
     public static boolean isBornHostIPv6(int flag) {
-        return (flag & BORNHOST_V6_FLAG) == 0;
+        return (flag & BORNHOST_V6_FLAG) != 0;
     }
 
     public static boolean isStoreHostIPv6(int flag) {
-        return (flag & STOREHOSTADDRESS_V6_FLAG) == 0;
+        return (flag & STOREHOST_V6_FLAG) != 0;
     }
 
     public static int getBornHostLength(int flag) {
@@ -91,7 +91,7 @@ public class MessageSysFlag {
 
     public static int getStoreHostLength(int flag) {
         return isStoreHostIPv6(flag)
-            ? MessageConst.IPV4_LENGTH
-            : MessageConst.IPV6_LENGTH;
+            ? MessageConst.IPV6_LENGTH
+            : MessageConst.IPV4_LENGTH;
     }
 }
