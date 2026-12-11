@@ -9,11 +9,9 @@ import com.wolfmq.common.foundation.lock.server.ShutdownLock;
 import com.wolfmq.common.server.store.StoreState;
 import com.wolfmq.store.server.bootstrap.ContextInitializer;
 import com.wolfmq.store.server.bootstrap.ComponentRegister;
-import com.wolfmq.store.server.bootstrap.StoreCheckpoint;
 import cn.coderule.common.convention.container.ApplicationContext;
 import com.wolfmq.common.foundation.constant.ContextNamespace;
 import com.wolfmq.common.config.server.StoreConfig;
-import com.wolfmq.common.domain.offset.checkpoint.bakeup.CheckPoint;
 import lombok.Getter;
 import lombok.NonNull;
 import lombok.extern.slf4j.Slf4j;
@@ -31,8 +29,9 @@ import lombok.extern.slf4j.Slf4j;
 @Slf4j
 public class Store implements Lifecycle {
 
-    public static void main(String[] args) throws Exception {
+    static void main(String[] args) throws Exception {
         Store store = new Store(args);
+        store.addShutdownHook();
         store.initialize();
         store.start();
     }
@@ -43,7 +42,6 @@ public class Store implements Lifecycle {
     private LifecycleManager componentManager;
 
     private StoreState storeState;
-    private StoreCheckpoint checkpoint;
     private StartupLock startupLock;
     private ShutdownLock shutdownLock;
 
@@ -65,7 +63,7 @@ public class Store implements Lifecycle {
         startupLock = new StartupLock(storeConfig.getPath().getLockFile());
         shutdownLock = new ShutdownLock(storeConfig.getPath().getAbortFile());
 
-        initCheckPoint(storeConfig);
+        initStoreState();
         componentManager = new ComponentRegister(context).register();
         componentManager.initialize();
     }
@@ -75,10 +73,22 @@ public class Store implements Lifecycle {
         log.info("Store is starting");
 
         startupLock.lock();
+        shutdownLock.lock();
+
         componentManager.start();
         storeState.setServing(true);
 
         log.info("Store start successfully");
+    }
+
+    public void addShutdownHook() {
+        Runtime.getRuntime().addShutdownHook(new Thread(() -> {
+            try {
+                Store.this.shutdown();
+            } catch (Exception e) {
+                log.warn("store shutdown hook failed", e);
+            }
+        }, "StoreShutdownHook"));
     }
 
     @Override
@@ -86,9 +96,7 @@ public class Store implements Lifecycle {
         log.info("Store is shutting down ...");
 
         storeState.setServing(false);
-        shutdownLock.lock();
         componentManager.shutdown();
-        checkpoint.save();
 
         startupLock.unlock();
         shutdownLock.unlock();
@@ -101,17 +109,12 @@ public class Store implements Lifecycle {
         this.componentManager.cleanup();
     }
 
-    private void initCheckPoint(StoreConfig storeConfig) {
+    private void initStoreState() {
         boolean isShutdownSuccessful = !shutdownLock.isLocked();
 
         storeState = new StoreState();
         storeState.setShutdownSuccessfully(isShutdownSuccessful);
-
-        checkpoint = new StoreCheckpoint(storeConfig.getPath().getCheckpointPath());
-        checkpoint.setShutdownSuccessful(isShutdownSuccessful);
-
-        checkpoint.load();
-        context.register(checkpoint, CheckPoint.class);
+        context.register(storeState);
     }
 
 }

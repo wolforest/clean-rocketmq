@@ -20,6 +20,12 @@ public class ShutdownLock {
         return file.exists();
     }
 
+    /**
+     * rocketmq-style abort file: create it while RUNNING and delete it only
+     * after a completed clean shutdown. its presence on startup therefore
+     * means the last run crashed, and recovery must scan instead of trusting
+     * the checkpoint.
+     */
     public void lock() {
         try {
             boolean result = file.createNewFile();
@@ -35,6 +41,10 @@ public class ShutdownLock {
         }
     }
 
+    /**
+     * deletes the abort file: reaching this point means the shutdown
+     * completed cleanly, so the next startup may trust the checkpoint
+     */
     public void unlock() {
         boolean result = file.delete();
         log.info("{}{}", filePath, result ? " delete OK" : " delete Failed");
