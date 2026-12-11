@@ -38,9 +38,12 @@ public class Store implements Lifecycle {
     }
 
     private final StoreConfigLoader configLoader;
-    @Getter private final ApplicationContext context;
+    @Getter
+    private final ApplicationContext context;
     private LifecycleManager componentManager;
 
+    private StoreState storeState;
+    private StoreCheckpoint checkpoint;
     private StartupLock startupLock;
     private ShutdownLock shutdownLock;
 
@@ -62,9 +65,9 @@ public class Store implements Lifecycle {
         startupLock = new StartupLock(storeConfig.getPath().getLockFile());
         shutdownLock = new ShutdownLock(storeConfig.getPath().getAbortFile());
 
-        this.initCheckPoint(storeConfig);
-        this.componentManager = new ComponentRegister(context).register();
-        this.componentManager.initialize();
+        initCheckPoint(storeConfig);
+        componentManager = new ComponentRegister(context).register();
+        componentManager.initialize();
     }
 
     @Override
@@ -72,7 +75,8 @@ public class Store implements Lifecycle {
         log.info("Store is starting");
 
         startupLock.lock();
-        this.componentManager.start();
+        componentManager.start();
+        storeState.setServing(true);
 
         log.info("Store start successfully");
     }
@@ -81,9 +85,10 @@ public class Store implements Lifecycle {
     public void shutdown() throws Exception {
         log.info("Store is shutting down ...");
 
+        storeState.setServing(false);
         shutdownLock.lock();
-        this.componentManager.shutdown();
-        context.getBean(CheckPoint.class).save();
+        componentManager.shutdown();
+        checkpoint.save();
 
         startupLock.unlock();
         shutdownLock.unlock();
@@ -99,12 +104,13 @@ public class Store implements Lifecycle {
     private void initCheckPoint(StoreConfig storeConfig) {
         boolean isShutdownSuccessful = !shutdownLock.isLocked();
 
-        StoreState storeState = new StoreState();
+        storeState = new StoreState();
         storeState.setShutdownSuccessfully(isShutdownSuccessful);
 
-        StoreCheckpoint checkpoint = new StoreCheckpoint(storeConfig.getPath().getCheckpointPath());
+        checkpoint = new StoreCheckpoint(storeConfig.getPath().getCheckpointPath());
         checkpoint.setShutdownSuccessful(isShutdownSuccessful);
 
+        checkpoint.load();
         context.register(checkpoint, CheckPoint.class);
     }
 
