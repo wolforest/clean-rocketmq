@@ -8,6 +8,8 @@ release.properties
 target/
 # IDE importers may write output to this literal, unexpanded path
 **/${project.build.directory}/
+# local reference checkouts of other projects, symlinked and not part of the repo
+.refs/
 crhttp/
 testhttp/
 .bak/
