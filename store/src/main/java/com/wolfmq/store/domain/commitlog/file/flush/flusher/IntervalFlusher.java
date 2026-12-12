@@ -38,6 +38,17 @@ public class IntervalFlusher extends Flusher {
         forceFlush();
     }
 
+    private void forceFlush() {
+        boolean result = false;
+        for (int i = 0; i < RETRY_TIMES && !result; i++) {
+            result = commitLog.getMappedFileQueue().flush(0);
+            String status = result ? "OK" : "Not OK";
+            log.info("{} service shutdown, retry {} times {}", getServiceName(), i + 1, status);
+        }
+
+        queueProgress.updateCommitOffset(maxOffset);
+    }
+
     private void flush() {
         try {
             sleepOrWait();
@@ -74,15 +85,6 @@ public class IntervalFlusher extends Flusher {
         return minFlushPages;
     }
 
-    private void forceFlush() {
-        boolean result = false;
-        for (int i = 0; i < RETRY_TIMES && !result; i++) {
-            result = commitLog.getMappedFileQueue().flush(0);
-            String status = result ? "OK" : "Not OK";
-            log.info("{} service shutdown, retry {} times {}", getServiceName(), i + 1, status);
-        }
 
-        queueProgress.updateCommitOffset(maxOffset);
-    }
 
 }
