@@ -1,6 +1,7 @@
 package com.wolfmq.store.domain.commitlog.file.flush.flusher;
 
 import com.wolfmq.common.domain.offset.QueueProgress;
+import com.wolfmq.common.domain.offset.commitlog.OffsetCodec;
 import com.wolfmq.common.foundation.mmap.MappedFileQueue;
 import com.wolfmq.store.domain.commitlog.vo.GroupCommitRequest;
 import cn.coderule.common.util.lang.ThreadUtil;
@@ -82,7 +83,7 @@ public class GroupFlusher extends Flusher {
         // Because of individual messages is set to not sync flush, it
         // will come to this process
         commitLog.getMappedFileQueue().flush(0);
-        queueProgress.updateCommitOffset(maxOffset);
+        queueProgress.updateCommitOffset(commitLog.getOffsetCodec().encode(maxOffset));
     }
 
     private void flush() {
@@ -96,13 +97,13 @@ public class GroupFlusher extends Flusher {
             boolean flushOK = flushFileQueue(req);
             wakeupRequest(req, flushOK);
 
-            if (flushOK && req.getOffset() > tmpOffset) {
-                tmpOffset = req.getOffset();
+            if (flushOK && req.getNextOffset() > tmpOffset) {
+                tmpOffset = req.getNextOffset();
             }
         }
 
         // write check point
-        queueProgress.updateCommitOffset(tmpOffset);
+        queueProgress.updateCommitOffset(commitLog.getOffsetCodec().encode(tmpOffset));
         this.requestsRead = new LinkedList<>();
     }
 

@@ -133,14 +133,9 @@ public class DefaultFlushManager implements FlushManager {
     }
 
     private void updateFlusherMaxOffset(MessageBO messageBO) {
-        // messageBO.commitOffset is the encoded START of the record; the flush watermark
-        // has to be the encoded END, so a completed flush covers the record wedged in
-        OffsetCodec codec = new OffsetCodec(
-            messageBO.getCommitShard(),
-            commitLog.getCommitConfig().getMaxShardingNumber()
-        );
+        OffsetCodec codec = commitLog.getOffsetCodec();
         long endOffset = codec.decode(messageBO.getCommitOffset()) + messageBO.getMessageLength();
-        flusher.setMaxOffset(codec.encode(endOffset));
+        flusher.setMaxOffset(endOffset);
     }
 
     private GroupCommitRequest createGroupCommitRequest(InsertResult insertResult) {

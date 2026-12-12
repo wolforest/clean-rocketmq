@@ -46,7 +46,8 @@ public class IntervalFlusher extends Flusher {
             log.info("{} service shutdown, retry {} times {}", getServiceName(), i + 1, status);
         }
 
-        queueProgress.updateCommitOffset(maxOffset);
+        long offset = commitLog.getOffsetCodec().encode(maxOffset);
+        queueProgress.updateCommitOffset(offset);
     }
 
     private void flush() {
@@ -57,7 +58,8 @@ public class IntervalFlusher extends Flusher {
             commitLog.getMappedFileQueue().flush(minFlushPages);
 
             if (0 == minFlushPages && maxOffset > 0) {
-                queueProgress.updateCommitOffset(maxOffset);
+                long offset = commitLog.getOffsetCodec().encode(maxOffset);
+                queueProgress.updateCommitOffset(offset);
             }
         } catch (Exception e) {
             log.warn("{} service run flush error", getServiceName(), e);
