@@ -3,7 +3,9 @@ package com.wolfmq.store.infra.file;
 import cn.coderule.common.util.io.FileUtil;
 import com.wolfmq.common.foundation.mmap.InsertStatus;
 import com.wolfmq.common.foundation.mmap.InsertResult;
+import com.wolfmq.common.foundation.mmap.MappedFile;
 import com.wolfmq.common.foundation.mmap.SelectedMappedBuffer;
+import com.wolfmq.common.domain.message.property.MessageConst;
 import com.wolfmq.common.domain.offset.utils.OffsetUtils;
 import lombok.extern.slf4j.Slf4j;
 import org.junit.jupiter.api.Test;
@@ -12,6 +14,7 @@ import org.junit.jupiter.api.io.TempDir;
 import java.io.IOException;
 import java.nio.ByteBuffer;
 import java.nio.file.Path;
+import java.util.Arrays;
 
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -457,6 +460,82 @@ public class DefaultMappedFileTest {
             assertFalse(mappedFile.containsOffset(minOffset - 1));
             assertFalse(mappedFile.containsOffset(maxOffset + 1));
 
+        } finally {
+            mappedFile.destroy();
+        }
+    }
+
+    @Test
+    void testMarkEndOfFile() throws IOException {
+        int fileSize = 1024;
+        DefaultMappedFile mappedFile = new DefaultMappedFile(createFileName(0), fileSize);
+
+        try {
+            assertTrue(mappedFile.insert(new byte[1000]).isSuccess());
+
+            mappedFile.markEndOfFile();
+
+            // the marker sits at the old write position, the whole tail counts as written
+            assertTrue(mappedFile.isFull());
+            assertEquals(fileSize, mappedFile.getWritePosition());
+
+            ByteBuffer buffer = mappedFile.sliceByteBuffer();
+            buffer.position(1000);
+            assertEquals(fileSize - 1000, buffer.getInt());
+            assertEquals(MessageConst.BLANK_MAGIC_CODE, buffer.getInt());
+
+            // completing the file is not a commit or a flush
+            assertEquals(0, mappedFile.getCommitPosition());
+            assertEquals(0, mappedFile.getFlushPosition());
+        } finally {
+            mappedFile.destroy();
+        }
+    }
+
+    @Test
+    void testMarkEndOfFileOnFullFile() throws IOException {
+        int fileSize = 1024;
+        byte[] data = new byte[fileSize];
+        Arrays.fill(data, (byte) 7);
+
+        DefaultMappedFile mappedFile = new DefaultMappedFile(createFileName(0), fileSize);
+
+        try {
+            assertTrue(mappedFile.insert(data).isSuccess());
+
+            mappedFile.markEndOfFile();
+
+            // a full file is left as it is
+            assertEquals(fileSize, mappedFile.getWritePosition());
+            ByteBuffer buffer = mappedFile.sliceByteBuffer();
+            buffer.position(fileSize - MappedFile.END_OF_FILE_MARKER_LENGTH);
+            assertEquals(0x07070707, buffer.getInt());
+            assertEquals(0x07070707, buffer.getInt());
+        } finally {
+            mappedFile.destroy();
+        }
+    }
+
+    @Test
+    void testMarkEndOfFileWithoutRoomForMarker() throws IOException {
+        int fileSize = 1024;
+        int dataLength = fileSize - MappedFile.END_OF_FILE_MARKER_LENGTH + 1;
+        DefaultMappedFile mappedFile = new DefaultMappedFile(createFileName(0), fileSize);
+
+        try {
+            assertTrue(mappedFile.insert(new byte[dataLength]).isSuccess());
+
+            mappedFile.markEndOfFile();
+
+            // no marker fits into the tail: the file is only counted as full
+            assertTrue(mappedFile.isFull());
+            assertEquals(fileSize, mappedFile.getWritePosition());
+
+            ByteBuffer buffer = mappedFile.sliceByteBuffer();
+            buffer.position(dataLength);
+            while (buffer.hasRemaining()) {
+                assertEquals(0, buffer.get());
+            }
         } finally {
             mappedFile.destroy();
         }

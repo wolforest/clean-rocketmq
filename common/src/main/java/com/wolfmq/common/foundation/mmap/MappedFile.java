@@ -6,6 +6,12 @@ import java.nio.MappedByteBuffer;
 
 public interface MappedFile {
     /**
+     * Length of the end-of-file marker: the remaining size of the file followed by the blank
+     * magic code.
+     */
+    int END_OF_FILE_MARKER_LENGTH = Integer.BYTES * 2;
+
+    /**
      * Returns the file name of the {@code MappedFile}.
      * The offset may store in the file name.
      *
@@ -89,6 +95,17 @@ public interface MappedFile {
      * @return AppendResult
      */
     InsertResult insert(byte[] data, int offset, int length);
+
+    /**
+     * Marks the end of the file. The end-of-file marker (the remaining size of the file followed
+     * by the blank magic code {@code MessageConst.BLANK_MAGIC_CODE}) is written at the write
+     * position, then the whole remaining tail counts as written, so the file is full.
+     * <p>
+     * The marker is written in place and the write position is published last: a reader never
+     * sees the marker before the file is full. Nothing is written when the file is already full,
+     * or when the tail is too short for the marker, the file is only counted as full then.
+     */
+    void markEndOfFile();
 
     /**
      * Selects a slice of the mapped byte buffer's subregion behind the mapped file,

@@ -115,8 +115,14 @@ public class DefaultMappedFileQueue implements MappedFileQueue {
         if (isEmpty()) return createMappedFileByStartOffset(0);
 
         MappedFile last = getLastMappedFile();
-        if (last.canWrite(messageSize)) {
+        // the marker takes the room behind the record
+        if (last.canWrite(messageSize + MappedFile.END_OF_FILE_MARKER_LENGTH)) {
             return last;
+        }
+
+        // a file which never got data is left as it is
+        if (0 < last.getWritePosition()) {
+            last.markEndOfFile();
         }
 
         long nextOffset = last.getMinOffset() + this.fileSize;

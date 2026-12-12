@@ -3,6 +3,8 @@ package com.wolfmq.store.infra.file;
 import com.wolfmq.common.foundation.mmap.InsertStatus;
 import com.wolfmq.common.foundation.mmap.InsertResult;
 import com.wolfmq.common.foundation.mmap.MappedFile;
+import com.wolfmq.common.domain.message.property.MessageConst;
+import java.nio.ByteBuffer;
 import java.nio.file.Path;
 import java.util.List;
 import org.junit.jupiter.api.Test;
@@ -143,6 +145,32 @@ class MultiDirMappedFileQueueTest {
         MappedFile file2 = queue.getOrCreateMappedFileForSize(100);
         assertEquals(file1, file2);
         assertEquals(1, queue.size());
+
+        queue.destroy();
+    }
+
+    @Test
+    void testGetOrCreateMappedFileForSizeCompletesFullTail(@TempDir Path tmpDir) {
+        List<String> dirs = createDirs(tmpDir, 2);
+        MultiDirMappedFileQueue queue = new MultiDirMappedFileQueue(dirs, FILE_SIZE);
+        queue.load();
+
+        MappedFile file1 = queue.getOrCreateMappedFileForSize(1000);
+        assertTrue(file1.insert(new byte[1000]).isSuccess());
+
+        // the record doesn't fit together with the marker: the file is completed first
+        int notFitting = FILE_SIZE - 1000 - MappedFile.END_OF_FILE_MARKER_LENGTH + 1;
+        MappedFile file2 = queue.getOrCreateMappedFileForSize(notFitting);
+        assertNotEquals(file1, file2);
+        assertEquals(2, queue.size());
+        assertEquals(FILE_SIZE, file2.getMinOffset());
+
+        // the marker sits at the old write position, the whole tail counts as written
+        assertTrue(file1.isFull());
+        ByteBuffer buffer = file1.sliceByteBuffer();
+        buffer.position(1000);
+        assertEquals(FILE_SIZE - 1000, buffer.getInt());
+        assertEquals(MessageConst.BLANK_MAGIC_CODE, buffer.getInt());
 
         queue.destroy();
     }

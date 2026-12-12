@@ -30,7 +30,14 @@ public interface MappedFileQueue {
     MappedFile createMappedFileByStartOffset(long startOffset);
 
     /**
-     * get or create MappedFile which available space > messageSize
+     * get or create MappedFile which available space > messageSize, the room for the
+     * end-of-file marker is kept behind the record. The last file which can't hold the record
+     * and the marker is completed first by {@link MappedFile#markEndOfFile()}, so the record
+     * goes into the next file and no unwritten tail is left behind.
+     *
+     * <p>completing the last file changes its write position, the writers of the file must be
+     * excluded while this method runs.
+     *
      * @renamed from createMappedFileForSize to getOrCreateMappedFileForSize
      *
      * @param messageSize messageSize

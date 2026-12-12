@@ -141,8 +141,13 @@ public class MultiDirMappedFileQueue implements MappedFileQueue {
     @Override
     public MappedFile getOrCreateMappedFileForSize(int messageSize) {
         MappedFile last = getLastMappedFile();
-        if (last != null && last.canWrite(messageSize)) {
+        if (last != null && last.canWrite(messageSize + MappedFile.END_OF_FILE_MARKER_LENGTH)) {
             return last;
+        }
+
+        // a file which never got data is left as it is
+        if (last != null && 0 < last.getWritePosition()) {
+            last.markEndOfFile();
         }
 
         long nextOffset = last == null ? 0 : last.getMinOffset() + this.fileSize;

@@ -9,6 +9,7 @@ import com.wolfmq.common.domain.commitlog.flush.FlushType;
 import com.wolfmq.common.foundation.mmap.MappedFile;
 import com.wolfmq.common.foundation.mmap.InsertResult;
 import com.wolfmq.common.foundation.mmap.SelectedMappedBuffer;
+import com.wolfmq.common.domain.message.property.MessageConst;
 import com.wolfmq.store.infra.memory.CLibrary;
 import java.io.File;
 import java.io.FileNotFoundException;
@@ -195,6 +196,26 @@ public class DefaultMappedFile extends ReferenceResource implements MappedFile {
             log.error("Error occurred when append message to mappedFile.", e);
             return InsertResult.failure();
         }
+    }
+
+    @Override
+    public void markEndOfFile() {
+        int position = WRITE_POSITION_UPDATER.get(this);
+        int tailLength = this.fileSize - position;
+        if (tailLength <= 0) {
+            return;
+        }
+
+        // the marker is written in place and the write position is published last,
+        // a reader never sees the marker before the file is full
+        if (tailLength >= END_OF_FILE_MARKER_LENGTH) {
+            ByteBuffer buffer = this.mappedByteBuffer.slice();
+            buffer.position(position);
+            buffer.putInt(tailLength);
+            buffer.putInt(MessageConst.BLANK_MAGIC_CODE);
+        }
+
+        WRITE_POSITION_UPDATER.set(this, this.fileSize);
     }
 
     @Override

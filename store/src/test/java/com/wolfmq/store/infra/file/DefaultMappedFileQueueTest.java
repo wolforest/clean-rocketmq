@@ -4,6 +4,8 @@ import com.wolfmq.common.foundation.mmap.InsertStatus;
 import com.wolfmq.common.foundation.mmap.InsertResult;
 import com.wolfmq.common.foundation.mmap.MappedFile;
 import com.wolfmq.common.foundation.mmap.MappedFileQueue;
+import com.wolfmq.common.domain.message.property.MessageConst;
+import java.nio.ByteBuffer;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import org.junit.jupiter.api.Test;
@@ -39,6 +41,52 @@ class DefaultMappedFileQueueTest {
         assertNotNull(file);
         assertEquals(1, queue.size());
         assertTrue(file.canWrite(50));
+    }
+
+    @Test
+    void testGetOrCreateMappedFileForSizeCompletesFullTail(@TempDir Path tmpDir) {
+        int fileSize = 1024;
+        MappedFileQueue queue = new DefaultMappedFileQueue(tmpDir.toString(), fileSize);
+
+        MappedFile first = queue.getOrCreateMappedFileForSize(1000);
+        assertTrue(first.insert(new byte[1000]).isSuccess());
+
+        // the record fits together with the end-of-file marker
+        int fitting = fileSize - 1000 - MappedFile.END_OF_FILE_MARKER_LENGTH;
+        assertSame(first, queue.getOrCreateMappedFileForSize(fitting));
+        assertEquals(1, queue.size());
+
+        // one byte more: the first file is completed and the record goes into the next one
+        MappedFile second = queue.getOrCreateMappedFileForSize(fitting + 1);
+        assertNotSame(first, second);
+        assertEquals(2, queue.size());
+        assertEquals(fileSize, second.getMinOffset());
+
+        // the marker sits at the old write position, the whole tail counts as written
+        assertTrue(first.isFull());
+        ByteBuffer buffer = first.sliceByteBuffer();
+        buffer.position(1000);
+        assertEquals(fileSize - 1000, buffer.getInt());
+        assertEquals(MessageConst.BLANK_MAGIC_CODE, buffer.getInt());
+        assertEquals(0, first.getFlushPosition());
+
+        queue.destroy();
+    }
+
+    @Test
+    void testGetOrCreateMappedFileForSizeSkipsEmptyFile(@TempDir Path tmpDir) {
+        int fileSize = 1024;
+        MappedFileQueue queue = new DefaultMappedFileQueue(tmpDir.toString(), fileSize);
+
+        MappedFile first = queue.getOrCreateMappedFileForSize(100);
+
+        // no file can hold the record: the empty one is left as it is
+        MappedFile second = queue.getOrCreateMappedFileForSize(fileSize);
+        assertNotSame(first, second);
+        assertEquals(0, first.getWritePosition());
+        assertFalse(first.isFull());
+
+        queue.destroy();
     }
 
     @Test
