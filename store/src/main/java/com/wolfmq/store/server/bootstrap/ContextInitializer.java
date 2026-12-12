@@ -4,7 +4,6 @@ import cn.coderule.common.convention.container.ApplicationContext;
 import com.wolfmq.common.config.cli.StoreArgument;
 import com.wolfmq.common.config.cli.StoreConfigLoader;
 import com.wolfmq.common.foundation.constant.ContextNamespace;
-import com.wolfmq.common.server.store.StoreState;
 import com.wolfmq.common.config.server.StoreConfig;
 import java.io.IOException;
 
@@ -25,9 +24,6 @@ public class ContextInitializer {
     public void initialize() throws IOException {
         initializeConfig();
         initializeMonitor();
-
-        StoreState storeState = new StoreState();
-        context.register(storeState);
     }
 
     private void initializeConfig() throws IOException {
