@@ -321,7 +321,6 @@ public class CommitLogManagerBenchmark {
     private static void warmup(CommitLog commitLog, MessageEncoder encoder) {
         for (int i = 0; i < WARMUP_ITERATIONS; i++) {
             MessageBO message = createMessage(encoder, "topic-0");
-            commitLog.assignCommitOffset(message);
             commitLog.insert(message);
         }
     }

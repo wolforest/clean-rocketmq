@@ -33,11 +33,6 @@ public class CloudCommitLog implements CommitLog {
     }
 
     @Override
-    public void assignCommitOffset(MessageBO messageBO) {
-
-    }
-
-    @Override
     public long getFlushedPosition() {
         return 0;
     }

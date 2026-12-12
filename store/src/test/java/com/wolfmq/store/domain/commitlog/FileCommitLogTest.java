@@ -4,15 +4,16 @@ import cn.coderule.common.lang.type.Pair;
 import com.wolfmq.common.config.server.StoreConfig;
 import com.wolfmq.common.config.store.CommitConfig;
 import com.wolfmq.common.domain.messagequeue.dto.EnqueueStatus;
-import com.wolfmq.common.foundation.exception.InvalidRequestException;
 import com.wolfmq.common.domain.messagequeue.dto.EnqueueFuture;
 import com.wolfmq.common.domain.message.MessageBO;
 import com.wolfmq.common.domain.message.codec.MessageEncoder;
+import com.wolfmq.common.domain.message.property.MessageConst;
 import com.wolfmq.common.domain.messagequeue.dto.EnqueueResult;
 import com.wolfmq.common.domain.commitlog.CommitLog;
 import com.wolfmq.store.domain.commitlog.file.flush.manager.FlushManager;
 import com.wolfmq.common.domain.offset.commitlog.OffsetCodec;
 import com.wolfmq.common.foundation.mmap.InsertResult;
+import com.wolfmq.common.foundation.mmap.MappedFile;
 import com.wolfmq.common.foundation.mmap.MappedFileQueue;
 import com.wolfmq.common.foundation.mmap.SelectedMappedBuffer;
 import com.wolfmq.common.testing.ConfigMock;
@@ -20,6 +21,7 @@ import com.wolfmq.common.testing.MessageMock;
 import com.wolfmq.store.domain.commitlog.file.flush.manager.SyncFlushManager;
 import com.wolfmq.store.domain.commitlog.file.FileCommitLog;
 import com.wolfmq.store.infra.file.DefaultMappedFileQueue;
+import java.nio.ByteBuffer;
 import java.nio.file.Path;
 import java.util.Set;
 import java.util.concurrent.ExecutionException;
@@ -41,9 +43,6 @@ class FileCommitLogTest {
 
         MessageEncoder encoder = new MessageEncoder(storeConfig.getMessage());
         MessageBO messageBO = createMessage(encoder);
-
-        commitLog.assignCommitOffset(messageBO);
-        assertTrue(messageBO.getCommitOffset() >= 0);
 
         EnqueueFuture future = commitLog.insert(messageBO);
         EnqueueResult result = future.get();
@@ -72,15 +71,14 @@ class FileCommitLogTest {
         MessageEncoder encoder = new MessageEncoder(storeConfig.getMessage());
         MessageBO first = createMessage(encoder);
 
-        commitLog.assignCommitOffset(first);
-        assertTrue(first.getCommitOffset() >= 0);
-
         EnqueueFuture future = commitLog.insert(first);
         EnqueueResult result = future.get();
         assertNotNull(result);
+        assertTrue(first.getCommitOffset() >= 0);
 
+        // the offset is assigned by insert
         MessageBO second = createMessage(encoder);
-        commitLog.assignCommitOffset(second);
+        assertNotNull(commitLog.insert(second).get());
         assertTrue(second.getCommitOffset() >= 0);
         assertTrue(second.getCommitOffset() > first.getCommitOffset());
 
@@ -271,20 +269,6 @@ class FileCommitLogTest {
     }
 
     // ==================== AssignCommitOffset Tests ====================
-
-    @Test
-    void testAssignCommitOffset_InvalidMessageLength(@TempDir Path tmpDir) {
-        String dir = tmpDir.toString();
-        StoreConfig storeConfig = ConfigMock.createStoreConfig(dir);
-        CommitLog commitLog = createCommitLog(dir, storeConfig);
-
-        // messageLength defaults to -1 when not calculated
-        MessageBO messageBO = MessageMock.createMessage();
-
-        assertThrows(InvalidRequestException.class, () -> commitLog.assignCommitOffset(messageBO));
-
-        commitLog.destroy();
-    }
 
     @Test
     void testAssignCommitOffset_ThreeMessages(@TempDir Path tmpDir) throws ExecutionException, InterruptedException {
@@ -527,6 +511,202 @@ class FileCommitLogTest {
         assertTrue(result.getCommitOffset() >= 0);
 
         commitLog.destroy();
+    }
+
+    // ==================== Select From Buffer ====================
+
+    @Test
+    void testSelectFromBufferWalksRecords(@TempDir Path tmpDir) throws ExecutionException, InterruptedException {
+        String dir = tmpDir.toString();
+        StoreConfig storeConfig = ConfigMock.createStoreConfig(dir);
+        FileCommitLog commitLog = (FileCommitLog) createCommitLog(dir, storeConfig);
+
+        MessageEncoder encoder = new MessageEncoder(storeConfig.getMessage());
+        for (int i = 0; i < 3; i++) {
+            commitLog.insert(createMessage(encoder)).get();
+        }
+
+        SelectedMappedBuffer buffer = commitLog.selectBuffer(commitLog.getMinOffset());
+        assertNotNull(buffer);
+        try {
+            ByteBuffer byteBuffer = buffer.getByteBuffer();
+            long lastCommitOffset = -1;
+            for (int i = 0; i < 3; i++) {
+                MessageBO messageBO = commitLog.select(byteBuffer);
+                assertNotNull(messageBO);
+                assertTrue(messageBO.isValid());
+                assertTrue(messageBO.getCommitOffset() > lastCommitOffset);
+                lastCommitOffset = messageBO.getCommitOffset();
+            }
+            assertEquals(byteBuffer.limit(), byteBuffer.position());
+
+            // the write frontier is reached
+            assertNull(commitLog.select(byteBuffer));
+        } finally {
+            buffer.release();
+        }
+
+        commitLog.destroy();
+    }
+
+    @Test
+    void testSelectFromBufferStopsOnIncompleteRecord(@TempDir Path tmpDir) {
+        String dir = tmpDir.toString();
+        StoreConfig storeConfig = ConfigMock.createStoreConfig(dir);
+        FileCommitLog commitLog = (FileCommitLog) createCommitLog(dir, storeConfig);
+
+        MessageEncoder encoder = new MessageEncoder(storeConfig.getMessage());
+        ByteBuffer encoded = encoder.encode(createMessage(encoder));
+        byte[] truncated = new byte[encoded.remaining() - 10];
+        encoded.get(truncated);
+
+        // the raw insert never creates a mapped file
+        commitLog.getMappedFileQueue().getOrCreateMappedFileForSize(100);
+        commitLog.insert(0, truncated, 0, truncated.length);
+
+        SelectedMappedBuffer buffer = commitLog.selectBuffer(0);
+        assertNotNull(buffer);
+        try {
+            ByteBuffer byteBuffer = buffer.getByteBuffer();
+            int position = byteBuffer.position();
+
+            assertNull(commitLog.select(byteBuffer));
+            assertEquals(position, byteBuffer.position());
+        } finally {
+            buffer.release();
+        }
+
+        commitLog.destroy();
+    }
+
+    @Test
+    void testSelectFromBufferReturnsBlankOnZeroTail(@TempDir Path tmpDir) throws ExecutionException, InterruptedException {
+        String dir = tmpDir.toString();
+        StoreConfig storeConfig = ConfigMock.createStoreConfig(dir);
+        FileCommitLog commitLog = (FileCommitLog) createCommitLog(dir, storeConfig);
+
+        MessageEncoder encoder = new MessageEncoder(storeConfig.getMessage());
+        commitLog.insert(createMessage(encoder)).get();
+
+        // a rolled file is loaded back as a full file, its unwritten tail reads as zeros
+        commitLog.getMappedFileQueue().getMappedFileByOffset(0).setInsertPosition(MMAP_FILE_SIZE);
+
+        SelectedMappedBuffer buffer = commitLog.selectBuffer(0);
+        assertNotNull(buffer);
+        try {
+            ByteBuffer byteBuffer = buffer.getByteBuffer();
+            assertTrue(commitLog.select(byteBuffer).isValid());
+            assertTrue(commitLog.select(byteBuffer).isBlank());
+        } finally {
+            buffer.release();
+        }
+
+        commitLog.destroy();
+    }
+
+    // ==================== Roll ====================
+
+    @Test
+    void testRollFillsTailWithBlankRecord(@TempDir Path tmpDir) throws Exception {
+        String dir = tmpDir.toString();
+        StoreConfig storeConfig = ConfigMock.createStoreConfig(dir);
+        FileCommitLog commitLog = (FileCommitLog) createCommitLog(dir, storeConfig);
+
+        long tailOffset = insertUntilRoll(commitLog, new MessageEncoder(storeConfig.getMessage()));
+        MappedFile first = commitLog.getMappedFileQueue().getMappedFileByIndex(0);
+
+        // the rolled file is full and its tail is one blank record
+        assertTrue(first.isFull());
+        int tailLength = MMAP_FILE_SIZE - (int) tailOffset;
+        SelectedMappedBuffer buffer = commitLog.selectBuffer(tailOffset);
+        assertNotNull(buffer);
+        try {
+            assertEquals(tailLength, buffer.getByteBuffer().getInt());
+            assertEquals(MessageConst.BLANK_MAGIC_CODE, buffer.getByteBuffer().getInt());
+        } finally {
+            buffer.release();
+        }
+
+        // the record which didn't fit starts the next file
+        assertTrue(commitLog.select(MMAP_FILE_SIZE).isValid());
+
+        commitLog.destroy();
+    }
+
+    @Test
+    void testFlushWatermarkCrossesRolledFile(@TempDir Path tmpDir) throws Exception {
+        String dir = tmpDir.toString();
+        StoreConfig storeConfig = ConfigMock.createStoreConfig(dir);
+        FileCommitLog commitLog = (FileCommitLog) createCommitLog(dir, storeConfig);
+
+        insertUntilRoll(commitLog, new MessageEncoder(storeConfig.getMessage()));
+        MappedFileQueue queue = commitLog.getMappedFileQueue();
+
+        // flush() handles one file per call: the watermark must reach the second file
+        for (int i = 0; i < 10 && queue.getFlushPosition() < commitLog.getMaxOffset(); i++) {
+            queue.flush(0);
+        }
+
+        assertEquals(commitLog.getMaxOffset(), queue.getFlushPosition());
+        assertEquals(commitLog.getMaxOffset() - MMAP_FILE_SIZE, queue.getLastMappedFile().getFlushPosition());
+        assertEquals(0, commitLog.getUnFlushedSize());
+
+        commitLog.destroy();
+    }
+
+    @Test
+    void testRollCompletesTailWhenBlankRecordDoesNotFit(@TempDir Path tmpDir) throws Exception {
+        String dir = tmpDir.toString();
+        StoreConfig storeConfig = ConfigMock.createStoreConfig(dir);
+        FileCommitLog commitLog = (FileCommitLog) createCommitLog(dir, storeConfig);
+        MessageEncoder encoder = new MessageEncoder(storeConfig.getMessage());
+
+        insertUntilRoll(commitLog, encoder);
+        MappedFile last = commitLog.getMappedFileQueue().getLastMappedFile();
+
+        // the record fits into the tail of the last file, but not together with the blank record
+        int writePosition = last.getWritePosition();
+        MessageBO messageBO = createMessageOfLength(encoder, MMAP_FILE_SIZE - writePosition - 4);
+        assertTrue(last.canWrite(messageBO.getMessageLength()));
+
+        // the file is completed and the record starts the next one
+        assertTrue(commitLog.insert(messageBO).get().isSuccess());
+        assertTrue(last.isFull());
+        assertTrue(commitLog.select(MMAP_FILE_SIZE).isValid());
+
+        commitLog.destroy();
+    }
+
+    /**
+     * inserts records until one doesn't fit into the first file any more.
+     *
+     * @return the offset where the data of the first file ends
+     */
+    private long insertUntilRoll(FileCommitLog commitLog, MessageEncoder encoder) throws Exception {
+        MessageBO messageBO = MessageMock.createMessage(16 * 1024);
+        encoder.calculate(messageBO);
+
+        long tailOffset = 0;
+        while (commitLog.getMappedFileQueue().size() < 2) {
+            tailOffset = commitLog.getMaxOffset();
+            assertTrue(commitLog.insert(messageBO).get().isSuccess());
+        }
+
+        return tailOffset;
+    }
+
+    /**
+     * a message whose encoded record has the given length
+     */
+    private MessageBO createMessageOfLength(MessageEncoder encoder, int length) {
+        MessageBO probe = MessageMock.createMessage(0);
+        encoder.calculate(probe);
+
+        MessageBO messageBO = MessageMock.createMessage(length - probe.getMessageLength());
+        encoder.calculate(messageBO);
+
+        assertEquals(length, messageBO.getMessageLength());
+        return messageBO;
     }
 
     // ==================== Helper Methods ====================

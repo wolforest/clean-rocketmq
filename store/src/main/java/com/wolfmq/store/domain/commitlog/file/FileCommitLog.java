@@ -2,8 +2,6 @@ package com.wolfmq.store.domain.commitlog.file;
 
 import com.wolfmq.common.config.server.StoreConfig;
 import com.wolfmq.common.domain.message.utils.MessageInstance;
-import com.wolfmq.common.foundation.constant.code.InvalidCode;
-import com.wolfmq.common.foundation.exception.InvalidRequestException;
 import com.wolfmq.common.domain.message.codec.MessageEncoder;
 import com.wolfmq.store.domain.commitlog.file.flush.manager.DefaultFlushManager;
 import com.wolfmq.store.domain.commitlog.file.flush.manager.FlushManager;
@@ -106,19 +104,6 @@ public class FileCommitLog implements CommitLog {
         this.flushManager = null != flushManager
             ? flushManager
             : new DefaultFlushManager(this, queueProgress);
-    }
-
-    @Override
-    public void assignCommitOffset(MessageBO messageBO) {
-        if (messageBO.getMessageLength() < 0) {
-            throw new InvalidRequestException(
-                InvalidCode.MESSAGE_CORRUPTED,
-                "Message length can't be null, while assign commitOffset"
-            );
-        }
-
-        MappedFile mappedFile = getMappedFile(messageBO.getMessageLength());
-        assignCommitOffset(messageBO, mappedFile);
     }
 
     @Override

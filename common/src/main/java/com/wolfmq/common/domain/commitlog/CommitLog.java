@@ -28,15 +28,6 @@ public interface CommitLog extends Lifecycle {
     long getMaxOffset();
 
     /**
-     * assign commit offset
-     *  - get current MappedFile
-     *  - minOffset + writePosition
-     * @param messageBO message
-     *  - messageLength can't be null
-     */
-    void assignCommitOffset(MessageBO messageBO);
-
-    /**
      * get flushed position
      * @return flushedPosition of the mappedFileQueue
      */

@@ -9,6 +9,7 @@ import cn.coderule.common.convention.container.ApplicationContext;
 import com.wolfmq.common.config.server.StoreConfig;
 import com.wolfmq.common.config.store.CommitConfig;
 import com.wolfmq.common.domain.meta.service.TopicService;
+import com.wolfmq.common.domain.offset.commitlog.OffsetCodec;
 import com.wolfmq.common.testing.ConfigMock;
 import com.wolfmq.store.domain.commitlog.file.CommitLogFactory;
 import com.wolfmq.store.domain.commitlog.file.CommitLogManager;
@@ -92,7 +93,11 @@ class CommitDispatcherBootstrapTest {
 
         CommitLogFactory logFactory = mock(CommitLogFactory.class);
         // CommitDispatcher casts the commitLog to FileCommitLog
-        when(logFactory.createByShardId(anyInt())).thenReturn(mock(FileCommitLog.class));
+        FileCommitLog commitLog = mock(FileCommitLog.class);
+        // shutdown() encodes the dispatched offset before it is persisted
+        when(commitLog.getOffsetCodec()).thenReturn(
+            new OffsetCodec(storeConfig.getCommit().getMaxShardingNumber()));
+        when(logFactory.createByShardId(anyInt())).thenReturn(commitLog);
 
         CommitLogManager logManager = new CommitLogManager(storeConfig.getCommit(), logFactory);
         context.register(logManager);

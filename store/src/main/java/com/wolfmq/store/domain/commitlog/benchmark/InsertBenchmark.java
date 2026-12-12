@@ -48,7 +48,6 @@ public class InsertBenchmark {
 
         long startTime = System.currentTimeMillis();
         for (int i = 0; i < 1000000; i++) {
-            commitLog.assignCommitOffset(messageBO);
             commitLog.insert(messageBO);
         }
         long endTime = System.currentTimeMillis();
@@ -168,7 +167,6 @@ public class InsertBenchmark {
                 int queueId = getQueueId();
                 enqueueLock.lock(topic, queueId);
 
-                commitLog.assignCommitOffset(messageBO);
                 commitLog.insert(messageBO);
 
                 enqueueLock.unlock(topic, queueId);
