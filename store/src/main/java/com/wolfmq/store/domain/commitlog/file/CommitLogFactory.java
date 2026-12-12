@@ -4,8 +4,6 @@ import cn.coderule.common.util.io.DirUtil;
 import com.wolfmq.common.config.server.StoreConfig;
 import com.wolfmq.common.config.store.CommitConfig;
 import com.wolfmq.common.domain.commitlog.CommitLog;
-import com.wolfmq.store.domain.commitlog.file.flush.manager.FlushManager;
-import com.wolfmq.store.domain.commitlog.file.flush.manager.DefaultFlushManager;
 import com.wolfmq.common.foundation.mmap.MappedFileQueue;
 import com.wolfmq.common.domain.offset.QueueProgress;
 import com.wolfmq.store.infra.file.AllocateMappedFileService;
@@ -46,8 +44,7 @@ public class CommitLogFactory {
 
     public CommitLog createByShardId(int shardId) {
         MappedFileQueue fileQueue = initMappedFileQueue(shardId);
-        FlushManager flushManager = createFlushManager(fileQueue);
-        return new FileCommitLog(storeConfig, shardId, fileQueue, flushManager, queueProgress);
+        return new FileCommitLog(storeConfig, shardId, fileQueue, queueProgress);
     }
 
     private DefaultMappedFileQueue initMappedFileQueue(int shardId) {
@@ -60,10 +57,6 @@ public class CommitLogFactory {
         DirUtil.createIfNotExists(dir);
 
         return new DefaultMappedFileQueue(dir, commitConfig.getFileSize(), allocateService);
-    }
-
-    private FlushManager createFlushManager(MappedFileQueue mappedFileQueue) {
-        return new DefaultFlushManager(commitConfig, mappedFileQueue, queueProgress);
     }
 
 

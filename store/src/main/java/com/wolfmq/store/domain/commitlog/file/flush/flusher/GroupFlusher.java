@@ -1,10 +1,11 @@
 package com.wolfmq.store.domain.commitlog.file.flush.flusher;
 
 import com.wolfmq.common.domain.offset.QueueProgress;
+import com.wolfmq.common.foundation.mmap.MappedFileQueue;
 import com.wolfmq.store.domain.commitlog.vo.GroupCommitRequest;
 import cn.coderule.common.util.lang.ThreadUtil;
 import com.wolfmq.common.domain.messagequeue.dto.EnqueueStatus;
-import com.wolfmq.common.foundation.mmap.MappedFileQueue;
+import com.wolfmq.store.domain.commitlog.file.FileCommitLog;
 import com.wolfmq.common.foundation.lock.commitlog.CommitLogLock;
 import com.wolfmq.common.foundation.lock.commitlog.CommitLogSpinLock;
 import java.util.LinkedList;
@@ -14,7 +15,7 @@ import lombok.extern.slf4j.Slf4j;
 public class GroupFlusher extends Flusher {
     private static final long FLUSH_JOIN_TIME = 5 * 60 * 1000;
 
-    private final MappedFileQueue mappedFileQueue;
+    private final FileCommitLog commitLog;
     private final QueueProgress queueProgress;
 
     private volatile LinkedList<GroupCommitRequest> requestsWrite = new LinkedList<>();
@@ -22,8 +23,8 @@ public class GroupFlusher extends Flusher {
 
     private final CommitLogLock lock = new CommitLogSpinLock();
 
-    public GroupFlusher(MappedFileQueue mappedFileQueue, QueueProgress queueProgress) {
-        this.mappedFileQueue = mappedFileQueue;
+    public GroupFlusher(FileCommitLog commitLog, QueueProgress queueProgress) {
+        this.commitLog = commitLog;
         this.queueProgress = queueProgress;
     }
 
@@ -80,7 +81,7 @@ public class GroupFlusher extends Flusher {
     private void forceFlush() {
         // Because of individual messages is set to not sync flush, it
         // will come to this process
-        mappedFileQueue.flush(0);
+        commitLog.getMappedFileQueue().flush(0);
         queueProgress.updateCommitOffset(maxOffset);
     }
 
@@ -111,13 +112,14 @@ public class GroupFlusher extends Flusher {
      * @return flush status
      */
     private boolean flushFileQueue(GroupCommitRequest request) {
-        boolean flushOK = mappedFileQueue.getFlushPosition() >= request.getNextOffset();
+        MappedFileQueue fileQueue = commitLog.getMappedFileQueue();
+        boolean flushOK = fileQueue.getFlushPosition() >= request.getNextOffset();
 
         // There may be a message in the next file, so a maximum of
         // two times the flush
         for (int i = 0; i < 2 && !flushOK; i++) {
-            mappedFileQueue.flush(0);
-            flushOK = mappedFileQueue.getFlushPosition() >= request.getNextOffset();
+            fileQueue.flush(0);
+            flushOK = fileQueue.getFlushPosition() >= request.getNextOffset();
         }
 
         return flushOK;

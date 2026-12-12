@@ -8,13 +8,13 @@ import com.wolfmq.store.domain.commitlog.file.flush.flusher.GroupFlusher;
 import com.wolfmq.store.domain.commitlog.file.flush.flusher.IntervalCommitter;
 import com.wolfmq.store.domain.commitlog.file.flush.flusher.IntervalFlusher;
 import com.wolfmq.store.domain.commitlog.vo.GroupCommitRequest;
-import com.wolfmq.common.config.store.CommitConfig;
 import com.wolfmq.common.domain.commitlog.flush.FlushType;
 import com.wolfmq.common.domain.messagequeue.dto.EnqueueResult;
 import com.wolfmq.common.domain.messagequeue.dto.EnqueueFuture;
 import com.wolfmq.common.foundation.mmap.InsertResult;
 import com.wolfmq.common.domain.message.MessageBO;
-import com.wolfmq.common.foundation.mmap.MappedFileQueue;
+import com.wolfmq.common.domain.offset.commitlog.OffsetCodec;
+import com.wolfmq.store.domain.commitlog.file.FileCommitLog;
 import java.util.concurrent.CompletableFuture;
 
 /**
@@ -27,27 +27,25 @@ import java.util.concurrent.CompletableFuture;
  *  - start/shutdown
  */
 public class DefaultFlushManager implements FlushManager {
-    private final CommitConfig commitConfig;
+    private final FileCommitLog commitLog;
+    private final QueueProgress queueProgress;
 
     private final Flusher committer;
     private final Flusher flusher;
     private final FlushWatcher flushWatcher;
 
-    public DefaultFlushManager(
-        CommitConfig commitConfig,
-        MappedFileQueue mappedFileQueue,
-        QueueProgress queueProgress
-    ) {
-        this.commitConfig = commitConfig;
+    public DefaultFlushManager(FileCommitLog commitLog, QueueProgress queueProgress) {
+        this.commitLog = commitLog;
+        this.queueProgress = queueProgress;
 
         this.flushWatcher = new FlushWatcher();
-        this.flusher = initFlusher(mappedFileQueue, queueProgress);
-        this.committer = new IntervalCommitter(commitConfig, mappedFileQueue, flusher);
+        this.flusher = initFlusher();
+        this.committer = new IntervalCommitter(commitLog.getCommitConfig(), commitLog.getMappedFileQueue(), flusher);
     }
 
     @Override
     public EnqueueFuture flush(InsertResult insertResult, MessageBO messageBO) {
-        if (FlushType.SYNC.equals(commitConfig.getFlushType())) {
+        if (FlushType.SYNC.equals(commitLog.getCommitConfig().getFlushType())) {
             return syncFlush(insertResult, messageBO);
         }
 
@@ -59,7 +57,7 @@ public class DefaultFlushManager implements FlushManager {
         this.flusher.start();
         this.flushWatcher.start();
 
-        if (commitConfig.isEnableWriteCache()) {
+        if (commitLog.getCommitConfig().isEnableWriteCache()) {
             this.committer.start();
         }
     }
@@ -69,21 +67,21 @@ public class DefaultFlushManager implements FlushManager {
         this.flusher.shutdown();
         this.flushWatcher.shutdown();
 
-        if (commitConfig.isEnableWriteCache()) {
+        if (commitLog.getCommitConfig().isEnableWriteCache()) {
             this.committer.shutdown();
         }
     }
 
-    private Flusher initFlusher(MappedFileQueue mappedFileQueue, QueueProgress queueProgress) {
-        if (FlushType.SYNC.equals(commitConfig.getFlushType())) {
-            return new GroupFlusher(mappedFileQueue, queueProgress);
+    private Flusher initFlusher() {
+        if (FlushType.SYNC.equals(commitLog.getCommitConfig().getFlushType())) {
+            return new GroupFlusher(commitLog, queueProgress);
         }
 
-        return new IntervalFlusher(commitConfig, mappedFileQueue, queueProgress);
+        return new IntervalFlusher(commitLog, queueProgress);
     }
 
     private EnqueueFuture syncFlush(InsertResult insertResult, MessageBO messageBO) {
-        flusher.setMaxOffset(messageBO.getCommitOffset());
+        updateFlusherMaxOffset(messageBO);
 
         if (!messageBO.isWaitStore()) {
             flusher.wakeup();
@@ -98,9 +96,9 @@ public class DefaultFlushManager implements FlushManager {
     }
 
     private EnqueueFuture asyncFlush(InsertResult insertResult, MessageBO messageBO) {
-        flusher.setMaxOffset(messageBO.getCommitOffset());
+        updateFlusherMaxOffset(messageBO);
 
-        if (commitConfig.isEnableWriteCache()) {
+        if (commitLog.getCommitConfig().isEnableWriteCache()) {
             committer.wakeup();
         } else {
             flusher.wakeup();
@@ -134,9 +132,20 @@ public class DefaultFlushManager implements FlushManager {
             .build();
     }
 
+    private void updateFlusherMaxOffset(MessageBO messageBO) {
+        // messageBO.commitOffset is the encoded START of the record; the flush watermark
+        // has to be the encoded END, so a completed flush covers the record wedged in
+        OffsetCodec codec = new OffsetCodec(
+            messageBO.getCommitShard(),
+            commitLog.getCommitConfig().getMaxShardingNumber()
+        );
+        long endOffset = codec.decode(messageBO.getCommitOffset()) + messageBO.getMessageLength();
+        flusher.setMaxOffset(codec.encode(endOffset));
+    }
+
     private GroupCommitRequest createGroupCommitRequest(InsertResult insertResult) {
         long nextOffset = insertResult.getWroteOffset() + insertResult.getWroteBytes();
-        long deadLine = System.nanoTime() + commitConfig.getFlushTimeout() * 1_000_000L;
+        long deadLine = System.nanoTime() + commitLog.getCommitConfig().getFlushTimeout() * 1_000_000L;
 
         return GroupCommitRequest.builder()
             .offset(insertResult.getWroteOffset())

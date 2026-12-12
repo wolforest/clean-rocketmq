@@ -5,6 +5,7 @@ import com.wolfmq.common.domain.message.utils.MessageInstance;
 import com.wolfmq.common.foundation.constant.code.InvalidCode;
 import com.wolfmq.common.foundation.exception.InvalidRequestException;
 import com.wolfmq.common.domain.message.codec.MessageEncoder;
+import com.wolfmq.store.domain.commitlog.file.flush.manager.DefaultFlushManager;
 import com.wolfmq.store.domain.commitlog.file.flush.manager.FlushManager;
 import com.wolfmq.common.domain.offset.QueueProgress;
 import com.wolfmq.common.domain.offset.commitlog.OffsetCodec;
@@ -59,6 +60,10 @@ public class FileCommitLog implements CommitLog {
     /** max bytes scanned by a single findNextDispatchableOffset call */
     private static final int RESYNC_SCAN_MAX_SIZE = 32 * 1024 * 1024;
 
+    /**
+     * the flushManager is replaceable here, it serves the tests and benchmarks
+     * which inject their own flush policy.
+     */
     public FileCommitLog(
         StoreConfig storeConfig,
         int shardId,
@@ -69,6 +74,15 @@ public class FileCommitLog implements CommitLog {
     }
 
     public FileCommitLog(
+        StoreConfig storeConfig,
+        int shardId,
+        MappedFileQueue mappedFileQueue,
+        QueueProgress queueProgress
+    ) {
+        this(storeConfig, shardId, mappedFileQueue, null, queueProgress);
+    }
+
+    private FileCommitLog(
         StoreConfig storeConfig,
         int shardId,
         MappedFileQueue mappedFileQueue,
@@ -83,11 +97,15 @@ public class FileCommitLog implements CommitLog {
         this.offsetCodec = new OffsetCodec(shardId, commitConfig.getMaxShardingNumber());
 
         this.mappedFileQueue = mappedFileQueue;
-        this.flushManager = flushManager;
         this.commitLogRecovery = new CommitLogRecovery(this, queueProgress);
 
         this.commitLogLock = new CommitLogReentrantLock();
         initLocalEncoder();
+
+        // created last so that it reads a fully assigned commitLog
+        this.flushManager = null != flushManager
+            ? flushManager
+            : new DefaultFlushManager(this, queueProgress);
     }
 
     @Override
@@ -178,6 +196,35 @@ public class FileCommitLog implements CommitLog {
 
         buffer.release();
         return messageBO;
+    }
+
+    /**
+     * decode the record at the buffer's current position and move the position past it.
+     * the buffer must be confined to the written range, as returned by selectBuffer(long).
+     *
+     * @return the message, a blank instance when the position reaches the zero-filled
+     *         tail of a rolled file, or null when no complete record starts there
+     *         (still being written or corrupted); the position is untouched when null
+     */
+    public MessageBO select(ByteBuffer byteBuffer) {
+        if (byteBuffer.remaining() < Integer.BYTES) {
+            return null;
+        }
+
+        int position = byteBuffer.position();
+        int size = byteBuffer.getInt(position);
+        if (0 == size) {
+            return MessageInstance.blankMessage();
+        }
+        if (size < 0 || size > byteBuffer.remaining()) {
+            return null;
+        }
+
+        ByteBuffer record = byteBuffer.slice();
+        record.limit(size);
+        byteBuffer.position(position + size);
+
+        return MessageDecoder.decode(record);
     }
 
     @Override
