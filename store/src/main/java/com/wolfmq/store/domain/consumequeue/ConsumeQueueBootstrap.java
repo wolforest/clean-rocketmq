@@ -12,10 +12,7 @@ import com.wolfmq.store.domain.consumequeue.file.ConsumeQueueRecovery;
 import com.wolfmq.store.domain.dispatcher.CommitHandlerManager;
 import cn.coderule.common.convention.container.ApplicationContext;
 import com.wolfmq.common.domain.offset.QueueProgress;
-import com.wolfmq.common.domain.offset.checkpoint.bakeup.CheckPoint;
-import lombok.extern.slf4j.Slf4j;
 
-@Slf4j
 public class ConsumeQueueBootstrap implements Lifecycle {
     private final ApplicationContext context;
 
@@ -59,9 +56,8 @@ public class ConsumeQueueBootstrap implements Lifecycle {
     private void initConsumeQueue() {
         flusher = new ConsumeQueueFlusher(consumeQueueConfig);
         loader = new ConsumeQueueLoader(consumeQueueConfig);
-        CheckPoint checkPoint = context.getBean(CheckPoint.class);
 
-        recovery = new ConsumeQueueRecovery(consumeQueueConfig, checkPoint);
+        recovery = new ConsumeQueueRecovery(consumeQueueConfig, context.getBean(QueueProgress.class));
 
         ConsumeQueueFactory consumeQueueFactory = initConsumeQueueFactory();
         consumeQueueFacade = new ConsumeQueueFacade(consumeQueueFactory);
