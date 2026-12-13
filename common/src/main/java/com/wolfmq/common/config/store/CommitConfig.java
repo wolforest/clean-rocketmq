@@ -7,6 +7,7 @@ import lombok.Data;
 
 @Data
 public class CommitConfig implements Serializable {
+    private String dirName = "commitlog";
     private boolean enableMultiDir = false;
     private boolean enableWriteCache = ConfigAttribute.ENABLE_COMMITLOG_CACHE;
 
@@ -19,10 +20,8 @@ public class CommitConfig implements Serializable {
     private int maxShardingNumber = 100;
     private int shardingNumber = ConfigAttribute.COMMITLOG_SHARDING_NUM;
 
-
     private int dispatchInterval = 10;
-
-    private String dirName = "commitlog";
+    private boolean enableDispatchDecodeThread = false;
 
     private int fileSize = ConfigAttribute.MMAP_FILE_SIZE;
 
