@@ -16,7 +16,14 @@ import lombok.extern.slf4j.Slf4j;
 public class GroupFlusher extends Flusher {
     private static final long FLUSH_JOIN_TIME = 5 * 60 * 1000;
 
-    private final FileCommitLog commitLog;
+    /**
+     * upper bound of the flush attempts for one request,
+     * about one second with the 1ms wait
+     */
+    private static final int FLUSH_RETRY_TIMES = 1000;
+
+    private final MappedFileQueue fileQueue;
+    private final OffsetCodec offsetCodec;
     private final QueueProgress queueProgress;
 
     private volatile LinkedList<GroupCommitRequest> requestsWrite = new LinkedList<>();
@@ -25,7 +32,8 @@ public class GroupFlusher extends Flusher {
     private final CommitLogLock lock = new CommitLogSpinLock();
 
     public GroupFlusher(FileCommitLog commitLog, QueueProgress queueProgress) {
-        this.commitLog = commitLog;
+        this.fileQueue = commitLog.getMappedFileQueue();
+        this.offsetCodec = commitLog.getOffsetCodec();
         this.queueProgress = queueProgress;
     }
 
@@ -82,8 +90,8 @@ public class GroupFlusher extends Flusher {
     private void forceFlush() {
         // Because of individual messages is set to not sync flush, it
         // will come to this process
-        commitLog.getMappedFileQueue().flush(0);
-        queueProgress.updateCommitOffset(commitLog.getOffsetCodec().encode(maxOffset));
+        fileQueue.flush(0);
+        writeCheckpoint();
     }
 
     private void flush() {
@@ -92,19 +100,21 @@ public class GroupFlusher extends Flusher {
             return;
         }
 
-        long tmpOffset = this.maxOffset;
         for (GroupCommitRequest req : this.requestsRead) {
             boolean flushOK = flushFileQueue(req);
             wakeupRequest(req, flushOK);
-
-            if (flushOK && req.getNextOffset() > tmpOffset) {
-                tmpOffset = req.getNextOffset();
-            }
         }
 
-        // write check point
-        queueProgress.updateCommitOffset(commitLog.getOffsetCodec().encode(tmpOffset));
+        writeCheckpoint();
         this.requestsRead = new LinkedList<>();
+    }
+
+    private void writeCheckpoint() {
+        long flushOffset = offsetCodec.encode(
+            fileQueue.getFlushPosition()
+        );
+
+        queueProgress.updateCommitOffset(flushOffset);
     }
 
     /**
@@ -113,14 +123,17 @@ public class GroupFlusher extends Flusher {
      * @return flush status
      */
     private boolean flushFileQueue(GroupCommitRequest request) {
-        MappedFileQueue fileQueue = commitLog.getMappedFileQueue();
         boolean flushOK = fileQueue.getFlushPosition() >= request.getNextOffset();
 
-        // There may be a message in the next file, so a maximum of
-        // two times the flush
-        for (int i = 0; i < 2 && !flushOK; i++) {
+        for (int i = 0; i < FLUSH_RETRY_TIMES && !flushOK; i++) {
             fileQueue.flush(0);
             flushOK = fileQueue.getFlushPosition() >= request.getNextOffset();
+
+            if (flushOK) {
+                break;
+            }
+
+            ThreadUtil.sleep(1);
         }
 
         return flushOK;

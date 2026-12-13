@@ -81,14 +81,12 @@ public class DefaultFlushManager implements FlushManager {
     }
 
     private EnqueueFuture syncFlush(InsertResult insertResult, MessageBO messageBO) {
-        updateFlusherMaxOffset(messageBO);
-
         if (!messageBO.isWaitStore()) {
             flusher.wakeup();
             return EnqueueFuture.success(insertResult, messageBO);
         }
 
-        GroupCommitRequest request = createGroupCommitRequest(insertResult);
+        GroupCommitRequest request = createGroupCommitRequest(messageBO);
         flusher.addRequest(request);
         flushWatcher.addRequest(request);
 
@@ -96,8 +94,6 @@ public class DefaultFlushManager implements FlushManager {
     }
 
     private EnqueueFuture asyncFlush(InsertResult insertResult, MessageBO messageBO) {
-        updateFlusherMaxOffset(messageBO);
-
         if (commitLog.getCommitConfig().isEnableWriteCache()) {
             committer.wakeup();
         } else {
@@ -132,19 +128,14 @@ public class DefaultFlushManager implements FlushManager {
             .build();
     }
 
-    private void updateFlusherMaxOffset(MessageBO messageBO) {
+    private GroupCommitRequest createGroupCommitRequest(MessageBO messageBO) {
         OffsetCodec codec = commitLog.getOffsetCodec();
-        long endOffset = codec.decode(messageBO.getCommitOffset()) + messageBO.getMessageLength();
-        flusher.setMaxOffset(endOffset);
-    }
-
-    private GroupCommitRequest createGroupCommitRequest(InsertResult insertResult) {
-        long nextOffset = insertResult.getWroteOffset() + insertResult.getWroteBytes();
+        long offset = codec.decode(messageBO.getCommitOffset());
         long deadLine = System.nanoTime() + commitLog.getCommitConfig().getFlushTimeout() * 1_000_000L;
 
         return GroupCommitRequest.builder()
-            .offset(insertResult.getWroteOffset())
-            .nextOffset(nextOffset)
+            .offset(offset)
+            .nextOffset(offset + messageBO.getMessageLength())
             .deadLine(deadLine)
             .build();
     }
