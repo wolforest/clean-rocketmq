@@ -1,41 +1,30 @@
 package com.wolfmq.store.domain.dispatcher;
 
 import com.wolfmq.common.domain.offset.QueueProgress;
-import com.wolfmq.common.domain.offset.checkpoint.bakeup.CheckPoint;
 
 
 import cn.coderule.common.convention.container.ApplicationContext;
 
 import com.wolfmq.common.config.server.StoreConfig;
 import com.wolfmq.common.config.store.CommitConfig;
-import com.wolfmq.common.domain.meta.service.TopicService;
 import com.wolfmq.common.domain.offset.commitlog.OffsetCodec;
 import com.wolfmq.common.testing.ConfigMock;
 import com.wolfmq.store.domain.commitlog.file.CommitLogFactory;
 import com.wolfmq.store.domain.commitlog.file.CommitLogManager;
 import com.wolfmq.store.domain.dispatcher.dispatch.DispatchManager;
 import com.wolfmq.store.domain.commitlog.file.FileCommitLog;
-import com.wolfmq.store.server.bootstrap.StoreCheckpoint;
 import java.nio.file.Path;
 import java.util.concurrent.TimeUnit;
-import org.junit.jupiter.api.AfterEach;
-import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.*;
 
-class CommitDispatcherBootstrapTest {
+class CommitListenerBootstrapTest {
+    private static final String LISTENER_THREAD_PREFIX = "CommitListener-";
+
     protected ApplicationContext context = new ApplicationContext();
-
-    @BeforeEach
-    void setUp() {
-    }
-
-    @AfterEach
-    void tearDown() {
-    }
 
     @Test
     void initialize_ShouldRegisterDispatchManagerAndHandlerManager(@TempDir Path anotherDir) throws Exception {
@@ -68,11 +57,15 @@ class CommitDispatcherBootstrapTest {
 
         DispatcherBootstrap bootstrap = prepareBootstrap(anotherDir);
         bootstrap.initialize();
+
+        // other test classes may leave threads with the same name behind, count the delta
+        int baseline = countThreads(LISTENER_THREAD_PREFIX);
         try {
             bootstrap.start();
 
-            assertEquals(commitConfig.getShardingNumber(), countThreads("CommitDispatcher-"));
-            assertTrue(awaitThread("CommitDispatcher-"));
+            assertEquals(commitConfig.getShardingNumber(),
+                countThreads(LISTENER_THREAD_PREFIX) - baseline);
+            assertTrue(awaitThread(LISTENER_THREAD_PREFIX, baseline));
         } finally {
             bootstrap.shutdown();
         }
@@ -82,17 +75,13 @@ class CommitDispatcherBootstrapTest {
         StoreConfig storeConfig = ConfigMock.createStoreConfig(dir.toString());
 
         context.register(storeConfig);
-        StoreCheckpoint __cp = new StoreCheckpoint(dir.toString()); context.register(__cp, CheckPoint.class);
 
         QueueProgress queueProgress = mock(QueueProgress.class);
         when(queueProgress.getDispatchedOffset(anyInt())).thenReturn(-1L);
         context.register(queueProgress, QueueProgress.class);
 
-        TopicService topicService = mock(TopicService.class);
-        context.register(topicService, TopicService.class);
-
         CommitLogFactory logFactory = mock(CommitLogFactory.class);
-        // CommitDispatcher casts the commitLog to FileCommitLog
+        // CommitListener casts the commitLog to FileCommitLog
         FileCommitLog commitLog = mock(FileCommitLog.class);
         // shutdown() encodes the dispatched offset before it is persisted
         when(commitLog.getOffsetCodec()).thenReturn(
@@ -115,10 +104,10 @@ class CommitDispatcherBootstrapTest {
         return count;
     }
 
-    private boolean awaitThread(String namePrefix) throws InterruptedException {
+    private boolean awaitThread(String namePrefix, int baseline) throws InterruptedException {
         long deadline = System.nanoTime() + TimeUnit.SECONDS.toNanos(5);
         while (System.nanoTime() < deadline) {
-            if (countThreads(namePrefix) > 0) {
+            if (countThreads(namePrefix) > baseline) {
                 return true;
             }
             Thread.sleep(50);
