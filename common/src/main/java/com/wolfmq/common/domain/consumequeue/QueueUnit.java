@@ -25,8 +25,10 @@ public class QueueUnit implements Serializable {
     private int unitSize;
 
     public boolean isValid() {
-        return commitOffset != 0
-            && messageSize != Integer.MAX_VALUE
-            && tagsCode != 0;
+        return commitOffset >= 0
+            && queueOffset >= 0
+            && unitSize > 0
+            && messageSize > 0
+            && messageSize != Integer.MAX_VALUE;
     }
 }
