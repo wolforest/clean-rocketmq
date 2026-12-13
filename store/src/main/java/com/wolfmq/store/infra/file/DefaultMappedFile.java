@@ -20,6 +20,7 @@ import java.nio.MappedByteBuffer;
 import java.nio.channels.FileChannel;
 import java.util.concurrent.atomic.AtomicIntegerFieldUpdater;
 import lombok.Getter;
+import lombok.Setter;
 import lombok.extern.slf4j.Slf4j;
 
 @Slf4j
@@ -55,7 +56,7 @@ public class DefaultMappedFile extends ReferenceResource implements MappedFile {
     protected volatile int commitPosition = 0;
     protected volatile int flushPosition  = 0;
 
-    @Getter
+    @Getter @Setter
     protected volatile long storeTimestamp = 0;
 
     public DefaultMappedFile(String fileName, int fileSize, TransientPool transientPool) throws IOException {
@@ -142,7 +143,8 @@ public class DefaultMappedFile extends ReferenceResource implements MappedFile {
             buffer.position(currentPosition);
             buffer.put(data);
 
-            this.storeTimestamp = System.currentTimeMillis();
+            // doesn't need accurate storeTime
+            // this.storeTimestamp = System.currentTimeMillis();
 
             int length = data.capacity();
             WRITE_POSITION_UPDATER.addAndGet(this, length);
