@@ -16,7 +16,6 @@ import com.wolfmq.common.testing.ConfigMock;
 import com.wolfmq.store.domain.commitlog.file.CommitLogFactory;
 import com.wolfmq.store.domain.commitlog.file.FileCommitLog;
 import com.wolfmq.store.domain.commitlog.file.CommitLogManager;
-import com.wolfmq.common.domain.offset.QueueProgress;
 import com.wolfmq.common.domain.offset.DefaultQueueProgress;
 import com.wolfmq.common.domain.offset.checkpoint.store.FileCheckpointStore;
 import com.wolfmq.common.domain.offset.consumequeue.QueueOffsetAssigner;
@@ -149,8 +148,6 @@ public abstract class BaseMQIntegrationTest {
 
     private void initConsumeQueue() {
         ConsumeQueueConfig cqConfig = storeConfig.getConsumeQueue();
-        CheckPoint checkpoint = context.getBean(CheckPoint.class);
-        CommitConfig commitConfig = storeConfig.getCommit();
 
         TopicService topicService = mock(TopicService.class);
         when(topicService.exists(anyString())).thenReturn(true);
@@ -158,10 +155,10 @@ public abstract class BaseMQIntegrationTest {
 
         ConsumeQueueFlusher flusher = new ConsumeQueueFlusher(cqConfig);
         ConsumeQueueLoader loader = new ConsumeQueueLoader(cqConfig);
-        OffsetCodec offsetCodec = new OffsetCodec(commitConfig.getMaxShardingNumber());
-        ConsumeQueueRecovery recovery = new ConsumeQueueRecovery(cqConfig, checkpoint);
+        QueueProgress queueProgress = mock(QueueProgress.class);
+        ConsumeQueueRecovery recovery = new ConsumeQueueRecovery(cqConfig, queueProgress);
 
-        ConsumeQueueFactory factory = new ConsumeQueueFactory(storeConfig, cqConfig, topicService, mock(QueueProgress.class));
+        ConsumeQueueFactory factory = new ConsumeQueueFactory(storeConfig, cqConfig, topicService, queueProgress);
         factory.addCreateHook(flusher);
         factory.addCreateHook(loader);
         factory.addCreateHook(recovery);
@@ -184,7 +181,4 @@ public abstract class BaseMQIntegrationTest {
         context.register(messageService, MessageService.class);
     }
 
-    protected CommitLog getCommitLog() {
-        return commitLogManager.selectByShard(0);
-    }
 }

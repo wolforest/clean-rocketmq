@@ -148,8 +148,6 @@ class TimerIntegrationTest {
 
     private void initConsumeQueue() {
         ConsumeQueueConfig cqConfig = storeConfig.getConsumeQueue();
-        CheckPoint checkpoint = context.getBean(CheckPoint.class);
-        CommitConfig commitConfig = storeConfig.getCommit();
 
         TopicService topicService = mock(TopicService.class);
         when(topicService.exists(anyString())).thenReturn(true);
@@ -157,10 +155,10 @@ class TimerIntegrationTest {
 
         ConsumeQueueFlusher flusher = new ConsumeQueueFlusher(cqConfig);
         ConsumeQueueLoader loader = new ConsumeQueueLoader(cqConfig);
-        OffsetCodec offsetCodec = new OffsetCodec(commitConfig.getMaxShardingNumber());
-        ConsumeQueueRecovery recovery = new ConsumeQueueRecovery(cqConfig, checkpoint);
+        QueueProgress queueProgress = mock(QueueProgress.class);
+        ConsumeQueueRecovery recovery = new ConsumeQueueRecovery(cqConfig, queueProgress);
 
-        ConsumeQueueFactory factory = new ConsumeQueueFactory(storeConfig, cqConfig, topicService, mock(QueueProgress.class));
+        ConsumeQueueFactory factory = new ConsumeQueueFactory(storeConfig, cqConfig, topicService, queueProgress);
         factory.addCreateHook(flusher);
         factory.addCreateHook(loader);
         factory.addCreateHook(recovery);
