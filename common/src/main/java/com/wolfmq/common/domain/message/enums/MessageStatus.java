@@ -16,6 +16,8 @@ public enum MessageStatus {
 
     BLANK_MESSAGE,
 
+    END_OF_FILE,
+
     MESSAGE_WAS_REMOVING,
 
     OFFSET_FOUND_NULL,
