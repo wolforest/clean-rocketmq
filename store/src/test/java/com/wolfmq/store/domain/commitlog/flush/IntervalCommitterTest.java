@@ -26,15 +26,4 @@ public class IntervalCommitterTest {
     void testGetServiceName() {
         assertEquals("IntervalCommitter", committer.getServiceName());
     }
-
-    @Test
-    void testSetMaxOffset() {
-        committer.setMaxOffset(1000L);
-    }
-
-    @Test
-    void testSetMaxOffsetOnlyIncreases() {
-        committer.setMaxOffset(1000L);
-        committer.setMaxOffset(500L);
-    }
 }

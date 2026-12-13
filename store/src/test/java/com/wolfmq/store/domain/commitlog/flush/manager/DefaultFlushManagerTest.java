@@ -134,6 +134,8 @@ public class DefaultFlushManagerTest {
         // real queue so the flusher reads a real flush position while flushing
         MappedFileQueue realQueue = new DefaultMappedFileQueue(tempDir.toString(), 1024 * 1024);
         realQueue.createMappedFileByStartOffset(0);
+        // the record is in the file, so the first flush reaches its end
+        realQueue.getLastMappedFile().insert(new byte[192]);
         when(commitLog.getMappedFileQueue()).thenReturn(realQueue);
 
         DefaultFlushManager manager = new DefaultFlushManager(commitLog, queueProgress);
