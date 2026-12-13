@@ -99,6 +99,10 @@ public class MessageBO extends Message implements Serializable {
         return status == MessageStatus.BLANK_MESSAGE;
     }
 
+    public boolean isEndOfFile() {
+        return status == MessageStatus.END_OF_FILE;
+    }
+
     public void setBody(byte[] body) {
         this.body = body;
         this.bodyLength = body.length;
