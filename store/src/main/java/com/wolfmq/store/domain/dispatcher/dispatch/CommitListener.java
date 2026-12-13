@@ -9,6 +9,8 @@ import com.wolfmq.common.domain.commitlog.CommitLog;
 import com.wolfmq.common.domain.offset.QueueProgress;
 import com.wolfmq.store.domain.commitlog.file.FileCommitLog;
 import com.wolfmq.store.domain.dispatcher.CommitHandlerManager;
+import com.wolfmq.common.foundation.mmap.SelectedMappedBuffer;
+import java.nio.ByteBuffer;
 import java.util.concurrent.atomic.AtomicLong;
 import lombok.extern.slf4j.Slf4j;
 
@@ -21,11 +23,14 @@ import lombok.extern.slf4j.Slf4j;
  * thread model and the monotonic queue-commitOffset watermark never drops
  * in-flight events.
  *
+ * <p>events are read in batches: one buffer per mapped file, decoded record
+ * by record, so a backlog is drained without a pause between records.
+ *
  * @renamed from CommitEventListener to CommitListener, then to CommitDispatcher
  *           when the shared dispatch queue was removed
  */
 @Slf4j
-public class CommitDispatcher extends ServiceThread {
+public class CommitListener extends ServiceThread {
     private final CommitConfig commitConfig;
     private final FileCommitLog commitLog;
     private final CommitHandlerManager handlerManager;
@@ -33,7 +38,10 @@ public class CommitDispatcher extends ServiceThread {
 
     private final AtomicLong dispatchedOffset = new AtomicLong(-1L);
 
-    public CommitDispatcher(
+    /** offset of the last zero-progress batch that was reported, -1 when none */
+    private long stalledOffset = -1L;
+
+    public CommitListener(
         CommitHandlerManager handlerManager,
         CommitLog commitLog,
         QueueProgress queueProgress,
@@ -49,7 +57,7 @@ public class CommitDispatcher extends ServiceThread {
 
     @Override
     public String getServiceName() {
-        return CommitDispatcher.class.getSimpleName() + "-" + commitLog.getShardId();
+        return CommitListener.class.getSimpleName() + "-" + commitLog.getShardId();
     }
 
     @Override
@@ -74,6 +82,15 @@ public class CommitDispatcher extends ServiceThread {
         log.info("{} service end", this.getServiceName());
     }
 
+    @Override
+    public void shutdown() throws Exception {
+        long dispatchedOffset = this.commitLog.getOffsetCodec()
+            .encode(this.dispatchedOffset.get());
+        queueProgress.updateDispatchedOffset(commitLog.getShardId(), dispatchedOffset);
+
+        this.shutdown(false);
+    }
+
     public long getDispatchedOffset() {
         return dispatchedOffset.get();
     }
@@ -88,16 +105,65 @@ public class CommitDispatcher extends ServiceThread {
 
     private void dispatch() {
         long offset = this.dispatchedOffset.get();
-        MessageBO messageBO = commitLog.select(offset);
-        if (!isValid(messageBO)) {
-            this.handleInvalidMessage(messageBO);
+        SelectedMappedBuffer buffer = commitLog.selectBuffer(offset);
+        if (null == buffer) {
+            log.error("[BUG]CommitLog recover offset not available for dispatched offset: {}", offset);
             return;
         }
 
-        CommitEvent event = CommitEvent.of(messageBO);
-        this.handlerManager.handle(event);
+        long start = offset;
+        try {
+            ByteBuffer byteBuffer = buffer.getByteBuffer();
+            MessageBO messageBO;
 
-        this.dispatchedOffset.addAndGet(messageBO.getMessageLength());
+            while (!this.isStopped() && null != (messageBO = commitLog.select(byteBuffer))) {
+                if (messageBO.isEndOfFile()) {
+                    this.rollToNextFile(offset);
+                    return;
+                }
+
+                // corrupted: keep the offset and retry from here next round
+                if (messageBO.getMessageLength() <= 0) {
+                    break;
+                }
+
+                if (messageBO.isValid()) {
+                    this.handlerManager.handle(CommitEvent.of(messageBO));
+                }
+
+                // a half message is skipped by its stored size
+                offset += messageBO.getMessageLength();
+                this.dispatchedOffset.set(offset);
+            }
+        } finally {
+            buffer.release();
+        }
+
+        if (!this.isStopped() && offset == start) {
+            this.warnStallOnce(offset);
+        }
+    }
+
+    private void rollToNextFile(long offset) {
+        int fileSize = commitConfig.getFileSize();
+
+        // current mappedFile's startOffset:
+        // offset - offset % fileSize
+        long nextFileOffset = offset - offset % fileSize + fileSize;
+
+        if (nextFileOffset <= commitLog.getMaxOffset()) {
+            this.dispatchedOffset.set(nextFileOffset);
+        }
+    }
+
+    private void warnStallOnce(long offset) {
+        if (offset == stalledOffset) {
+            return;
+        }
+
+        this.stalledOffset = offset;
+        log.warn("no dispatchable record at the offset, shardId={}, dispatchedOffset={}, maxOffset={}",
+            commitLog.getShardId(), offset, commitLog.getMaxOffset());
     }
 
     private void initDispatchedOffset() {
@@ -115,53 +181,23 @@ public class CommitDispatcher extends ServiceThread {
         this.dispatchedOffset.set(commitLog.getMinOffset());
     }
 
-    /**
-     * the restored offset may be inconsistent with the commitlog files after
-     * an abnormal shutdown, clamp it into [minOffset, maxOffset] to avoid
-     * dispatching beyond the write frontier.
-     */
     private long validateDispatchedOffset(long offset) {
         long minOffset = commitLog.getMinOffset();
         long maxOffset = commitLog.getMaxOffset();
 
         if (offset > maxOffset) {
-            log.error("[BUG] dispatched offset is larger than commitLog maxOffset, clamp it. shardId={}, dispatchedOffset={}, maxOffset={}",
+            log.error("[BUG] dispatched offset is larger than commitLog maxOffset. shardId={}, dispatchedOffset={}, maxOffset={}",
                 commitLog.getShardId(), offset, maxOffset);
             return maxOffset;
         }
 
         if (offset < minOffset) {
-            log.warn("dispatched offset is smaller than commitLog minOffset, the commitlog has expired. shardId={}, dispatchedOffset={}, minOffset={}",
+            log.warn("dispatched offset is smaller than commitLog minOffset. shardId={}, dispatchedOffset={}, minOffset={}",
                 commitLog.getShardId(), offset, minOffset);
             return minOffset;
         }
 
         return offset;
-    }
-
-    private void handleInvalidMessage(MessageBO messageBO) {
-        if (null == messageBO) {
-            return;
-        }
-
-        if (messageBO.getMessageLength() <= 0) {
-            return;
-        }
-
-        if (isOverflow(messageBO.getMessageLength())) {
-            return;
-        }
-
-        // skip half message
-        this.dispatchedOffset.addAndGet(messageBO.getMessageLength());
-    }
-
-    private boolean isValid(MessageBO messageBO) {
-        if (null == messageBO) {
-            return false;
-        }
-
-        return messageBO.isValid();
     }
 
     private boolean hasNewEvent() {
@@ -171,9 +207,5 @@ public class CommitDispatcher extends ServiceThread {
 
         long maxOffset = commitLog.getMaxOffset();
         return this.dispatchedOffset.get() < maxOffset;
-    }
-
-    private boolean isOverflow(int size) {
-        return this.dispatchedOffset.get() + size > commitLog.getMaxOffset();
     }
 }

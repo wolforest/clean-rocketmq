@@ -13,7 +13,7 @@ import lombok.Getter;
 /**
  * Manage a group of per-shard CommitDispatchers.
  *
- * dispatch is single-threaded per shard: one CommitDispatcher per commitLog shard
+ * <p>dispatch is single-threaded per shard: one CommitDispatcher per commitLog shard
  * reads events in commitlog order and dispatches them synchronously, which keeps
  * the per-shard event order and the monotonic queue-commitOffset watermark consistent.
  *
@@ -27,7 +27,7 @@ public class DispatchManager implements Lifecycle {
     private final CommitHandlerManager handlerManager;
 
     @Getter
-    private final List<CommitDispatcher> dispatcherList = new ArrayList<>();
+    private final List<CommitListener> dispatcherList = new ArrayList<>();
 
     public DispatchManager(
         CommitConfig config,
@@ -48,14 +48,14 @@ public class DispatchManager implements Lifecycle {
 
     @Override
     public void start() throws Exception {
-        for (CommitDispatcher dispatcher : dispatcherList) {
+        for (CommitListener dispatcher : dispatcherList) {
             dispatcher.start();
         }
     }
 
     @Override
     public void shutdown() throws Exception {
-        for (CommitDispatcher dispatcher : dispatcherList) {
+        for (CommitListener dispatcher : dispatcherList) {
             dispatcher.shutdown();
         }
     }
@@ -63,7 +63,7 @@ public class DispatchManager implements Lifecycle {
     private void createDispatchers() {
         for (int i = 0; i < config.getShardingNumber(); i++) {
             CommitLog commitLog = manager.selectByShard(i);
-            CommitDispatcher dispatcher = new CommitDispatcher(handlerManager, commitLog, queueProgress, config);
+            CommitListener dispatcher = new CommitListener(handlerManager, commitLog, queueProgress, config);
             dispatcherList.add(dispatcher);
         }
     }
