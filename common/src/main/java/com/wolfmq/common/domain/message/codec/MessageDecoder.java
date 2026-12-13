@@ -50,7 +50,7 @@ public class MessageDecoder {
                 case MessageConst.MESSAGE_MAGIC_CODE -> version = MessageVersion.V1;
                 case MessageConst.MESSAGE_MAGIC_CODE_V2 -> version = MessageVersion.V2;
                 case MessageConst.BLANK_MAGIC_CODE -> {
-                    return MessageInstance.blankMessage();
+                    return MessageInstance.endOfFile();
                 }
                 default -> {
                     return MessageInstance.notFound();
