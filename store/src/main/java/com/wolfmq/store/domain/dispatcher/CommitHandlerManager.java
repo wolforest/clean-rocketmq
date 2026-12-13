@@ -44,6 +44,7 @@ public class CommitHandlerManager implements CommitHandler {
             }
         }
 
+        // todo: to be deleted
         long offset = event.getMessageBO().getCommitOffset();
         queueProgress.updateDispatchedOffset(offset);
     }
