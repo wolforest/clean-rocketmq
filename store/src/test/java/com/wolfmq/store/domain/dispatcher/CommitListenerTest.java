@@ -4,14 +4,14 @@ import com.wolfmq.common.config.store.CommitConfig;
 import com.wolfmq.store.domain.commitlog.file.FileCommitLog;
 import com.wolfmq.common.domain.offset.commitlog.OffsetCodec;
 import com.wolfmq.common.domain.offset.QueueProgress;
-import com.wolfmq.store.domain.dispatcher.dispatch.CommitDispatcher;
+import com.wolfmq.store.domain.dispatcher.dispatch.CommitListener;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.*;
 
-class CommitDispatcherTest {
+class CommitListenerTest {
     private FileCommitLog commitLog;
     private CommitHandlerManager handlerManager;
     private QueueProgress queueProgress;
@@ -30,28 +30,28 @@ class CommitDispatcherTest {
         handlerManager = new CommitHandlerManager(queueProgress);
     }
 
-    private CommitDispatcher createDispatcher() {
-        return new CommitDispatcher(handlerManager, commitLog, queueProgress, commitConfig);
+    private CommitListener createDispatcher() {
+        return new CommitListener(handlerManager, commitLog, queueProgress, commitConfig);
     }
 
     @Test
     void testGetServiceName() {
-        CommitDispatcher dispatcher = createDispatcher();
+        CommitListener dispatcher = createDispatcher();
 
         String serviceName = dispatcher.getServiceName();
-        assertEquals("CommitDispatcher-0", serviceName);
+        assertEquals("CommitListener-0", serviceName);
     }
 
     @Test
     void testGetDispatchedOffset_Initial() {
-        CommitDispatcher dispatcher = createDispatcher();
+        CommitListener dispatcher = createDispatcher();
 
         assertEquals(0, dispatcher.getDispatchedOffset());
     }
 
     @Test
     void testSetDispatchedOffset() {
-        CommitDispatcher dispatcher = createDispatcher();
+        CommitListener dispatcher = createDispatcher();
 
         dispatcher.setDispatchedOffset(1000);
 
@@ -60,7 +60,7 @@ class CommitDispatcherTest {
 
     @Test
     void testIncreaseDispatchedOffset() {
-        CommitDispatcher dispatcher = createDispatcher();
+        CommitListener dispatcher = createDispatcher();
 
         dispatcher.setDispatchedOffset(0);
         long newOffset = dispatcher.increaseDispatchedOffset(500);
@@ -71,7 +71,7 @@ class CommitDispatcherTest {
 
     @Test
     void testIncreaseDispatchedOffset_Multiple() {
-        CommitDispatcher dispatcher = createDispatcher();
+        CommitListener dispatcher = createDispatcher();
 
         dispatcher.setDispatchedOffset(0);
         dispatcher.increaseDispatchedOffset(100);
@@ -83,7 +83,7 @@ class CommitDispatcherTest {
 
     @Test
     void testLifecycle() throws Exception {
-        CommitDispatcher dispatcher = createDispatcher();
+        CommitListener dispatcher = createDispatcher();
 
         dispatcher.start();
         Thread.sleep(50);
@@ -94,11 +94,5 @@ class CommitDispatcherTest {
         Thread.sleep(50);
 
         assertTrue(dispatcher.isStopped());
-    }
-
-    @Test
-    void testServiceNameFormat() {
-        CommitDispatcher dispatcher = createDispatcher();
-        assertEquals("CommitDispatcher-0", dispatcher.getServiceName());
     }
 }
