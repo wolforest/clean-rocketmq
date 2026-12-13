@@ -20,6 +20,10 @@ public class MessageInstance {
         .status(MessageStatus.BLANK_MESSAGE)
         .build();
 
+    public static final MessageBO END_OF_FILE = MessageBO.builder()
+        .status(MessageStatus.END_OF_FILE)
+        .build();
+
     public static MessageBO halfMessage(int size) {
         return MessageBO.builder()
             .messageLength(size)
@@ -41,5 +45,9 @@ public class MessageInstance {
 
     public static MessageBO blankMessage() {
         return MessageInstance.BLANK_MESSAGE;
+    }
+
+    public static MessageBO endOfFile() {
+        return MessageInstance.END_OF_FILE;
     }
 }
