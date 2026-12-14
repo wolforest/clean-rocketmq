@@ -2,7 +2,6 @@ package com.wolfmq.common.config.base;
 
 import com.wolfmq.common.domain.commitlog.flush.FlushType;
 import lombok.extern.slf4j.Slf4j;
-import picocli.CommandLine;
 
 /**
  * convert Common template to ConfigAttribute
@@ -19,6 +18,7 @@ public class CommonConverter {
         convertPortInfo(common);
         convertCommitLogInfo(common);
         convertSpecialInfo(common);
+        convertMessageInfo(common);
     }
 
     private static void convertPortInfo(Common common) {
@@ -68,6 +68,24 @@ public class CommonConverter {
 
         if (null != common.getEnablePreAssignQueueOffset()) {
             ConfigAttribute.ENABLE_PRE_ASSIGN_QUEUE_OFFSET = common.getEnablePreAssignQueueOffset();
+        }
+    }
+
+    public static void convertMessageInfo(Common common) {
+        if (common.maxRequestSize != null) {
+            ConfigAttribute.MAX_REQUEST_SIZE = common.getMaxRequestSize();
+        }
+        if (common.maxMessageSize != null) {
+            ConfigAttribute.MAX_MESSAGE_SIZE = common.getMaxMessageSize();
+        }
+        if (common.maxBodySize != null) {
+            ConfigAttribute.MAX_BODY_SIZE = common.getMaxBodySize();
+        }
+        if (common.maxPropertySize != null) {
+            ConfigAttribute.MAX_PROPERTY_SIZE = common.getMaxPropertySize();
+        }
+        if (common.maxPropertyCount != null) {
+            ConfigAttribute.MAX_PROPERTIES_COUNT = common.getMaxPropertyCount();
         }
     }
 
