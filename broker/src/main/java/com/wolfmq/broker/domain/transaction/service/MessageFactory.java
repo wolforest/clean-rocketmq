@@ -42,7 +42,6 @@ public class MessageFactory {
         msg.setTopic(TransactionUtil.buildPrepareTopic());
         msg.setQueueId(0);
 
-        msg.initPropertiesString();
         return msg;
     }
 
