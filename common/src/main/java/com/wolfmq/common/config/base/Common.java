@@ -24,8 +24,15 @@ public class Common implements Serializable {
     protected Boolean enableCommitLogCache;
 
     /* special attributes */
-    private Boolean enablePreAssignQueueOffset;
-    private Boolean enableRocksDB;
+    protected Boolean enablePreAssignQueueOffset;
+    protected Boolean enableRocksDB;
     protected Boolean enableDisruptor;
     protected Integer mmapFileSize;
+
+    /* message attributes */
+    protected Integer maxRequestSize;
+    protected Integer maxMessageSize;
+    protected Integer maxBodySize;
+    protected Integer maxPropertySize;
+    protected Integer maxPropertyCount;
 }
