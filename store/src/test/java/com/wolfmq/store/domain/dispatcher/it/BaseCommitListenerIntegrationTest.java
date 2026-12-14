@@ -151,7 +151,7 @@ public abstract class BaseCommitListenerIntegrationTest {
 
     protected CommitListener createCommitDispatcher() {
         CommitLog commitLog = logManager.selectByShard(0);
-        return new CommitListener(handlerManager, commitLog, context.getBean(QueueProgress.class), storeConfig.getCommit());
+        return new CommitListener(handlerManager, commitLog, context.getBean(QueueProgress.class));
     }
 
     protected AtomicInteger registerCountingHandler() {

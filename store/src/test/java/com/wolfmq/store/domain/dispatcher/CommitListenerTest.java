@@ -25,13 +25,14 @@ class CommitListenerTest {
         when(commitLog.getMinOffset()).thenReturn(0L);
         when(commitLog.getMaxOffset()).thenReturn(0L);
         when(commitLog.getOffsetCodec()).thenReturn(new OffsetCodec(1));
+        when(commitLog.getCommitConfig()).thenReturn(commitConfig);
 
         queueProgress = mock(QueueProgress.class);
         handlerManager = new CommitHandlerManager(queueProgress);
     }
 
     private CommitListener createDispatcher() {
-        return new CommitListener(handlerManager, commitLog, queueProgress, commitConfig);
+        return new CommitListener(handlerManager, commitLog, queueProgress);
     }
 
     @Test

@@ -7,6 +7,7 @@ import com.wolfmq.common.domain.message.MessageBO;
 import com.wolfmq.common.domain.commitlog.dispatch.CommitEvent;
 import com.wolfmq.common.domain.commitlog.CommitLog;
 import com.wolfmq.common.domain.offset.QueueProgress;
+import com.wolfmq.common.domain.offset.commitlog.OffsetCodec;
 import com.wolfmq.store.domain.commitlog.file.FileCommitLog;
 import com.wolfmq.store.domain.dispatcher.CommitHandlerManager;
 import com.wolfmq.common.foundation.mmap.SelectedMappedBuffer;
@@ -31,8 +32,11 @@ import lombok.extern.slf4j.Slf4j;
  */
 @Slf4j
 public class CommitListener extends ServiceThread {
-    private final CommitConfig commitConfig;
     private final FileCommitLog commitLog;
+
+    private final int shardId;
+    private final CommitConfig commitConfig;
+    private final OffsetCodec offsetCodec;
     private final CommitHandlerManager handlerManager;
     private final QueueProgress queueProgress;
 
@@ -44,13 +48,15 @@ public class CommitListener extends ServiceThread {
     public CommitListener(
         CommitHandlerManager handlerManager,
         CommitLog commitLog,
-        QueueProgress queueProgress,
-        CommitConfig commitConfig
+        QueueProgress queueProgress
     ) {
-        this.handlerManager = handlerManager;
-        this.commitLog = (FileCommitLog) commitLog;
         this.queueProgress = queueProgress;
-        this.commitConfig = commitConfig;
+        this.handlerManager = handlerManager;
+
+        this.commitLog = (FileCommitLog) commitLog;
+        this.shardId = this.commitLog.getShardId();
+        this.offsetCodec = this.commitLog.getOffsetCodec();
+        this.commitConfig = this.commitLog.getCommitConfig();
 
         initDispatchedOffset();
     }
@@ -84,11 +90,10 @@ public class CommitListener extends ServiceThread {
 
     @Override
     public void shutdown() throws Exception {
-        long dispatchedOffset = this.commitLog.getOffsetCodec()
-            .encode(this.dispatchedOffset.get());
-        queueProgress.updateDispatchedOffset(commitLog.getShardId(), dispatchedOffset);
-
         this.shutdown(false);
+
+        long dispatchedOffset = offsetCodec.encode(this.dispatchedOffset.get());
+        queueProgress.updateDispatchedOffset(shardId, dispatchedOffset);
     }
 
     public long getDispatchedOffset() {
@@ -107,7 +112,8 @@ public class CommitListener extends ServiceThread {
         long offset = this.dispatchedOffset.get();
         SelectedMappedBuffer buffer = commitLog.selectBuffer(offset);
         if (null == buffer) {
-            log.error("[BUG]CommitLog recover offset not available for dispatched offset: {}", offset);
+            log.error("[BUG]CommitLog recover offset not available, shardId: {}, dispatchedOffset:{}",
+                shardId, offset);
             return;
         }
 
@@ -124,6 +130,8 @@ public class CommitListener extends ServiceThread {
 
                 // corrupted: keep the offset and retry from here next round
                 if (messageBO.getMessageLength() <= 0) {
+                    log.error("[BUG]Message length is 0, shardId: {}, buffer:{}, message: {}",
+                        shardId, byteBuffer, messageBO);
                     break;
                 }
 
@@ -163,15 +171,14 @@ public class CommitListener extends ServiceThread {
 
         this.stalledOffset = offset;
         log.warn("no dispatchable record at the offset, shardId={}, dispatchedOffset={}, maxOffset={}",
-            commitLog.getShardId(), offset, commitLog.getMaxOffset());
+            shardId, offset, commitLog.getMaxOffset());
     }
 
     private void initDispatchedOffset() {
-        Long checkpointOffset = queueProgress.getDispatchedOffset(commitLog.getShardId());
+        Long checkpointOffset = queueProgress.getDispatchedOffset(shardId);
 
         if (null != checkpointOffset && checkpointOffset > -1) {
-            long offset = commitLog.getOffsetCodec()
-                .decode(checkpointOffset);
+            long offset = offsetCodec.decode(checkpointOffset);
 
             offset = validateDispatchedOffset(offset);
             this.dispatchedOffset.set(offset);
@@ -187,13 +194,13 @@ public class CommitListener extends ServiceThread {
 
         if (offset > maxOffset) {
             log.error("[BUG] dispatched offset is larger than commitLog maxOffset. shardId={}, dispatchedOffset={}, maxOffset={}",
-                commitLog.getShardId(), offset, maxOffset);
+                shardId, offset, maxOffset);
             return maxOffset;
         }
 
         if (offset < minOffset) {
             log.warn("dispatched offset is smaller than commitLog minOffset. shardId={}, dispatchedOffset={}, minOffset={}",
-                commitLog.getShardId(), offset, minOffset);
+                shardId, offset, minOffset);
             return minOffset;
         }
 

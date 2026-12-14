@@ -63,7 +63,7 @@ public class DispatchManager implements Lifecycle {
     private void createDispatchers() {
         for (int i = 0; i < config.getShardingNumber(); i++) {
             CommitLog commitLog = manager.selectByShard(i);
-            CommitListener dispatcher = new CommitListener(handlerManager, commitLog, queueProgress, config);
+            CommitListener dispatcher = new CommitListener(handlerManager, commitLog, queueProgress);
             dispatcherList.add(dispatcher);
         }
     }
