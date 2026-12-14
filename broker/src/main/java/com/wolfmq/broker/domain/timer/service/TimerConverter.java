@@ -46,7 +46,6 @@ public class TimerConverter {
             .flag(message.getFlag())
             .properties(message.getProperties())
             .tagsCode(message.getTagsCode())
-            .propertiesString(message.getPropertiesString())
             .sysFlag(message.getSysFlag())
             .bornTimestamp(message.getBornTimestamp())
             .bornHost(message.getBornHost())
