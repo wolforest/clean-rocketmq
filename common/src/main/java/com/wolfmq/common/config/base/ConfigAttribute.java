@@ -25,4 +25,15 @@ public class ConfigAttribute {
     public static boolean ENABLE_ROCKSDB = false;
     public static boolean ENABLE_PRE_ASSIGN_QUEUE_OFFSET = true;
 
+    /* message attributes */
+    // 130M = 32 * 4M messages + 2M property
+    public static int MAX_REQUEST_SIZE = 130 * 1024 * 1024;
+    // validate before store
+    public static int MAX_MESSAGE_SIZE = 2 * 1024 * 1024;
+    // validate before store
+    public static int MAX_PROPERTY_SIZE = 1024 * 1024;
+    // validate in controller level
+    public static int MAX_BODY_SIZE = 1024 * 1024;
+    // validate in controller level
+    public static int MAX_PROPERTIES_COUNT = 128;
 }
