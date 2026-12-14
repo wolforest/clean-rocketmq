@@ -37,7 +37,7 @@ public class GrpcServer implements Lifecycle {
     @Override
     public void initialize() throws Exception {
         this.serverBuilder = NettyServerBuilder.forPort(config.getPort())
-            .maxInboundMessageSize(config.getMaxInboundMessageSize())
+            .maxInboundMessageSize(config.getMaxRequestSize())
             .maxConnectionIdle(config.getMaxConnectionIdle(), TimeUnit.MILLISECONDS)
             .addService(messageService)
             .addService(ChannelzService.newInstance(100))
