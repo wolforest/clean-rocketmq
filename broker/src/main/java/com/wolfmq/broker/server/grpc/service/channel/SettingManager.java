@@ -127,7 +127,7 @@ public class SettingManager extends ServiceThread implements Lifecycle {
 
         builder.getPublishingBuilder()
             .setValidateMessageType(config.isEnableMessageTypeCheck())
-            .setMaxBodySize(config.getMaxMessageSize());
+            .setMaxBodySize(config.getMaxBodySize());
 
         return builder.build();
     }
