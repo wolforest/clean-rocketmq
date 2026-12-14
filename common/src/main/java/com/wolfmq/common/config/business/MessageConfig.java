@@ -1,5 +1,6 @@
 package com.wolfmq.common.config.business;
 
+import com.wolfmq.common.config.base.ConfigAttribute;
 import com.wolfmq.common.domain.message.property.MessageConst;
 import java.io.Serializable;
 import java.time.Duration;
@@ -8,14 +9,10 @@ import lombok.Data;
 
 @Data
 public class MessageConfig implements Serializable {
-    /**
-     * max request size:
-     * 130M = 4M * 32 messages + 2M property
-     */
-    private int maxRequestSize = 130 * 1024 * 1024;
-    private int maxBodySize = 4 * 1024 * 1024;
-    private int maxPropertySize = 16 * 1024;
-    private int maxPropertyCount = 128;
+    private int maxMessageSize = ConfigAttribute.MAX_MESSAGE_SIZE;
+    private int maxBodySize = ConfigAttribute.MAX_BODY_SIZE;
+    private int maxPropertySize = ConfigAttribute.MAX_PROPERTY_SIZE;
+    private int maxPropertyCount = ConfigAttribute.MAX_PROPERTIES_COUNT;
 
     private boolean enablePropertyCRC = false;
     private int propertyCRCLength = MessageConst.PROPERTY_CRC32.length() + 1 + 10 + 1;
