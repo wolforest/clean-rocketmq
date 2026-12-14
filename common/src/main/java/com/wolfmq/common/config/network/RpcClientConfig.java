@@ -1,5 +1,6 @@
 package com.wolfmq.common.config.network;
 
+import com.wolfmq.common.config.base.ConfigAttribute;
 import java.io.Serializable;
 import lombok.Data;
 
@@ -9,6 +10,10 @@ public class RpcClientConfig implements Serializable {
     private int workerThreadNum = 1;
     private int businessThreadNum = 4;
     private int callbackThreadNum = Runtime.getRuntime().availableProcessors();
+
+
+    private int maxBodySize = ConfigAttribute.MAX_BODY_SIZE;
+    private int maxRequestSize = ConfigAttribute.MAX_REQUEST_SIZE;
 
     private int onewaySemaphorePermits = 65535;
     private int asyncSemaphorePermits = 65535;
