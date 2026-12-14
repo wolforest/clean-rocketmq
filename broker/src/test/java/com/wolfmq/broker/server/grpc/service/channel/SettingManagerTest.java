@@ -28,7 +28,7 @@ class SettingManagerTest {
         when(grpcConfig.getProducerBackoffMultiplier()).thenReturn(2);
         when(grpcConfig.getProducerMaxAttempts()).thenReturn(3);
         when(grpcConfig.isEnableMessageTypeCheck()).thenReturn(true);
-        when(grpcConfig.getMaxMessageSize()).thenReturn(4194304);
+        when(grpcConfig.getMaxBodySize()).thenReturn(4194304);
 
         settingManager = new SettingManager(grpcConfig);
     }
