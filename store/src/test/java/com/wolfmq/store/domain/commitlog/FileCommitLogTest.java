@@ -41,8 +41,7 @@ class FileCommitLogTest {
         StoreConfig storeConfig = ConfigMock.createStoreConfig(dir);
         CommitLog commitLog = createCommitLog(dir, storeConfig);
 
-        MessageEncoder encoder = new MessageEncoder(storeConfig.getMessage());
-        MessageBO messageBO = createMessage(encoder);
+        MessageBO messageBO = createMessage();
 
         EnqueueFuture future = commitLog.insert(messageBO);
         EnqueueResult result = future.get();
@@ -56,8 +55,7 @@ class FileCommitLogTest {
 
         assertEquals(messageBO.getTopicLength(), newMessage.getTopicLength());
         assertEquals(messageBO.getBodyLength(), newMessage.getBodyLength());
-        assertEquals(messageBO.getPropertyLength(), newMessage.getPropertyLength());
-        assertEquals(messageBO.getMessageLength(), newMessage.getMessageLength());
+        assertEquals(MessageEncoder.calculateMessageLength(messageBO), newMessage.getMessageLength());
 
         commitLog.destroy();
     }
@@ -68,8 +66,7 @@ class FileCommitLogTest {
         StoreConfig storeConfig = ConfigMock.createStoreConfig(dir);
         CommitLog commitLog = createCommitLog(dir, storeConfig);
 
-        MessageEncoder encoder = new MessageEncoder(storeConfig.getMessage());
-        MessageBO first = createMessage(encoder);
+        MessageBO first = createMessage();
 
         EnqueueFuture future = commitLog.insert(first);
         EnqueueResult result = future.get();
@@ -77,7 +74,7 @@ class FileCommitLogTest {
         assertTrue(first.getCommitOffset() >= 0);
 
         // the offset is assigned by insert
-        MessageBO second = createMessage(encoder);
+        MessageBO second = createMessage();
         assertNotNull(commitLog.insert(second).get());
         assertTrue(second.getCommitOffset() >= 0);
         assertTrue(second.getCommitOffset() > first.getCommitOffset());
@@ -85,7 +82,7 @@ class FileCommitLogTest {
         // commitOffset is an encoded global offset: position * maxShardingNumber + shardId
         OffsetCodec offsetCodec = ((FileCommitLog) commitLog).getOffsetCodec();
         long diff = second.getCommitOffset() - first.getCommitOffset();
-        assertEquals(offsetCodec.encode(first.getMessageLength()), diff);
+        assertEquals(offsetCodec.encode(MessageEncoder.calculateMessageLength(first)), diff);
 
         commitLog.destroy();
     }
@@ -98,12 +95,11 @@ class FileCommitLogTest {
         StoreConfig storeConfig = ConfigMock.createStoreConfig(dir);
         CommitLog commitLog = createCommitLog(dir, storeConfig);
 
-        MessageEncoder encoder = new MessageEncoder(storeConfig.getMessage());
         int messageCount = 10;
         long[] offsets = new long[messageCount];
 
         for (int i = 0; i < messageCount; i++) {
-            MessageBO messageBO = createMessage(encoder);
+            MessageBO messageBO = createMessage();
             EnqueueFuture future = commitLog.insert(messageBO);
             EnqueueResult result = future.get();
 
@@ -126,12 +122,10 @@ class FileCommitLogTest {
         StoreConfig storeConfig = ConfigMock.createStoreConfig(dir);
         CommitLog commitLog = createCommitLog(dir, storeConfig);
 
-        MessageEncoder encoder = new MessageEncoder(storeConfig.getMessage());
         int[] bodySizes = {100, 1024, 1024 * 2, 1024 * 5};
 
         for (int bodySize : bodySizes) {
             MessageBO messageBO = MessageMock.createMessage("TEST_TOPIC", bodySize);
-            encoder.calculate(messageBO);
 
             EnqueueFuture future = commitLog.insert(messageBO);
             EnqueueResult result = future.get();
@@ -158,11 +152,9 @@ class FileCommitLogTest {
         StoreConfig storeConfig = ConfigMock.createStoreConfig(dir);
         CommitLog commitLog = createCommitLog(dir, storeConfig);
 
-        MessageEncoder encoder = new MessageEncoder(storeConfig.getMessage());
         MessageBO messageBO = MessageMock.createMessage();
         messageBO.getProperties().put("KEY1", "VALUE1");
         messageBO.getProperties().put("KEY2", "VALUE2");
-        encoder.calculate(messageBO);
 
         EnqueueFuture future = commitLog.insert(messageBO);
         EnqueueResult result = future.get();
@@ -184,13 +176,13 @@ class FileCommitLogTest {
         StoreConfig storeConfig = ConfigMock.createStoreConfig(dir);
         CommitLog commitLog = createCommitLog(dir, storeConfig);
 
-        MessageEncoder encoder = new MessageEncoder(storeConfig.getMessage());
-        MessageBO messageBO = createMessage(encoder);
+        MessageBO messageBO = createMessage();
 
         commitLog.insert(messageBO);
 
         // select(offset, size)
-        MessageBO selected = commitLog.select(messageBO.getCommitOffset(), messageBO.getMessageLength());
+        MessageBO selected = commitLog.select(
+            messageBO.getCommitOffset(), MessageEncoder.calculateMessageLength(messageBO));
         assertNotNull(selected);
         assertTrue(selected.isValid());
         assertEquals(messageBO.getTopic(), selected.getTopic());
@@ -205,8 +197,7 @@ class FileCommitLogTest {
         StoreConfig storeConfig = ConfigMock.createStoreConfig(dir);
         CommitLog commitLog = createCommitLog(dir, storeConfig);
 
-        MessageEncoder encoder = new MessageEncoder(storeConfig.getMessage());
-        MessageBO messageBO = createMessage(encoder);
+        MessageBO messageBO = createMessage();
         commitLog.insert(messageBO);
 
         // offset beyond written data
@@ -223,14 +214,13 @@ class FileCommitLogTest {
         StoreConfig storeConfig = ConfigMock.createStoreConfig(dir);
         CommitLog commitLog = createCommitLog(dir, storeConfig);
 
-        MessageEncoder encoder = new MessageEncoder(storeConfig.getMessage());
-        MessageBO messageBO = createMessage(encoder);
+        MessageBO messageBO = createMessage();
         commitLog.insert(messageBO);
 
         // selectBuffer(offset) - returns from offset to end of write position
         SelectedMappedBuffer buffer = commitLog.selectBuffer(messageBO.getCommitOffset());
         assertNotNull(buffer);
-        assertTrue(buffer.getSize() >= messageBO.getMessageLength());
+        assertTrue(buffer.getSize() >= MessageEncoder.calculateMessageLength(messageBO));
         buffer.release();
 
         commitLog.destroy();
@@ -242,15 +232,14 @@ class FileCommitLogTest {
         StoreConfig storeConfig = ConfigMock.createStoreConfig(dir);
         CommitLog commitLog = createCommitLog(dir, storeConfig);
 
-        MessageEncoder encoder = new MessageEncoder(storeConfig.getMessage());
-        MessageBO messageBO = createMessage(encoder);
+        MessageBO messageBO = createMessage();
         commitLog.insert(messageBO);
 
         // selectBuffer(offset, size)
-        SelectedMappedBuffer buffer = commitLog.selectBuffer(
-            messageBO.getCommitOffset(), messageBO.getMessageLength());
+        int messageLength = MessageEncoder.calculateMessageLength(messageBO);
+        SelectedMappedBuffer buffer = commitLog.selectBuffer(messageBO.getCommitOffset(), messageLength);
         assertNotNull(buffer);
-        assertEquals(messageBO.getMessageLength(), buffer.getSize());
+        assertEquals(messageLength, buffer.getSize());
         buffer.release();
 
         commitLog.destroy();
@@ -276,10 +265,9 @@ class FileCommitLogTest {
         StoreConfig storeConfig = ConfigMock.createStoreConfig(dir);
         CommitLog commitLog = createCommitLog(dir, storeConfig);
 
-        MessageEncoder encoder = new MessageEncoder(storeConfig.getMessage());
-        MessageBO m1 = createMessage(encoder);
-        MessageBO m2 = createMessage(encoder);
-        MessageBO m3 = createMessage(encoder);
+        MessageBO m1 = createMessage();
+        MessageBO m2 = createMessage();
+        MessageBO m3 = createMessage();
 
         commitLog.insert(m1);
         commitLog.insert(m2);
@@ -287,9 +275,11 @@ class FileCommitLogTest {
 
         // offsets should be sequential encoded global offsets: 0, len1, len1+len2
         OffsetCodec offsetCodec = ((FileCommitLog) commitLog).getOffsetCodec();
+        int len1 = MessageEncoder.calculateMessageLength(m1);
+        int len2 = MessageEncoder.calculateMessageLength(m2);
         assertEquals(0, m1.getCommitOffset());
-        assertEquals(offsetCodec.encode(m1.getMessageLength()), m2.getCommitOffset());
-        assertEquals(offsetCodec.encode(m1.getMessageLength() + m2.getMessageLength()), m3.getCommitOffset());
+        assertEquals(offsetCodec.encode(len1), m2.getCommitOffset());
+        assertEquals(offsetCodec.encode(len1 + len2), m3.getCommitOffset());
 
         commitLog.destroy();
     }
@@ -314,13 +304,12 @@ class FileCommitLogTest {
         StoreConfig storeConfig = ConfigMock.createStoreConfig(dir);
         CommitLog commitLog = createCommitLog(dir, storeConfig);
 
-        MessageEncoder encoder = new MessageEncoder(storeConfig.getMessage());
-        MessageBO messageBO = createMessage(encoder);
+        MessageBO messageBO = createMessage();
 
         commitLog.insert(messageBO);
 
         assertEquals(0, commitLog.getMinOffset());
-        assertEquals(messageBO.getMessageLength(), commitLog.getMaxOffset());
+        assertEquals(MessageEncoder.calculateMessageLength(messageBO), commitLog.getMaxOffset());
 
         commitLog.destroy();
     }
@@ -331,11 +320,9 @@ class FileCommitLogTest {
         StoreConfig storeConfig = ConfigMock.createStoreConfig(dir);
         CommitLog commitLog = createCommitLog(dir, storeConfig);
 
-        MessageEncoder encoder = new MessageEncoder(storeConfig.getMessage());
-
         long prevMax = commitLog.getMaxOffset();
         for (int i = 0; i < 5; i++) {
-            MessageBO messageBO = createMessage(encoder);
+            MessageBO messageBO = createMessage();
             commitLog.insert(messageBO);
 
             long newMax = commitLog.getMaxOffset();
@@ -354,8 +341,7 @@ class FileCommitLogTest {
         StoreConfig storeConfig = ConfigMock.createStoreConfig(dir);
         CommitLog commitLog = createCommitLog(dir, storeConfig);
 
-        MessageEncoder encoder = new MessageEncoder(storeConfig.getMessage());
-        MessageBO messageBO = createMessage(encoder);
+        MessageBO messageBO = createMessage();
 
         commitLog.insert(messageBO);
 
@@ -373,8 +359,7 @@ class FileCommitLogTest {
         StoreConfig storeConfig = ConfigMock.createStoreConfig(dir);
         CommitLog commitLog = createCommitLog(dir, storeConfig);
 
-        MessageEncoder encoder = new MessageEncoder(storeConfig.getMessage());
-        MessageBO messageBO = createMessage(encoder);
+        MessageBO messageBO = createMessage();
 
         commitLog.insert(messageBO);
 
@@ -393,8 +378,7 @@ class FileCommitLogTest {
         CommitLog commitLog = createCommitLog(dir, storeConfig);
 
         // first insert a message to create a mapped file
-        MessageEncoder encoder = new MessageEncoder(storeConfig.getMessage());
-        MessageBO messageBO = createMessage(encoder);
+        MessageBO messageBO = createMessage();
         commitLog.insert(messageBO);
 
         long maxOffset = commitLog.getMaxOffset();
@@ -430,8 +414,7 @@ class FileCommitLogTest {
         StoreConfig storeConfig = ConfigMock.createStoreConfig(dir);
         CommitLog commitLog = createCommitLog(dir, storeConfig);
 
-        MessageEncoder encoder = new MessageEncoder(storeConfig.getMessage());
-        MessageBO messageBO = createMessage(encoder);
+        MessageBO messageBO = createMessage();
         commitLog.insert(messageBO);
 
         assertTrue(commitLog.getMaxOffset() > 0);
@@ -464,12 +447,10 @@ class FileCommitLogTest {
         StoreConfig storeConfig = ConfigMock.createStoreConfig(dir);
         CommitLog commitLog = createCommitLog(dir, storeConfig);
 
-        MessageEncoder encoder = new MessageEncoder(storeConfig.getMessage());
         String[] topics = {"TOPIC_A", "TOPIC_B", "TOPIC_C"};
 
         for (String topic : topics) {
             MessageBO messageBO = MessageMock.createMessage(topic, 100);
-            encoder.calculate(messageBO);
 
             EnqueueFuture future = commitLog.insert(messageBO);
             EnqueueResult result = future.get();
@@ -495,9 +476,7 @@ class FileCommitLogTest {
         StoreConfig storeConfig = ConfigMock.createStoreConfig(dir);
         CommitLog commitLog = createCommitLog(dir, storeConfig);
 
-        MessageEncoder encoder = new MessageEncoder(storeConfig.getMessage());
         MessageBO messageBO = MessageMock.createMessage("RESULT_TEST", 100, 3, 42);
-        encoder.calculate(messageBO);
 
         EnqueueFuture future = commitLog.insert(messageBO);
         EnqueueResult result = future.get();
@@ -521,9 +500,8 @@ class FileCommitLogTest {
         StoreConfig storeConfig = ConfigMock.createStoreConfig(dir);
         FileCommitLog commitLog = (FileCommitLog) createCommitLog(dir, storeConfig);
 
-        MessageEncoder encoder = new MessageEncoder(storeConfig.getMessage());
         for (int i = 0; i < 3; i++) {
-            commitLog.insert(createMessage(encoder)).get();
+            commitLog.insert(createMessage()).get();
         }
 
         SelectedMappedBuffer buffer = commitLog.selectBuffer(commitLog.getMinOffset());
@@ -556,7 +534,7 @@ class FileCommitLogTest {
         FileCommitLog commitLog = (FileCommitLog) createCommitLog(dir, storeConfig);
 
         MessageEncoder encoder = new MessageEncoder(storeConfig.getMessage());
-        ByteBuffer encoded = encoder.encode(createMessage(encoder));
+        ByteBuffer encoded = encoder.encode(createMessage());
         byte[] truncated = new byte[encoded.remaining() - 10];
         encoded.get(truncated);
 
@@ -585,8 +563,7 @@ class FileCommitLogTest {
         StoreConfig storeConfig = ConfigMock.createStoreConfig(dir);
         FileCommitLog commitLog = (FileCommitLog) createCommitLog(dir, storeConfig);
 
-        MessageEncoder encoder = new MessageEncoder(storeConfig.getMessage());
-        commitLog.insert(createMessage(encoder)).get();
+        commitLog.insert(createMessage()).get();
 
         // a rolled file is loaded back as a full file, its unwritten tail reads as zeros
         commitLog.getMappedFileQueue().getMappedFileByOffset(0).setInsertPosition(MMAP_FILE_SIZE);
@@ -612,7 +589,7 @@ class FileCommitLogTest {
         StoreConfig storeConfig = ConfigMock.createStoreConfig(dir);
         FileCommitLog commitLog = (FileCommitLog) createCommitLog(dir, storeConfig);
 
-        long tailOffset = insertUntilRoll(commitLog, new MessageEncoder(storeConfig.getMessage()));
+        long tailOffset = insertUntilRoll(commitLog);
         MappedFile first = commitLog.getMappedFileQueue().getMappedFileByIndex(0);
 
         // the rolled file is full and its tail is one blank record
@@ -639,7 +616,7 @@ class FileCommitLogTest {
         StoreConfig storeConfig = ConfigMock.createStoreConfig(dir);
         FileCommitLog commitLog = (FileCommitLog) createCommitLog(dir, storeConfig);
 
-        insertUntilRoll(commitLog, new MessageEncoder(storeConfig.getMessage()));
+        insertUntilRoll(commitLog);
         MappedFileQueue queue = commitLog.getMappedFileQueue();
 
         // flush() handles one file per call: the watermark must reach the second file
@@ -659,20 +636,19 @@ class FileCommitLogTest {
         String dir = tmpDir.toString();
         StoreConfig storeConfig = ConfigMock.createStoreConfig(dir);
         FileCommitLog commitLog = (FileCommitLog) createCommitLog(dir, storeConfig);
-        MessageEncoder encoder = new MessageEncoder(storeConfig.getMessage());
 
-        insertUntilRoll(commitLog, encoder);
+        insertUntilRoll(commitLog);
         MappedFile last = commitLog.getMappedFileQueue().getLastMappedFile();
 
         // the record fits into the tail of the last file, but not together with the blank record
         int writePosition = last.getWritePosition();
-        MessageBO messageBO = createMessageOfLength(encoder, MMAP_FILE_SIZE - writePosition - 4);
-        assertTrue(last.canWrite(messageBO.getMessageLength()));
+        MessageBO messageBO = createMessageOfLength(MMAP_FILE_SIZE - writePosition - 4);
+        assertTrue(last.canWrite(MessageEncoder.calculateMessageLength(messageBO)));
 
         // the file is completed and the record starts the next one
         assertTrue(commitLog.insert(messageBO).get().isSuccess());
         assertTrue(last.isFull());
-        assertTrue(commitLog.select(MMAP_FILE_SIZE).isValid());
+        assertTrue(commitLog.select(last.getMinOffset() + MMAP_FILE_SIZE).isValid());
 
         commitLog.destroy();
     }
@@ -682,9 +658,8 @@ class FileCommitLogTest {
      *
      * @return the offset where the data of the first file ends
      */
-    private long insertUntilRoll(FileCommitLog commitLog, MessageEncoder encoder) throws Exception {
+    private long insertUntilRoll(FileCommitLog commitLog) throws Exception {
         MessageBO messageBO = MessageMock.createMessage(16 * 1024);
-        encoder.calculate(messageBO);
 
         long tailOffset = 0;
         while (commitLog.getMappedFileQueue().size() < 2) {
@@ -698,14 +673,12 @@ class FileCommitLogTest {
     /**
      * a message whose encoded record has the given length
      */
-    private MessageBO createMessageOfLength(MessageEncoder encoder, int length) {
+    private MessageBO createMessageOfLength(int length) {
         MessageBO probe = MessageMock.createMessage(0);
-        encoder.calculate(probe);
+        int probeLength = MessageEncoder.calculateMessageLength(probe);
 
-        MessageBO messageBO = MessageMock.createMessage(length - probe.getMessageLength());
-        encoder.calculate(messageBO);
-
-        assertEquals(length, messageBO.getMessageLength());
+        MessageBO messageBO = MessageMock.createMessage(length - probeLength);
+        assertEquals(length, MessageEncoder.calculateMessageLength(messageBO));
         return messageBO;
     }
 
@@ -721,7 +694,7 @@ class FileCommitLogTest {
         return new FileCommitLog(storeConfig, 0, queue, flusher);
     }
 
-    private MessageBO createMessage(MessageEncoder encoder) {
+    private MessageBO createMessage() {
         MessageBO messageBO = MessageMock.createMessage();
 
         Pair<Boolean, Set<String>> validate = MessageEncoder.validate(messageBO);
@@ -729,7 +702,6 @@ class FileCommitLogTest {
             throw new IllegalArgumentException("Invalid message: " + validate.getRight());
         }
 
-        encoder.calculate(messageBO);
         return messageBO;
     }
 }

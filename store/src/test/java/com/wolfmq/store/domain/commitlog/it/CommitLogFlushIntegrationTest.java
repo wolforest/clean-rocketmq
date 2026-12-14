@@ -32,7 +32,6 @@ class CommitLogFlushIntegrationTest {
 
     private StoreConfig storeConfig;
     private QueueProgress queueProgress;
-    private MessageEncoder encoder;
 
     @BeforeEach
     void setUp() {
@@ -42,7 +41,6 @@ class CommitLogFlushIntegrationTest {
         storeConfig.getCommit().setMaxShardingNumber(1);
 
         queueProgress = mock(QueueProgress.class);
-        encoder = new MessageEncoder(storeConfig.getMessage());
     }
 
     @Test
@@ -114,7 +112,11 @@ class CommitLogFlushIntegrationTest {
 
     private MessageBO createMessage(int messageSize) {
         MessageBO messageBO = MessageMock.createMessage(messageSize);
-        encoder.calculate(messageBO);
+
+        // the flush request waits for the end of the record, which is derived
+        // from the message length, so a message inserted without the encoder
+        // has to carry it
+        messageBO.setMessageLength(MessageEncoder.calculateMessageLength(messageBO));
         return messageBO;
     }
 

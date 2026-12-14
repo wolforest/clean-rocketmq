@@ -503,7 +503,6 @@ public class CommitLogManagerBenchmark {
             throw new IllegalArgumentException("Invalid message: " + validate.getRight());
         }
 
-        encoder.calculate(messageBO);
         return messageBO;
     }
 

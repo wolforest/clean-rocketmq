@@ -112,11 +112,19 @@ public class FileCommitLog implements CommitLog {
 
         this.commitLogLock.lock();
         try {
+            byte[] propertyBytes = messageBO.getPropertiesBytes();
+            int messageLength = MessageEncoder.calculateMessageLength(
+                messageBO.getVersion(),
+                messageBO.getSysFlag(),
+                messageBO.getTopicLength(),
+                messageBO.getBodyLength(),
+                propertyBytes.length
+            );
 
-            MappedFile mappedFile = getMappedFile(messageBO.getMessageLength());
+            MappedFile mappedFile = getMappedFile(messageLength);
             assignCommitOffset(messageBO, mappedFile);
 
-            ByteBuffer messageBuffer = context.getEncoder().encode(messageBO);
+            ByteBuffer messageBuffer = context.getEncoder().encode(messageBO, messageLength, propertyBytes);
             InsertResult insertResult = mappedFile.insert(messageBuffer);
             handleInsertError(insertResult);
 
@@ -277,7 +285,7 @@ public class FileCommitLog implements CommitLog {
     }
 
     private boolean isRecordHeader(int size, int magicCode) {
-        if (size <= 0 || size > messageConfig.getMaxRequestSize()) {
+        if (size <= 0 || size > messageConfig.getMaxMessageSize()) {
             return false;
         }
 
@@ -334,7 +342,6 @@ public class FileCommitLog implements CommitLog {
         long now = System.currentTimeMillis();
         messageBO.setStoreTimestamp(now);
 
-        encoder.calculate(messageBO);
         return InsertContext.builder()
             .now(now)
             .messageBO(messageBO)

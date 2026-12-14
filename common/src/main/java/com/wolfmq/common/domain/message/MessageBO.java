@@ -40,14 +40,6 @@ public class MessageBO extends Message implements Serializable {
 
     @Builder.Default
     private int messageLength = -1;
-    @Builder.Default
-    private int topicLength = -1;
-    @Builder.Default
-    private int bodyLength = -1;
-    @Builder.Default
-    private int propertyLength = -1;
-    @Builder.Default
-    private boolean appendPropertyCRC = false;
 
     /**
      * commitLog shard id, not stored in commitLog
@@ -76,7 +68,6 @@ public class MessageBO extends Message implements Serializable {
     private int magicCode;
 
     private Long tagsCode;
-    private String propertiesString;
 
     /**
      *
@@ -105,20 +96,18 @@ public class MessageBO extends Message implements Serializable {
 
     public void setBody(byte[] body) {
         this.body = body;
-        this.bodyLength = body.length;
+    }
 
-        if (messageLength > 0) {
-            this.messageLength = -1;
-        }
+    public int getBodyLength() {
+        return body.length;
+    }
+
+    public int getTopicLength() {
+        return topic.getBytes(MQConstants.MQ_CHARSET).length;
     }
 
     public void setTopic(String topic) {
         this.topic = topic;
-        this.topicLength = topic.getBytes(MQConstants.MQ_CHARSET).length;
-
-        if (messageLength > 0) {
-            this.messageLength = -1;
-        }
     }
 
     public MessageVersion getVersion() {
@@ -238,22 +227,13 @@ public class MessageBO extends Message implements Serializable {
         return this.tagsCode;
     }
 
-    public void initPropertiesString() {
-        this.propertiesString = MessageUtils.propertiesToString(this.getProperties());
-        this.propertyLength = this.propertiesString.getBytes(MQConstants.MQ_CHARSET).length;
-
-        if (messageLength > 0) {
-            this.messageLength = -1;
-        }
+    public String getPropertiesString() {
+        return MessageUtils.propertiesToString(this.getProperties());
     }
 
-    public String getPropertiesString() {
-        if (null != this.propertiesString) {
-            return this.propertiesString;
-        }
-
-        this.propertiesString = MessageUtils.propertiesToString(this.getProperties());
-        return this.propertiesString;
+    public byte[] getPropertiesBytes() {
+        return MessageUtils.propertiesToString(this.getProperties())
+            .getBytes(MQConstants.MQ_CHARSET);
     }
 
     public String getKeys() {

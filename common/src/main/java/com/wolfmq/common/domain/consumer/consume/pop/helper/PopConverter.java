@@ -17,7 +17,6 @@ import com.wolfmq.common.domain.consumer.receipt.ReceiptHandle;
 import com.wolfmq.common.domain.message.MessageBO;
 import com.wolfmq.common.domain.meta.order.OrderRequest;
 import com.wolfmq.common.domain.meta.topic.utils.KeyBuilder;
-import com.wolfmq.common.domain.message.utils.MessageUtils;
 import com.alibaba.fastjson2.JSON;
 import java.net.SocketAddress;
 import java.nio.charset.StandardCharsets;
@@ -40,9 +39,12 @@ public class PopConverter {
         msgInner.setBornHost(storeHost);
         msgInner.setStoreHost(storeHost);
         msgInner.setReconsumeTimes(messageExt.getReconsumeTimes() + 1);
-        msgInner.getProperties().putAll(messageExt.getProperties());
 
-        initMsgProperties(popCheckPoint, messageExt, msgInner);
+        msgInner.getProperties().putAll(messageExt.getProperties());
+        if (messageExt.getReconsumeTimes() == 0
+            || msgInner.getProperties().get(MessageConst.PROPERTY_FIRST_POP_TIME) == null) {
+            msgInner.getProperties().put(MessageConst.PROPERTY_FIRST_POP_TIME, String.valueOf(popCheckPoint.getPopTime()));
+        }
 
         return msgInner;
     }
@@ -59,7 +61,6 @@ public class PopConverter {
         msgInner.setStoreHost(storeHost);
         msgInner.setDeliverTime(ck.getReviveTime() - PopConstants.ackTimeInterval);
         msgInner.getProperties().put(MessageConst.PROPERTY_UNIQ_CLIENT_MESSAGE_ID_KEYIDX, PopKeyBuilder.genCkUniqueId(ck));
-        msgInner.setPropertiesString(MessageUtils.propertiesToString(msgInner.getProperties()));
 
         return msgInner;
     }
@@ -131,13 +132,6 @@ public class PopConverter {
         }
     }
 
-    private static void initMsgProperties(PopCheckPoint popCheckPoint, MessageBO messageExt, MessageBO msgInner) {
-        if (messageExt.getReconsumeTimes() == 0 || msgInner.getProperties().get(MessageConst.PROPERTY_FIRST_POP_TIME) == null) {
-            msgInner.getProperties().put(MessageConst.PROPERTY_FIRST_POP_TIME, String.valueOf(popCheckPoint.getPopTime()));
-        }
-        msgInner.setPropertiesString(MessageUtils.propertiesToString(msgInner.getProperties()));
-    }
-
     public static MessageReceipt toReceipt(PopContext context, MessageBO messageBO) {
         String receiptStr = messageBO.getReceipt();
         ReceiptHandle receiptHandle = ReceiptHandle.decode(receiptStr);
@@ -180,18 +174,10 @@ public class PopConverter {
 
     public static PopStatus toPopStatus(MessageStatus status, PopStatus lastStatus) {
         PopStatus newStatus = switch (status) {
-            case FOUND:
-                yield PopStatus.FOUND;
-            case OFFSET_TOO_SMALL:
-            case OFFSET_OVERFLOW_ONE:
-            case OFFSET_OVERFLOW_BADLY:
-                yield PopStatus.NO_NEW_MSG;
-            case OFFSET_FOUND_NULL:
-            case NO_MATCHED_MESSAGE:
-            case OFFSET_RESET:
-            case MESSAGE_WAS_REMOVING:
-            default:
-                yield PopStatus.POLLING_NOT_FOUND;
+            case FOUND -> PopStatus.FOUND;
+            case OFFSET_TOO_SMALL, OFFSET_OVERFLOW_ONE, OFFSET_OVERFLOW_BADLY ->
+                PopStatus.NO_NEW_MSG;
+            default -> PopStatus.POLLING_NOT_FOUND;
         };
 
         if (newStatus != PopStatus.FOUND) {

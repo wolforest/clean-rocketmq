@@ -7,7 +7,6 @@ import com.wolfmq.common.domain.consumer.ack.broker.AckRequest;
 import com.wolfmq.common.domain.consumer.ack.broker.AckResult;
 import com.wolfmq.common.domain.consumer.ack.broker.InvisibleRequest;
 import com.wolfmq.common.domain.consumer.ack.store.AckMessage;
-import com.wolfmq.common.domain.consumer.ack.store.CheckPointRequest;
 import com.wolfmq.common.domain.consumer.consume.pop.checkpoint.PopCheckPoint;
 import com.wolfmq.common.domain.consumer.consume.pop.helper.PopKeyBuilder;
 import com.wolfmq.common.domain.consumer.receipt.ReceiptHandle;
@@ -133,7 +132,6 @@ public class AckConverter {
         }
 
         messageBO.setDeliverTime(ackInfo.getPopTime() + invisibleTime);
-        messageBO.initPropertiesString();
         return messageBO;
     }
 
@@ -150,18 +148,7 @@ public class AckConverter {
         messageBO.setTags(PopConstants.CK_TAG);
         messageBO.setDeliverTime(checkPoint.getReviveTime() - PopConstants.ackTimeInterval);
         messageBO.setUniqueKey(PopKeyBuilder.genCkUniqueId(checkPoint));
-        messageBO.initPropertiesString();
 
         return messageBO;
-    }
-
-
-
-    public static CheckPointRequest toCheckPointRequest(InvisibleRequest request) {
-        return null;
-    }
-
-    public static MessageBO toMessage(InvisibleRequest request) {
-        return null;
     }
 }

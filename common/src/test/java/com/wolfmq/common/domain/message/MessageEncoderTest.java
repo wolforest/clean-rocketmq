@@ -2,7 +2,6 @@ package com.wolfmq.common.domain.message;
 
 import com.wolfmq.common.config.business.MessageConfig;
 import com.wolfmq.common.domain.message.codec.MessageEncoder;
-import com.wolfmq.common.domain.message.enums.MessageVersion;
 import com.wolfmq.common.testing.MessageMock;
 import java.net.InetSocketAddress;
 import java.net.SocketAddress;
@@ -10,7 +9,6 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
 import java.nio.ByteBuffer;
-import java.util.HashMap;
 
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -101,40 +99,6 @@ class MessageEncoderTest {
     }
 
     @Test
-    void testCalculate_Lengths() {
-        MessageBO messageBO = MessageMock.createMessage("TEST_TOPIC", 100);
-        encoder.calculate(messageBO);
-
-        assertEquals(10, messageBO.getTopicLength());
-        assertEquals(100, messageBO.getBodyLength());
-        assertTrue(messageBO.getPropertyLength() >= 0);
-        assertTrue(messageBO.getMessageLength() > 0);
-    }
-
-    @Test
-    void testCalculateMessageLength() {
-        MessageBO messageBO = MessageMock.createMessage("TOPIC", 100);
-        messageBO.setTopicLength(4);
-        messageBO.setBodyLength(100);
-        messageBO.setPropertyLength(0);
-
-        int length = MessageEncoder.calculateMessageLength(messageBO);
-        assertTrue(length > 0);
-    }
-
-    @Test
-    void testCalculateMessageLength_V2() {
-        MessageBO messageBO = MessageMock.createMessage("TOPIC", 100);
-        messageBO.setVersion(MessageVersion.V2);
-        messageBO.setTopicLength(4);
-        messageBO.setBodyLength(100);
-        messageBO.setPropertyLength(0);
-
-        int length = MessageEncoder.calculateMessageLength(messageBO);
-        assertTrue(length > 0);
-    }
-
-    @Test
     void testEncode_Basic() {
         MessageBO messageBO = MessageMock.createMessage("TEST", 100);
         ByteBuffer buffer = encoder.encode(messageBO);
@@ -144,7 +108,7 @@ class MessageEncoderTest {
 
         buffer.rewind();
         int totalSize = buffer.getInt();
-        assertEquals(messageBO.getMessageLength(), totalSize);
+        assertEquals(MessageEncoder.calculateMessageLength(messageBO), totalSize);
     }
 
     @Test
@@ -178,19 +142,6 @@ class MessageEncoderTest {
     }
 
     @Test
-    void testEncode_WithProperties() {
-        MessageBO messageBO = MessageMock.createMessage("TEST", 50);
-        messageBO.setProperties(new HashMap<>());
-        messageBO.getProperties().put("KEY1", "VALUE1");
-
-        encoder.calculate(messageBO);
-        ByteBuffer buffer = encoder.encode(messageBO);
-
-        assertNotNull(buffer);
-        assertTrue(messageBO.getPropertyLength() > 0);
-    }
-
-    @Test
     void testEncode_MultipleMessages() {
         MessageBO message1 = MessageMock.createMessage("TOPIC1", 100);
         MessageBO message2 = MessageMock.createMessage("TOPIC2", 200);
@@ -203,23 +154,6 @@ class MessageEncoderTest {
     }
 
     @Test
-    void testEncode_V1VsV2() {
-        MessageBO v1Message = MessageMock.createMessage("TEST", 100);
-        v1Message.setVersion(MessageVersion.V1);
-
-        MessageBO v2Message = MessageMock.createMessage("TEST", 100);
-        v2Message.setVersion(MessageVersion.V2);
-
-        encoder.calculate(v1Message);
-        encoder.calculate(v2Message);
-
-        ByteBuffer buffer1 = encoder.encode(v1Message);
-        encoder.encode(v2Message);
-
-        assertNotNull(buffer1);
-    }
-
-    @Test
     void testEncode_LargeBody() {
         MessageBO messageBO = MessageMock.createMessage("TEST", 1024 * 1024);
         ByteBuffer buffer = encoder.encode(messageBO);
@@ -228,15 +162,4 @@ class MessageEncoderTest {
         assertTrue(buffer.remaining() > 1024 * 1024);
     }
 
-    @Test
-    void testCalculate_PropertyLength() {
-        MessageBO messageBO = MessageMock.createMessage("TEST", 100);
-        messageBO.setProperties(new HashMap<>());
-        messageBO.getProperties().put("prop1", "value1");
-        messageBO.getProperties().put("prop2", "value2");
-
-        encoder.calculate(messageBO);
-
-        assertTrue(messageBO.getPropertyLength() > 0);
-    }
 }

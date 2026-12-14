@@ -219,7 +219,6 @@ public class InsertBenchmark {
             throw new IllegalArgumentException("Invalid message: " + validate.getRight());
         }
 
-        encoder.calculate(messageBO);
         return messageBO;
     }
 

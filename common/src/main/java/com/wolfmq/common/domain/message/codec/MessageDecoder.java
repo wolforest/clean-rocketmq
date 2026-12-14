@@ -113,7 +113,6 @@ public class MessageDecoder {
 
             // 15 BODY
             int bodyLen = byteBuffer.getInt();
-            msg.setBodyLength(bodyLen);
             if (bodyLen > 0) {
                 byte[] body = new byte[bodyLen];
                 byteBuffer.get(body, 0, bodyLen);
@@ -135,11 +134,9 @@ public class MessageDecoder {
             byte[] topic = new byte[topicLen];
             byteBuffer.get(topic);
             msg.setTopic(new String(topic, StandardCharsets.UTF_8));
-            msg.setTopicLength(topicLen);
 
             // 17 properties
             short propertiesLength = byteBuffer.getShort();
-            msg.setPropertyLength(propertiesLength);
             if (propertiesLength > 0) {
                 byte[] properties = new byte[propertiesLength];
                 byteBuffer.get(properties);
@@ -154,7 +151,7 @@ public class MessageDecoder {
             String msgId = createMessageId(byteBufferMsgId, msg.getStoreHostBuffer(), msg.getCommitOffset());
             msg.setMessageId(msgId);
 
-            int readLength = MessageEncoder.calculateMessageLength(msg);
+            int readLength = MessageEncoder.calculateMessageLength(msg.getVersion(), msg.getSysFlag(), msg.getTopicLength(), msg.getBodyLength(), propertiesLength);
             if (storeSize != readLength) {
                 log.error("[BUG]Message size mismatch, messageLength: {}, readLength: {}, bodyLength: {}, topicLen: {}, propertiesLength: {}",
                     storeSize, readLength,  bodyLen, topicLen, propertiesLength);

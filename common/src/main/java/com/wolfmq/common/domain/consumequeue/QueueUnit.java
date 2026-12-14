@@ -28,7 +28,6 @@ public class QueueUnit implements Serializable {
         return commitOffset >= 0
             && queueOffset >= 0
             && unitSize > 0
-            && messageSize > 0
-            && messageSize != Integer.MAX_VALUE;
+            && messageSize > 0;
     }
 }

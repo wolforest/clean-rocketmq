@@ -5,7 +5,6 @@ import cn.coderule.common.util.lang.string.StringUtil;
 import com.wolfmq.common.config.business.MessageConfig;
 import com.wolfmq.common.domain.message.property.MessageSysFlag;
 import com.wolfmq.common.foundation.constant.MQConstants;
-import com.wolfmq.common.domain.message.property.MessageConst;
 import com.wolfmq.common.domain.message.MessageBO;
 import com.wolfmq.common.domain.message.enums.MessageVersion;
 import io.netty.buffer.ByteBuf;
@@ -14,30 +13,18 @@ import io.netty.buffer.UnpooledByteBufAllocator;
 import java.nio.ByteBuffer;
 import java.util.HashSet;
 import java.util.Set;
-import lombok.extern.slf4j.Slf4j;
 
-@Slf4j
 public class MessageEncoder {
     private final ByteBuf buffer;
     private final int propertyCRCLength;
 
     public MessageEncoder(MessageConfig messageConfig) {
         ByteBufAllocator allocator = UnpooledByteBufAllocator.DEFAULT;
-        buffer = allocator.directBuffer(messageConfig.getMaxRequestSize());
+        buffer = allocator.directBuffer(messageConfig.getMaxMessageSize());
 
         this.propertyCRCLength = messageConfig.isEnablePropertyCRC()
             ? messageConfig.getPropertyCRCLength()
             : 0;
-    }
-
-    public static int calculateMessageLength(MessageBO messageBO) {
-        return calculateMessageLength(
-            messageBO.getVersion(),
-            messageBO.getBodyLength(),
-            messageBO.getTopicLength(),
-            messageBO.getPropertyLength(),
-            messageBO.getSysFlag()
-        );
     }
 
     public static Pair<Boolean, Set<String>> validate(MessageBO messageBO) {
@@ -112,37 +99,59 @@ public class MessageEncoder {
         return Pair.of(status, errorKeys);
     }
 
-    public void calculate(MessageBO messageBO) {
-        // init topic length
-        if (messageBO.getTopicLength() < 0) {
-            messageBO.setTopicLength(
-                messageBO.getTopic().getBytes(MQConstants.MQ_CHARSET).length
-            );
-        }
-        // int body length
-        if (messageBO.getBodyLength() < 0) {
-            messageBO.setBodyLength(
-                messageBO.getBody() == null ? 0 : messageBO.getBody().length
-            );
-        }
+    public static int calculateMessageLength(MessageBO messageBO) {
+        int messageLength = calculateMessageLength(
+            messageBO.getVersion(),
+            messageBO.getSysFlag(),
+            messageBO.getTopicLength(),
+            messageBO.getBodyLength(),
+            messageBO.getPropertiesBytes().length
+        );
+        messageBO.setMessageLength(messageLength);
+        return messageLength;
+    }
 
-        // init property length
-        if (messageBO.getPropertyLength() < 0) {
-            calculatePropertyLength(messageBO);
-        }
+    public static int calculateMessageLength(MessageVersion messageVersion,
+        int sysFlag, int topicLength, int bodyLength, int propertiesLength) {
 
-        // init message length
-        if (messageBO.getMessageLength() < 0) {
-            messageBO.setMessageLength(calculateMessageLength(messageBO));
-        }
+        int bornHostLength = MessageSysFlag.getBornHostLength(sysFlag);
+        int storeHostLength = MessageSysFlag.getStoreHostLength(sysFlag);
+
+        return 4 //TOTAL_SIZE
+            + 4 //MAGIC_CODE
+            + 4 //BODY_CRC
+            + 4 //QUEUE_ID
+            + 4 //FLAG
+            + 8 //QUEUE_OFFSET
+            + 8 //COMMITLOG_OFFSET
+            + 4 //SYSFLAG
+            + 8 //BORN_TIMESTAMP
+            + bornHostLength //BORN_HOST
+            + 8 //STORE_TIMESTAMP
+            + storeHostLength //STORE_HOST_ADDRESS
+            + 4 //RECONSUME_TIMES
+            + 8 //Prepared Transaction Offset
+            + 4 + bodyLength //BODY
+            + messageVersion.getTopicLengthSize() + topicLength //TOPIC
+            + 2 + propertiesLength; //propertiesLength
     }
 
     public ByteBuffer encode(MessageBO messageBO) {
+        return encode(messageBO, -1, null);
+    }
+
+    public ByteBuffer encode(MessageBO messageBO, int messageLength, byte[] propertyBytes) {
         buffer.clear();
-        calculate(messageBO);
+
+        if (null == propertyBytes) {
+            propertyBytes = messageBO.getPropertiesBytes();
+        }
+        if (messageLength < 0) {
+            messageLength = calculate(messageBO, propertyBytes.length);
+        }
 
         // 1 TOTAL_SIZE
-        buffer.writeInt(messageBO.getMessageLength());
+        buffer.writeInt(messageLength);
         // 2 MAGIC_CODE
         buffer.writeInt(messageBO.getVersion().getMagicCode());
         // 3 BODY_CRC
@@ -174,11 +183,23 @@ public class MessageEncoder {
         // 16 TOPIC
         writeTopic(messageBO);
         // 17 PROPERTIES
-        writeProperty(messageBO);
+        writeProperty(propertyBytes);
         // 18 CRC
         buffer.writerIndex(buffer.writerIndex() + propertyCRCLength);
 
-        return buffer.nioBuffer(0, messageBO.getMessageLength());
+        return buffer.nioBuffer(0, messageLength);
+    }
+
+    private int calculate(MessageBO messageBO, int propertyLength) {
+        int messageLength = calculateMessageLength(
+            messageBO.getVersion(),
+            messageBO.getSysFlag(),
+            messageBO.getTopicLength(),
+            messageBO.getBodyLength(),
+            propertyLength
+        );
+        messageBO.setMessageLength(messageLength);
+        return messageLength;
     }
 
     private void writeBody(MessageBO messageBO) {
@@ -200,61 +221,9 @@ public class MessageEncoder {
         );
     }
 
-    private void writeProperty(MessageBO messageBO) {
-        buffer.writeShort((short) messageBO.getPropertyLength());
-        if (messageBO.getPropertyLength() > propertyCRCLength) {
-            buffer.writeBytes(
-                messageBO.getPropertiesString().getBytes(MQConstants.MQ_CHARSET)
-            );
-        }
-
-        if (messageBO.isAppendPropertyCRC()) {
-            buffer.writeByte(MessageConst.PROPERTY_SEPARATOR);
-        }
+    private void writeProperty(byte[] propertyBytes) {
+        buffer.writeShort((short) propertyBytes.length);
+        buffer.writeBytes(propertyBytes);
     }
 
-
-
-    private void calculatePropertyLength(MessageBO messageBO) {
-        byte[] properties = messageBO.getPropertiesString().getBytes(MQConstants.MQ_CHARSET);
-        int propertyLength = properties.length;
-
-        if (propertyLength > 0
-            && propertyCRCLength > 0
-            && properties[propertyLength - 1] != MessageConst.PROPERTY_SEPARATOR
-        ) {
-            propertyLength += 1;
-            messageBO.setAppendPropertyCRC(true);
-        } else {
-            messageBO.setAppendPropertyCRC(false);
-        }
-
-        propertyLength += propertyCRCLength;
-        messageBO.setPropertyLength(propertyLength);
-    }
-
-    private static int calculateMessageLength(MessageVersion messageVersion,
-        int bodyLength, int topicLength, int propertiesLength, int sysFlag) {
-
-        int bornHostLength = MessageSysFlag.getBornHostLength(sysFlag);
-        int storeHostLength = MessageSysFlag.getStoreHostLength(sysFlag);
-
-        return 4 //TOTAL_SIZE
-            + 4 //MAGIC_CODE
-            + 4 //BODY_CRC
-            + 4 //QUEUE_ID
-            + 4 //FLAG
-            + 8 //QUEUE_OFFSET
-            + 8 //COMMITLOG_OFFSET
-            + 4 //SYSFLAG
-            + 8 //BORN_TIMESTAMP
-            + bornHostLength //BORN_HOST
-            + 8 //STORE_TIMESTAMP
-            + storeHostLength //STORE_HOST_ADDRESS
-            + 4 //RECONSUME_TIMES
-            + 8 //Prepared Transaction Offset
-            + 4 + bodyLength //BODY
-            + messageVersion.getTopicLengthSize() + topicLength //TOPIC
-            + 2 + propertiesLength; //propertiesLength
-    }
 }
