@@ -25,8 +25,8 @@ public class GrpcConfig implements Serializable {
 
     private int relayTimeout = 5_000;
 
-    private int maxMessageSize = 4 * 1024 * 1024;
-    private int maxInboundMessageSize = 130 * 1024 * 1024;
+    private int maxBodySize = ConfigAttribute.MAX_BODY_SIZE;
+    private int maxRequestSize = ConfigAttribute.MAX_REQUEST_SIZE;
 
     private int routeThreadNum = SystemUtil.getProcessorNumber();
 //    private int routeThreadNum = 1;
