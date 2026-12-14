@@ -4,10 +4,8 @@ import cn.coderule.common.util.lang.string.StringUtil;
 import com.wolfmq.common.config.business.MessageConfig;
 import com.wolfmq.common.config.server.BrokerConfig;
 import com.wolfmq.common.foundation.constant.MQConstants;
-import com.wolfmq.common.domain.message.property.MessageConst;
 import com.wolfmq.common.foundation.constant.code.InvalidCode;
 import com.wolfmq.common.domain.message.MessageBO;
-import com.wolfmq.common.domain.message.codec.MessageEncoder;
 import com.wolfmq.common.domain.meta.topic.utils.TopicValidator;
 import com.wolfmq.common.foundation.exception.InvalidRequestException;
 
@@ -17,19 +15,9 @@ public class MessageValidator {
     private final BrokerConfig brokerConfig;
     private final MessageConfig messageConfig;
 
-    private final int maxMessageLength;
-    private final int propertyCRCLength;
-
     public MessageValidator(BrokerConfig brokerConfig) {
         this.brokerConfig = brokerConfig;
         this.messageConfig = brokerConfig.getMessage();
-
-        this.maxMessageLength = Integer.MAX_VALUE - messageConfig.getMaxBodySize() >= 64 * 1023
-            ? messageConfig.getMaxBodySize() + 64 * 1024
-            : Integer.MAX_VALUE;
-        this.propertyCRCLength = messageConfig.isEnablePropertyCRC()
-            ? messageConfig.getPropertyCRCLength()
-            : 0;
     }
 
     public void validate(MessageBO messageBO) {
@@ -42,8 +30,6 @@ public class MessageValidator {
 
         validateBodySize(messageBO);
         validatePropertyCount(messageBO);
-        validatePropertyLength(messageBO);
-        validateMessageLength(messageBO);
     }
 
     public void validateTopic(String topicName) {
@@ -53,66 +39,18 @@ public class MessageValidator {
     public void validateTopic(MessageBO messageBO) {
         String topicName = messageBO.getTopic();
         TopicValidator.validateTopic(topicName);
-
-        int topicLength = topicName.getBytes(MQConstants.MQ_CHARSET).length;
-        messageBO.setTopicLength(topicLength);
-    }
-
-    private void validateMessageLength(MessageBO messageBO) {
-        int messageLength = MessageEncoder.calculateMessageLength(messageBO);
-        messageBO.setMessageLength(messageLength);
-
-        if (messageLength > maxMessageLength) {
-            throw new InvalidRequestException(
-                InvalidCode.MESSAGE_BODY_TOO_LARGE,
-                "message size is larger than " + messageConfig.getMaxRequestSize()
-            );
-        }
     }
 
     private void validateBodySize(MessageBO messageBO) {
-        messageBO.setBodyLength(messageBO.getBody().length);
-
         int maxBodySize = messageConfig.getMaxBodySize();
         if (maxBodySize <= 0) {
             return;
         }
 
-        if (messageBO.getBody().length > maxBodySize) {
+        if (messageBO.getBodyLength() > maxBodySize) {
             throw new InvalidRequestException(
                 InvalidCode.MESSAGE_BODY_TOO_LARGE,
                 "message body size is larger than " + maxBodySize
-            );
-        }
-    }
-
-    private void calculatePropertyLength(MessageBO messageBO) {
-        byte[] properties = messageBO.getPropertiesString().getBytes(MQConstants.MQ_CHARSET);
-        int propertyLength = properties.length;
-
-        if (propertyLength > 0
-            && propertyCRCLength > 0
-            && properties[propertyLength - 1] != MessageConst.PROPERTY_SEPARATOR
-        ) {
-            propertyLength += 1;
-            messageBO.setAppendPropertyCRC(true);
-        }
-        propertyLength += propertyCRCLength;
-        messageBO.setPropertyLength(propertyLength);
-    }
-
-    private void validatePropertyLength(MessageBO messageBO) {
-        calculatePropertyLength(messageBO);
-
-        int maxPropertySize = messageConfig.getMaxPropertySize();
-        if (maxPropertySize <= 0) {
-            return;
-        }
-
-        if (messageBO.getPropertyLength() > maxPropertySize) {
-            throw new InvalidRequestException(
-                InvalidCode.MESSAGE_PROPERTIES_TOO_LARGE,
-                "message properties size is larger than " + maxPropertySize
             );
         }
     }
