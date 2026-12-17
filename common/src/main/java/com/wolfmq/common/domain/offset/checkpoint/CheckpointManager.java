@@ -10,7 +10,7 @@ import java.util.concurrent.TimeUnit;
 import lombok.Getter;
 
 public class CheckpointManager implements Lifecycle {
-    private final CheckpointConfig config;
+    private final CheckpointConfig checkpointConfig;
     @Getter
     private final CheckpointFacade checkpoint;
     @Getter
@@ -19,11 +19,9 @@ public class CheckpointManager implements Lifecycle {
 
     public CheckpointManager(StoreConfig storeConfig, StoreScheduler scheduler) {
         this.scheduler = scheduler;
-        this.config = storeConfig.getCheckpoint();
+        this.checkpointConfig = storeConfig.getCheckpoint();
 
-        String checkpointDir = storeConfig.getPath().getCheckpointPath();
-        checkpointStore = new FileCheckpointStore(checkpointDir);
-
+        checkpointStore = new FileCheckpointStore(storeConfig);
         checkpoint = new CheckpointFacade(checkpointStore);
     }
 
@@ -36,8 +34,8 @@ public class CheckpointManager implements Lifecycle {
     public void start() throws Exception {
         scheduler.scheduleAtFixedRate(
             checkpointStore::save,
-            config.getInitialDelay(),
-            config.getFlushInterval(),
+            checkpointConfig.getInitialDelay(),
+            checkpointConfig.getFlushInterval(),
             TimeUnit.MILLISECONDS
         );
     }
