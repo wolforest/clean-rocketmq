@@ -18,11 +18,16 @@ public class DispatchedOffsetRecovery {
     }
 
     public void recoverDispatchedOffset() {
-        long[] queueMinimums = queueOffsetManager.getMinCommitOffsets();
+        Long[] queueMinimums = queueOffsetManager.getMinCommitOffsets();
 
         for (int shardId = 0; shardId < queueMinimums.length; shardId++) {
+            Long minimum = queueMinimums[shardId];
+            if (minimum == null) {
+                continue;
+            }
+
             long commitOffset = queueProgress.getCommitOffset(shardId);
-            queueProgress.updateDispatchedOffset(shardId, Math.min(queueMinimums[shardId], commitOffset));
+            queueProgress.updateDispatchedOffset(shardId, Math.min(minimum, commitOffset));
         }
     }
 }

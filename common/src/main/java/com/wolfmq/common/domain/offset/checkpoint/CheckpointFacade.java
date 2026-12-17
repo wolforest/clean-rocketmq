@@ -1,6 +1,7 @@
 package com.wolfmq.common.domain.offset.checkpoint;
 
 import com.wolfmq.common.domain.offset.checkpoint.store.CheckpointStore;
+import java.util.Map;
 
 /**
  * @renamed from Checkpoint to CheckpointFacade
@@ -43,16 +44,6 @@ public class CheckpointFacade implements CheckpointService {
     }
 
     @Override
-    public void updateIndexedOffset(int shardId, long indexOffset) {
-        store.updateIndexedOffset(shardId, indexOffset);
-    }
-
-    @Override
-    public Long getIndexedOffset(int shardId) {
-        return store.getIndexedOffset(shardId);
-    }
-
-    @Override
     public String getQueueSnapshot(String topic, int queueId) {
         return store.getQueueSnapshot(topic, queueId);
     }
@@ -60,5 +51,35 @@ public class CheckpointFacade implements CheckpointService {
     @Override
     public void saveQueueSnapshot(String topic, int queueId, String snapshot) {
         store.saveQueueSnapshot(topic, queueId, snapshot);
+    }
+
+    @Override
+    public String getIndexSnapshot() {
+        return store.getIndexSnapshot();
+    }
+
+    @Override
+    public void saveIndexSnapshot(String snapshot) {
+        store.saveIndexSnapshot(snapshot);
+    }
+
+    @Override
+    public long[] getMasterOffsets() {
+        return store.getMasterOffsets();
+    }
+
+    @Override
+    public long[] getCommitOffsets() {
+        return store.getCommitOffsets();
+    }
+
+    @Override
+    public long[] getDispatchedOffsets() {
+        return store.getDispatchedOffsets();
+    }
+
+    @Override
+    public Map<String, String> getQueueSnapshotMap() {
+        return store.getQueueSnapshotMap();
     }
 }

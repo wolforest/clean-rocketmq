@@ -12,7 +12,7 @@ public interface QueueProgress extends CheckpointService {
 
     void updateCommitOffset(long commitOffset);
     void updateDispatchedOffset(long commitOffset);
-    void updateIndexedOffset(long commitOffset);
+    void recoverDispatchedOffset();
 
     /**
      * Compares the given queueCommitOffset with the queue commit offset in the checkpoint.
@@ -25,8 +25,6 @@ public interface QueueProgress extends CheckpointService {
     boolean reachesQueueCommitOffset(String topic, int queueId, long commitOffset);
     void updateQueueCommitOffset(String topic, int queueId, long commitOffset);
 
-    boolean reachesIndexedOffset(long commitOffset);
-
     long getQueueOffset(String topic, int queueId);
     void updateQueueOffset(String topic, int queueId, long queueOffset);
 
@@ -36,8 +34,21 @@ public interface QueueProgress extends CheckpointService {
     }
 
     String getQueueSnapshot(String topic, int queueId);
-    void loadQueueSnapshot(String topic, int queueId);
     void saveQueueSnapshot(String topic, int queueId, String snapshot);
+
+    boolean reachesIndexCommitOffset(long commitOffset);
+    void updateIndexCommitOffset(long commitOffset);
+
+    long getIndexOffset();
+    void updateIndexOffset(long indexOffset);
+
+    long assignIndexOffset(int num);
+    default long assignIndexOffset() {
+        return assignIndexOffset(1);
+    }
+
+    String getIndexSnapshot();
+    void saveIndexSnapshot(String snapshot);
 
 
 }

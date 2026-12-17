@@ -5,7 +5,7 @@ import com.wolfmq.common.config.server.StoreConfig;
 import com.wolfmq.common.config.store.CheckpointConfig;
 import com.wolfmq.common.domain.offset.checkpoint.store.CheckpointStore;
 import com.wolfmq.common.domain.offset.checkpoint.store.FileCheckpointStore;
-import com.wolfmq.common.server.store.StoreScheduler;
+import com.wolfmq.common.server.ServerScheduler;
 import java.util.concurrent.TimeUnit;
 import lombok.Getter;
 
@@ -15,9 +15,9 @@ public class CheckpointManager implements Lifecycle {
     private final CheckpointFacade checkpoint;
     @Getter
     private final CheckpointStore checkpointStore;
-    private final StoreScheduler scheduler;
+    private final ServerScheduler scheduler;
 
-    public CheckpointManager(StoreConfig storeConfig, StoreScheduler scheduler) {
+    public CheckpointManager(StoreConfig storeConfig, ServerScheduler scheduler) {
         this.scheduler = scheduler;
         this.checkpointConfig = storeConfig.getCheckpoint();
 

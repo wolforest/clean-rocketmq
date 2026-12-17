@@ -8,13 +8,7 @@ import java.util.concurrent.atomic.AtomicLong;
 
 public class IndexOffsetManager implements Lifecycle {
     private static final int DEFAULT_SHARD_NUMBER = 100;
-    /**
-     * queue and index share the checkpoint snapshot map (topic@queueId keys),
-     * so the single index snapshot lives under its own topic key
-     */
-    private static final String SNAPSHOT_TOPIC = "index";
 
-    private final int shardNumber;
     private final CheckpointStore checkpoint;
     private final IndexOffset indexOffset;
 
@@ -23,7 +17,6 @@ public class IndexOffsetManager implements Lifecycle {
     }
 
     public IndexOffsetManager(CheckpointStore checkpoint, int shardNumber) {
-        this.shardNumber = shardNumber;
         this.checkpoint = checkpoint;
         this.indexOffset = new IndexOffset(shardNumber);
     }
@@ -57,6 +50,7 @@ public class IndexOffsetManager implements Lifecycle {
      * shards with no record come back as Long.MAX_VALUE
      */
     public long[] getMinCommitOffsets() {
+        int shardNumber = indexOffset.getShardNumber();
         long[] minimums = new long[shardNumber];
         Arrays.fill(minimums, Long.MAX_VALUE);
 
@@ -78,11 +72,16 @@ public class IndexOffsetManager implements Lifecycle {
     }
 
     public void saveSnapshot() {
-        checkpoint.saveQueueSnapshot(SNAPSHOT_TOPIC, 0, getSnapshot());
+        checkpoint.saveIndexSnapshot(getSnapshot());
     }
 
-    public void loadSnapshot() {
-        String snapshot = checkpoint.getQueueSnapshot(SNAPSHOT_TOPIC, 0);
+    public void saveSnapshot(String snapshot) {
+        checkpoint.saveIndexSnapshot(snapshot);
+    }
+
+    @Override
+    public void initialize() {
+        String snapshot = checkpoint.getIndexSnapshot();
 
         if (StringUtil.notBlank(snapshot)) {
             indexOffset.restoreFrom(snapshot);

@@ -10,7 +10,9 @@ import lombok.Data;
  */
 @Data
 public class CheckpointRecord {
-    /** offsets in shard order: [master, commit, dispatched, indexed][shardId] */
+    /** offsets in shard order: [master, commit, dispatched][shardId] */
     private long[][] shardOffsets;
+
+    private String indexSnapshot;
     private Map<String, String> queueSnapshotMap;
 }

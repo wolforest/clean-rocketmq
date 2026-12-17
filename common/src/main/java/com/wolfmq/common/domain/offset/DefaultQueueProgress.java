@@ -2,23 +2,34 @@ package com.wolfmq.common.domain.offset;
 
 import com.wolfmq.common.domain.offset.checkpoint.CheckpointFacade;
 import com.wolfmq.common.domain.offset.checkpoint.store.CheckpointStore;
+import com.wolfmq.common.domain.offset.commitlog.DispatchedOffsetRecovery;
 import com.wolfmq.common.domain.offset.commitlog.OffsetCodec;
 import com.wolfmq.common.domain.offset.consumequeue.QueueOffsetManager;
+import com.wolfmq.common.domain.offset.index.IndexOffsetManager;
 
 public class DefaultQueueProgress extends CheckpointFacade implements QueueProgress {
     private final OffsetCodec offsetCodec;
     private final QueueOffsetManager queueOffsetManager;
+    private final IndexOffsetManager indexOffsetManager;
+    private final DispatchedOffsetRecovery dispatchedOffsetRecovery;
     private boolean shutdownSuccessfully = false;
 
     public DefaultQueueProgress(
         CheckpointStore store,
         OffsetCodec offsetCodec,
-        QueueOffsetManager queueOffsetManager
+        QueueOffsetManager queueOffsetManager,
+        IndexOffsetManager indexOffsetManager
     ) {
         super(store);
 
         this.offsetCodec = offsetCodec;
         this.queueOffsetManager = queueOffsetManager;
+        this.indexOffsetManager = indexOffsetManager;
+
+        this.dispatchedOffsetRecovery = new DispatchedOffsetRecovery(
+            queueOffsetManager,
+            this
+        );
     }
 
     @Override
@@ -44,9 +55,8 @@ public class DefaultQueueProgress extends CheckpointFacade implements QueueProgr
     }
 
     @Override
-    public void updateIndexedOffset(long commitOffset) {
-        int shardId = offsetCodec.shardIdOf(commitOffset);
-        updateIndexedOffset(shardId, commitOffset);
+    public void recoverDispatchedOffset() {
+        dispatchedOffsetRecovery.recoverDispatchedOffset();
     }
 
     @Override
@@ -59,17 +69,6 @@ public class DefaultQueueProgress extends CheckpointFacade implements QueueProgr
     public void updateQueueCommitOffset(String topic, int queueId, long commitOffset) {
         int shardId = offsetCodec.shardIdOf(commitOffset);
         queueOffsetManager.updateCommitOffset(topic, queueId, shardId, commitOffset);
-    }
-
-    @Override
-    public boolean reachesIndexedOffset(long commitOffset) {
-        int shardId = offsetCodec.shardIdOf(commitOffset);
-        Long oldOffset = getIndexedOffset(shardId);
-        if (oldOffset == null) {
-            return true;
-        }
-
-        return commitOffset >= oldOffset;
     }
 
     @Override
@@ -97,7 +96,40 @@ public class DefaultQueueProgress extends CheckpointFacade implements QueueProgr
     }
 
     @Override
-    public void loadQueueSnapshot(String topic, int queueId) {
-        queueOffsetManager.loadSnapshot(topic, queueId);
+    public boolean reachesIndexCommitOffset(long commitOffset) {
+        int shardId = offsetCodec.shardIdOf(commitOffset);
+        return indexOffsetManager.reachesCommitOffset(shardId, commitOffset);
     }
+
+    @Override
+    public void updateIndexCommitOffset(long commitOffset) {
+        int shardId = offsetCodec.shardIdOf(commitOffset);
+        indexOffsetManager.updateCommitOffset(shardId, commitOffset);
+    }
+
+    @Override
+    public long getIndexOffset() {
+        return indexOffsetManager.getIndexOffset();
+    }
+
+    @Override
+    public void updateIndexOffset(long indexOffset) {
+        indexOffsetManager.updateIndexOffset(indexOffset);
+    }
+
+    @Override
+    public long assignIndexOffset(int num) {
+        return indexOffsetManager.assign(num);
+    }
+
+    @Override
+    public String getIndexSnapshot() {
+        return indexOffsetManager.getSnapshot();
+    }
+
+    @Override
+    public void saveIndexSnapshot(String snapshot) {
+        indexOffsetManager.saveSnapshot(snapshot);
+    }
+
 }

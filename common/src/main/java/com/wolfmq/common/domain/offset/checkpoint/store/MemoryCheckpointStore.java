@@ -5,6 +5,7 @@ import cn.coderule.common.util.lang.string.StringUtil;
 import com.wolfmq.common.config.server.StoreConfig;
 import com.wolfmq.common.domain.offset.checkpoint.CheckpointService;
 import com.wolfmq.common.domain.offset.utils.KeyUtils;
+import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ConcurrentMap;
 import java.util.concurrent.atomic.LongAccumulator;
@@ -18,7 +19,9 @@ public class MemoryCheckpointStore implements CheckpointService {
     private final LongAccumulator[] masterOffsets;
     private final LongAccumulator[] commitOffsets;
     private final LongAccumulator[] dispatchedOffsets;
-    private final LongAccumulator[] indexedOffsets;
+
+    /** single index snapshot, the index is process-wide */
+    private volatile String indexSnapshot;
 
     /**
      * topicName@queueId -> snapshot
@@ -33,7 +36,6 @@ public class MemoryCheckpointStore implements CheckpointService {
         masterOffsets = newAccumulators();
         commitOffsets = newAccumulators();
         dispatchedOffsets = newAccumulators();
-        indexedOffsets = newAccumulators();
 
         queueSnapshotMap = new ConcurrentHashMap<>(1024);
     }
@@ -69,16 +71,6 @@ public class MemoryCheckpointStore implements CheckpointService {
     }
 
     @Override
-    public void updateIndexedOffset(int shardId, long indexOffset) {
-        indexedOffsets[shardId].accumulate(indexOffset);
-    }
-
-    @Override
-    public Long getIndexedOffset(int shardId) {
-        return indexedOffsets[shardId].get();
-    }
-
-    @Override
     public String getQueueSnapshot(String topic, int queueId) {
         return queueSnapshotMap.get(
             KeyUtils.buildQueueKey(topic, queueId)
@@ -93,6 +85,35 @@ public class MemoryCheckpointStore implements CheckpointService {
         );
     }
 
+    @Override
+    public String getIndexSnapshot() {
+        return indexSnapshot;
+    }
+
+    @Override
+    public void saveIndexSnapshot(String snapshot) {
+        this.indexSnapshot = snapshot;
+    }
+    @Override
+    public long[] getMasterOffsets() {
+        return toValues(masterOffsets);
+    }
+
+    @Override
+    public long[] getCommitOffsets() {
+        return toValues(commitOffsets);
+    }
+
+    @Override
+    public long[] getDispatchedOffsets() {
+        return toValues(dispatchedOffsets);
+    }
+
+    @Override
+    public Map<String, String> getQueueSnapshotMap() {
+        return queueSnapshotMap;
+    }
+
     /**
      * JSON form for persistence (narrow CheckpointRecord format).
      * the live shape must never hit the JSON mapper directly:
@@ -103,6 +124,7 @@ public class MemoryCheckpointStore implements CheckpointService {
         CheckpointRecord record = new CheckpointRecord();
         record.setShardOffsets(exportShardOffsets());
         record.setQueueSnapshotMap(queueSnapshotMap);
+        record.setIndexSnapshot(indexSnapshot);
 
         return JSONUtil.toJSONString(record);
     }
@@ -121,11 +143,12 @@ public class MemoryCheckpointStore implements CheckpointService {
         if (null != record.getQueueSnapshotMap()) {
             queueSnapshotMap.putAll(record.getQueueSnapshotMap());
         }
+        indexSnapshot = record.getIndexSnapshot();
     }
 
     /**
      * JSON-friendly view for persistence: values in shard order,
-     * [master, commit, dispatched, indexed]; long accumulators serialize
+     * [master, commit, dispatched]; long accumulators serialize
      * destructively (Jackson reads getThenReset as a property), so the
      * runtime shape must never hit the JSON mapper directly
      */
@@ -133,20 +156,18 @@ public class MemoryCheckpointStore implements CheckpointService {
         return new long[][] {
             toValues(masterOffsets),
             toValues(commitOffsets),
-            toValues(dispatchedOffsets),
-            toValues(indexedOffsets)
+            toValues(dispatchedOffsets)
         };
     }
 
     public void importShardOffsets(long[][] values) {
-        if (null == values || values.length != 4) {
+        if (null == values || values.length != 3) {
             return;
         }
 
         importValues(masterOffsets, values[0]);
         importValues(commitOffsets, values[1]);
         importValues(dispatchedOffsets, values[2]);
-        importValues(indexedOffsets, values[3]);
     }
 
     private long[] toValues(LongAccumulator[] accumulators) {

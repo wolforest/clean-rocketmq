@@ -3,6 +3,7 @@ package com.wolfmq.common.domain.offset.checkpoint.store;
 import com.wolfmq.common.config.server.StoreConfig;
 import com.wolfmq.common.domain.offset.checkpoint.CheckpointService;
 import lombok.Data;
+import java.util.Map;
 
 @Data
 public class RocksdbCheckpointStore implements CheckpointService, CheckpointStore {
@@ -43,16 +44,6 @@ public class RocksdbCheckpointStore implements CheckpointService, CheckpointStor
     }
 
     @Override
-    public void updateIndexedOffset(int shardId, long indexOffset) {
-        memoryStore.updateIndexedOffset(shardId, indexOffset);
-    }
-
-    @Override
-    public Long getIndexedOffset(int shardId) {
-        return memoryStore.getIndexedOffset(shardId);
-    }
-
-    @Override
     public String getQueueSnapshot(String topic, int queueId) {
         return memoryStore.getQueueSnapshot(topic, queueId);
     }
@@ -60,6 +51,36 @@ public class RocksdbCheckpointStore implements CheckpointService, CheckpointStor
     @Override
     public void saveQueueSnapshot(String topic, int queueId, String snapshot) {
         memoryStore.saveQueueSnapshot(topic, queueId, snapshot);
+    }
+
+    @Override
+    public String getIndexSnapshot() {
+        return memoryStore.getIndexSnapshot();
+    }
+
+    @Override
+    public void saveIndexSnapshot(String snapshot) {
+        memoryStore.saveIndexSnapshot(snapshot);
+    }
+
+    @Override
+    public long[] getMasterOffsets() {
+        return memoryStore.getMasterOffsets();
+    }
+
+    @Override
+    public long[] getCommitOffsets() {
+        return memoryStore.getCommitOffsets();
+    }
+
+    @Override
+    public long[] getDispatchedOffsets() {
+        return memoryStore.getDispatchedOffsets();
+    }
+
+    @Override
+    public Map<String, String> getQueueSnapshotMap() {
+        return memoryStore.getQueueSnapshotMap();
     }
 
     @Override

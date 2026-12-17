@@ -1,10 +1,12 @@
 package com.wolfmq.common.domain.offset.consumequeue;
 
 import cn.coderule.common.convention.service.Lifecycle;
+import cn.coderule.common.lang.type.Pair;
 import cn.coderule.common.util.lang.string.StringUtil;
 import com.wolfmq.common.domain.offset.checkpoint.store.CheckpointStore;
 import com.wolfmq.common.domain.offset.utils.KeyUtils;
 import java.util.Arrays;
+import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ConcurrentMap;
 import java.util.concurrent.atomic.AtomicLong;
@@ -66,9 +68,9 @@ public class QueueOffsetManager implements Lifecycle {
      * per-shard minimum of all queues' commit offsets;
      * shards that no queue has recorded come back as Long.MAX_VALUE
      */
-    public long[] getMinCommitOffsets() {
-        long[] minimums = new long[shardNumber];
-        Arrays.fill(minimums, Long.MAX_VALUE);
+    public Long[] getMinCommitOffsets() {
+        Long[] minimums = new Long[shardNumber];
+        Arrays.fill(minimums, null);
 
         for (QueueOffset queueOffset : queueMap.values()) {
             AtomicLong[] commitOffsets = queueOffset.getCommitOffsets();
@@ -76,6 +78,11 @@ public class QueueOffsetManager implements Lifecycle {
             for (int shardId = 0; shardId < shardNumber; shardId++) {
                 AtomicLong commitOffset = commitOffsets[shardId];
                 if (null == commitOffset) {
+                    continue;
+                }
+
+                if (null == minimums[shardId]) {
+                    minimums[shardId] = commitOffset.get();
                     continue;
                 }
 
@@ -106,16 +113,19 @@ public class QueueOffsetManager implements Lifecycle {
         checkpoint.saveQueueSnapshot(topic, queueId, snapshot);
     }
 
-    public void loadSnapshot(String topic, int queueId) {
-        String snapshot = checkpoint.getQueueSnapshot(topic, queueId);
+    @Override
+    public void initialize() throws Exception {
+        Map<String, String> map = checkpoint.getQueueSnapshotMap();
+        for (Map.Entry<String, String> entry : map.entrySet()) {
+            String snapshot = entry.getValue();
+            if (StringUtil.isBlank(snapshot)) {
+                continue;
+            }
 
-        String key = KeyUtils.buildQueueKey(topic, queueId);
-        QueueOffset queueOffset = queueMap.computeIfAbsent(
-            key, _ -> new QueueOffset(shardNumber)
-        );
-
-        if (StringUtil.notBlank(snapshot)) {
-            queueOffset.restoreFrom(snapshot);
+            QueueOffset queueOffset = queueMap.get(entry.getKey());
+            if (null != queueOffset) {
+                queueOffset.restoreFrom(snapshot);
+            }
         }
     }
 
