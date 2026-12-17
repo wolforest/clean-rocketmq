@@ -11,7 +11,8 @@ import com.wolfmq.common.domain.offset.QueueProgress;
 import com.wolfmq.common.domain.offset.DefaultQueueProgress;
 import com.wolfmq.common.domain.offset.commitlog.OffsetCodec;
 import com.wolfmq.common.domain.offset.checkpoint.store.FileCheckpointStore;
-import com.wolfmq.common.domain.offset.consumequeue.QueueOffsetAssigner;
+import com.wolfmq.common.domain.offset.consumequeue.QueueOffsetManager;
+import com.wolfmq.common.domain.offset.index.IndexOffsetManager;
 import com.wolfmq.common.domain.messagequeue.dto.EnqueueFuture;
 import com.wolfmq.common.foundation.mmap.MappedFileQueue;
 import com.wolfmq.common.testing.ConfigMock;
@@ -468,13 +469,14 @@ public class CommitLogManagerBenchmark {
 
     private static QueueProgress createQueueProgress(String baseDir, int maxSharding) {
         OffsetCodec offsetCodec = new OffsetCodec(maxSharding);
-        QueueOffsetAssigner assigner = new QueueOffsetAssigner(
-            new FileCheckpointStore(baseDir + "/checkpoint")
+        QueueOffsetManager assigner = new QueueOffsetManager(
+            new FileCheckpointStore(ConfigMock.createStoreConfig(baseDir + "/checkpoint"))
         );
         return new DefaultQueueProgress(
-            new FileCheckpointStore(baseDir + "/checkpoint"),
+            new FileCheckpointStore(ConfigMock.createStoreConfig(baseDir + "/checkpoint")),
             offsetCodec,
-            assigner
+            assigner,
+            new IndexOffsetManager(new FileCheckpointStore(ConfigMock.createStoreConfig(baseDir + "/checkpoint")), maxSharding)
         );
     }
 

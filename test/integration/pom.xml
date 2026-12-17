@@ -49,12 +49,19 @@
                 <groupId>org.apache.maven.plugins</groupId>
                 <artifactId>maven-surefire-plugin</artifactId>
                 <configuration>
-                    <!-- 集成测试依赖运行中的 broker（127.0.0.1:8081），默认不执行；
-                         显式运行：mvn test -pl test/integration -Dtest=*Test
+                    <!-- 这里的用例在进程内启动 store / broker（临时目录 + 随机端口，不依赖外部集群），
+                         每个启动约几十秒，因此默认不执行；
+                         显式运行（-am 保证反应堆内解析到最新代码）：
+                           mvn -pl test/integration -am test \
+                               -Dtest='*WiringTest,*RoundTripTest' \
+                               -Dsurefire.failIfNoSpecifiedTests=false
+                         类名后缀在全仓库唯一，-Dtest 不会误跑上游模块的用例；
                          （-Dtest 优先于 includes，因此不受下面的排除影响） -->
                     <includes>
                         <include>**/NoTests.java</include>
                     </includes>
+                    <!-- 启动卡死时的兜底，不让 CI/本地构建无限挂起 -->
+                    <forkedProcessTimeoutInSeconds>600</forkedProcessTimeoutInSeconds>
                 </configuration>
             </plugin>
         </plugins>

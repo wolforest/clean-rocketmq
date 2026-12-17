@@ -1,6 +1,6 @@
 package com.wolfmq.registry.processor;
 
-import cn.coderule.common.util.encrypt.HashUtil;
+import cn.coderule.common.util.hash.HashUtil;
 import cn.coderule.common.util.lang.collection.CollectionUtil;
 import com.wolfmq.common.config.server.RegistryConfig;
 import com.wolfmq.common.foundation.constant.MQConstants;

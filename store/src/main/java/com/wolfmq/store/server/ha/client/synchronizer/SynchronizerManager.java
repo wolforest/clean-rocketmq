@@ -1,7 +1,7 @@
 package com.wolfmq.store.server.ha.client.synchronizer;
 
 import cn.coderule.common.convention.service.Lifecycle;
-import com.wolfmq.common.server.store.StoreScheduler;
+import com.wolfmq.common.server.ServerScheduler;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.concurrent.TimeUnit;
@@ -9,10 +9,10 @@ import java.util.concurrent.TimeUnit;
 public class SynchronizerManager implements Lifecycle, Synchronizer {
     private final List<Synchronizer> synchronizerList;
 
-    private final StoreScheduler storeScheduler;
+    private final ServerScheduler serverScheduler;
 
-    public SynchronizerManager(StoreScheduler storeScheduler) {
-        this.storeScheduler = storeScheduler;
+    public SynchronizerManager(ServerScheduler serverScheduler) {
+        this.serverScheduler = serverScheduler;
         this.synchronizerList = new ArrayList<>();
     }
 
@@ -23,7 +23,7 @@ public class SynchronizerManager implements Lifecycle, Synchronizer {
 
     @Override
     public void start() throws Exception {
-        storeScheduler.scheduleAtFixedRate(
+        serverScheduler.scheduleAtFixedRate(
             this::sync,
             10_000,
             3_000,

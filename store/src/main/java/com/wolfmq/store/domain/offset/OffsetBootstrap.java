@@ -9,9 +9,10 @@ import com.wolfmq.common.domain.offset.DefaultQueueProgress;
 import com.wolfmq.common.domain.offset.QueueProgress;
 import com.wolfmq.common.domain.offset.checkpoint.CheckpointManager;
 import com.wolfmq.common.domain.offset.commitlog.OffsetCodec;
-import com.wolfmq.common.domain.offset.consumequeue.QueueOffsetAssigner;
+import com.wolfmq.common.domain.offset.consumequeue.QueueOffsetManager;
+import com.wolfmq.common.domain.offset.index.IndexOffsetManager;
 import com.wolfmq.common.domain.offset.consumer.DefaultConsumerOffsetService;
-import com.wolfmq.common.server.store.StoreScheduler;
+import com.wolfmq.common.server.ServerScheduler;
 import com.wolfmq.common.server.store.StoreState;
 import com.wolfmq.common.server.store.api.ConsumeOffsetStore;
 import com.wolfmq.store.api.ConsumeOffsetStoreImpl;
@@ -20,7 +21,7 @@ public class OffsetBootstrap implements Lifecycle {
     private final ApplicationContext context;
     private final StoreConfig storeConfig;
     private final CheckpointManager checkpointManager;
-    private final QueueOffsetAssigner queueOffsetAssigner;
+    private final QueueOffsetManager queueOffsetManager;
 
     private ConsumerOffsetService offsetService;
 
@@ -30,18 +31,19 @@ public class OffsetBootstrap implements Lifecycle {
 
         checkpointManager = new CheckpointManager(
             storeConfig,
-            context.getBean(StoreScheduler.class)
+            context.getBean(ServerScheduler.class)
         );
 
-        queueOffsetAssigner = new QueueOffsetAssigner(
-            checkpointManager.getCheckpointStore()
+        queueOffsetManager = new QueueOffsetManager(
+            checkpointManager.getCheckpointStore(),
+            storeConfig.getCommit().getShardingNumber()
         );
     }
 
     @Override
     public void initialize() throws Exception {
         checkpointManager.initialize();
-        queueOffsetAssigner.initialize();
+        queueOffsetManager.initialize();
 
         registerQueueProgress();
 
@@ -52,13 +54,13 @@ public class OffsetBootstrap implements Lifecycle {
     @Override
     public void start() throws Exception {
         checkpointManager.start();
-        queueOffsetAssigner.start();
+        queueOffsetManager.start();
     }
 
     @Override
     public void shutdown() throws Exception {
         checkpointManager.shutdown();
-        queueOffsetAssigner.shutdown();
+        queueOffsetManager.shutdown();
         offsetService.store();
     }
 
@@ -76,10 +78,16 @@ public class OffsetBootstrap implements Lifecycle {
         int maxNumber = storeConfig.getCommit().getMaxShardingNumber();
         OffsetCodec offsetCodec = new OffsetCodec(maxNumber);
 
+        IndexOffsetManager indexOffsetManager = new IndexOffsetManager(
+            checkpointManager.getCheckpointStore(),
+            storeConfig.getCommit().getShardingNumber()
+        );
+
         DefaultQueueProgress queueProgress = new DefaultQueueProgress(
             checkpointManager.getCheckpointStore(),
             offsetCodec,
-            queueOffsetAssigner
+            queueOffsetManager,
+            indexOffsetManager
         );
 
         StoreState storeState = context.getBean(StoreState.class);

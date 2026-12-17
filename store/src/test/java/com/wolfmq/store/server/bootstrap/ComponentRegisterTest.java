@@ -1,6 +1,6 @@
 package com.wolfmq.store.server.bootstrap;
 
-import com.wolfmq.common.server.store.StoreScheduler;
+import com.wolfmq.common.server.ServerScheduler;
 
 import com.wolfmq.common.domain.offset.checkpoint.bakeup.CheckPoint;
 
@@ -73,6 +73,6 @@ class ComponentRegisterTest {
 
         new ComponentRegister(context).register();
 
-        assertNotNull(context.getBean(StoreScheduler.class));
+        assertNotNull(context.getBean(ServerScheduler.class));
     }
 }

@@ -32,6 +32,18 @@
             <artifactId>wolfmq-broker</artifactId>
         </dependency>
 
+        <!-- module rules also cover registry, which broker and store do not pull in -->
+        <dependency>
+            <groupId>com.wolfmq</groupId>
+            <artifactId>wolfmq-registry</artifactId>
+        </dependency>
+
+        <!-- version managed by wolf-utils-dependencies; needs 1.4.1+ to read Java 25 class files -->
+        <dependency>
+            <groupId>com.tngtech.archunit</groupId>
+            <artifactId>archunit</artifactId>
+        </dependency>
+
         <dependency>
             <groupId>org.junit.jupiter</groupId>
             <artifactId>junit-jupiter</artifactId>
@@ -49,12 +61,11 @@
                 <groupId>org.apache.maven.plugins</groupId>
                 <artifactId>maven-surefire-plugin</artifactId>
                 <configuration>
-                    <!-- 架构测试（如 ArchUnit）当前为空；预留排除位，避免将来
-                         环境依赖用例在默认构建中执行；
-                         显式运行：mvn test -pl test/architecture -Dtest=*Test
-                         （-Dtest 优先于 includes，因此不受下面的排除影响） -->
+                    <!-- 依赖方向规则读 class 文件、无环境依赖、秒级完成，随默认构建执行；
+                         规则与已知违规清单见 README.md。
+                         显式运行：mvn test -pl test/architecture -am test -Dtest='*DependencyTest' -->
                     <includes>
-                        <include>**/NoTests.java</include>
+                        <include>**/*DependencyTest.java</include>
                     </includes>
                 </configuration>
             </plugin>
