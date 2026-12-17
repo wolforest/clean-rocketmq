@@ -1,12 +1,16 @@
 package com.wolfmq.common.domain.offset.checkpoint.store;
 
+import com.wolfmq.common.config.server.StoreConfig;
 import com.wolfmq.common.domain.offset.checkpoint.CheckpointService;
-import java.util.Map;
 import lombok.Data;
 
 @Data
 public class RocksdbCheckpointStore implements CheckpointService, CheckpointStore {
-    private MemoryCheckpointStore memoryStore = new MemoryCheckpointStore();
+    private final MemoryCheckpointStore memoryStore;
+
+    public RocksdbCheckpointStore(StoreConfig storeConfig) {
+        this.memoryStore = new MemoryCheckpointStore(storeConfig);
+    }
 
     @Override
     public void updateCommitOffset(int shardId, long commitOffset) {
@@ -39,11 +43,6 @@ public class RocksdbCheckpointStore implements CheckpointService, CheckpointStor
     }
 
     @Override
-    public void updateMasterOffsets(Map<Integer, Long> offsetMap) {
-        memoryStore.updateMasterOffsets(offsetMap);
-    }
-
-    @Override
     public void updateIndexedOffset(int shardId, long indexOffset) {
         memoryStore.updateIndexedOffset(shardId, indexOffset);
     }
@@ -54,28 +53,13 @@ public class RocksdbCheckpointStore implements CheckpointService, CheckpointStor
     }
 
     @Override
-    public Map<String, Long> getQueueOffsetMap() {
-        return memoryStore.getQueueOffsetMap();
+    public String getQueueSnapshot(String topic, int queueId) {
+        return memoryStore.getQueueSnapshot(topic, queueId);
     }
 
     @Override
-    public void updateQueueOffset(String topic, int queueId, long queueOffset) {
-        memoryStore.updateQueueOffset(topic, queueId, queueOffset);
-    }
-
-    @Override
-    public Long getQueueOffset(String topic, int queueId) {
-        return memoryStore.getQueueOffset(topic, queueId);
-    }
-
-    @Override
-    public void updateQueueCommitOffset(String topic, int queueId, int shardId, long commitOffset) {
-        memoryStore.updateQueueCommitOffset(topic, queueId, shardId, commitOffset);
-    }
-
-    @Override
-    public Long getQueueCommitOffset(String topic, int queueId, int shardId) {
-        return memoryStore.getQueueCommitOffset(topic, queueId, shardId);
+    public void saveQueueSnapshot(String topic, int queueId, String snapshot) {
+        memoryStore.saveQueueSnapshot(topic, queueId, snapshot);
     }
 
     @Override
