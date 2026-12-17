@@ -5,7 +5,6 @@ import com.wolfmq.common.foundation.constant.MQConstants;
 import com.wolfmq.common.domain.meta.topic.utils.TopicValidator;
 
 public class NamespaceUtils {
-    public static final char NAMESPACE_SEPARATOR = '%';
     public static final String STRING_BLANK = "";
     public static final int RETRY_PREFIX_LENGTH = MQConstants.RETRY_GROUP_TOPIC_PREFIX.length();
     public static final int DLQ_PREFIX_LENGTH = MQConstants.DLQ_GROUP_TOPIC_PREFIX.length();
@@ -32,7 +31,7 @@ public class NamespaceUtils {
         }
 
         String resourceWithoutRetryAndDLQ = withOutRetryAndDLQ(resourceWithNamespace);
-        int index = resourceWithoutRetryAndDLQ.indexOf(NAMESPACE_SEPARATOR);
+        int index = resourceWithoutRetryAndDLQ.indexOf(MQConstants.NAMESPACE_SEPARATOR);
         if (index > 0) {
             String resourceWithoutNamespace = resourceWithoutRetryAndDLQ.substring(index + 1);
             return stringBuilder.append(resourceWithoutNamespace).toString();
@@ -58,7 +57,7 @@ public class NamespaceUtils {
         }
 
         String resourceWithoutRetryAndDLQ = withOutRetryAndDLQ(resourceWithNamespace);
-        if (resourceWithoutRetryAndDLQ.startsWith(namespace + NAMESPACE_SEPARATOR)) {
+        if (resourceWithoutRetryAndDLQ.startsWith(namespace + MQConstants.NAMESPACE_SEPARATOR)) {
             return withoutNamespace(resourceWithNamespace);
         }
 
@@ -85,7 +84,7 @@ public class NamespaceUtils {
             stringBuilder.append(MQConstants.DLQ_GROUP_TOPIC_PREFIX);
         }
 
-        return stringBuilder.append(namespace).append(NAMESPACE_SEPARATOR).append(resourceWithoutRetryAndDLQ).toString();
+        return stringBuilder.append(namespace).append(MQConstants.NAMESPACE_SEPARATOR).append(resourceWithoutRetryAndDLQ).toString();
     }
 
     public static boolean isAlreadyWithNamespace(String resource, String namespace) {
@@ -94,7 +93,7 @@ public class NamespaceUtils {
         }
 
         String resourceWithoutRetryAndDLQ = withOutRetryAndDLQ(resource);
-        return resourceWithoutRetryAndDLQ.startsWith(namespace + NAMESPACE_SEPARATOR);
+        return resourceWithoutRetryAndDLQ.startsWith(namespace + MQConstants.NAMESPACE_SEPARATOR);
     }
 
     public static String wrapNamespaceAndRetry(String namespace, String consumerGroup) {
@@ -110,7 +109,7 @@ public class NamespaceUtils {
             return STRING_BLANK;
         }
         String resourceWithoutRetryAndDLQ = withOutRetryAndDLQ(resource);
-        int index = resourceWithoutRetryAndDLQ.indexOf(NAMESPACE_SEPARATOR);
+        int index = resourceWithoutRetryAndDLQ.indexOf(MQConstants.NAMESPACE_SEPARATOR);
 
         return index > 0 ? resourceWithoutRetryAndDLQ.substring(0, index) : STRING_BLANK;
     }
