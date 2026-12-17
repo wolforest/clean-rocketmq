@@ -1,6 +1,6 @@
 package com.wolfmq.broker.domain.producer;
 
-import cn.coderule.common.util.encrypt.HashUtil;
+import cn.coderule.common.util.hash.HashUtil;
 import cn.coderule.common.util.lang.string.StringUtil;
 import com.wolfmq.broker.domain.meta.RouteService;
 import com.wolfmq.common.foundation.constant.code.BrokerExceptionCode;
