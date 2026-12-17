@@ -72,8 +72,8 @@ public class QueueOffsetManager implements Lifecycle {
 
         for (QueueOffset queueOffset : queueMap.values()) {
             AtomicLong[] commitOffsets = queueOffset.getCommitOffsets();
-            int length = Math.min(commitOffsets.length, shardNumber);
-            for (int shardId = 0; shardId < length; shardId++) {
+
+            for (int shardId = 0; shardId < shardNumber; shardId++) {
                 AtomicLong commitOffset = commitOffsets[shardId];
                 if (null == commitOffset) {
                     continue;
