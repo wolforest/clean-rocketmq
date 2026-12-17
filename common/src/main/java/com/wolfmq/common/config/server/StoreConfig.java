@@ -155,6 +155,8 @@ public class StoreConfig extends ServerIdentity {
 
     public void setRootDir(String rootDir) {
         this.rootDir = rootDir;
-        path.setRootPath(rootDir);
+        // StorePath.createDirectories() only runs in its constructor
+        // recreate for test env which changes rootDir
+        this.path = new StorePath(rootDir);
     }
 }
