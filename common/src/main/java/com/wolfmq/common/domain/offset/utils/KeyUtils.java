@@ -1,17 +1,18 @@
 package com.wolfmq.common.domain.offset.utils;
 
+import com.wolfmq.common.foundation.constant.MQConstants;
+
 public class KeyUtils {
-    private static final String KEY_SEPARATOR = "@";
 
     public static String buildQueueKey(String topic, int queueId) {
         return topic
-            + KEY_SEPARATOR
+            + MQConstants.KEY_SEPARATOR
             + queueId;
     }
 
     public static String buildQueueShardKey(String topic, int queueId, int shardId) {
         return buildQueueKey(topic, queueId)
-            + KEY_SEPARATOR
+            + MQConstants.KEY_SEPARATOR
             + shardId;
     }
 
