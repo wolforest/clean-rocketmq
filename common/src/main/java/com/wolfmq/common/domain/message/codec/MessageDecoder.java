@@ -1,6 +1,6 @@
 package com.wolfmq.common.domain.message.codec;
 
-import cn.coderule.common.util.encrypt.HashUtil;
+import cn.coderule.common.util.hash.HashUtil;
 import cn.coderule.common.util.lang.string.StringUtil;
 import com.wolfmq.common.domain.message.MessageBO;
 import com.wolfmq.common.domain.message.enums.MessageStatus;
