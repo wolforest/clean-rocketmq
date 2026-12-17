@@ -1,11 +1,10 @@
 package com.wolfmq.common.domain.offset.checkpoint.store;
 
 import cn.coderule.common.util.io.FileUtil;
-import cn.coderule.common.util.lang.string.JSONUtil;
 import cn.coderule.common.util.lang.string.StringUtil;
+import com.wolfmq.common.config.server.StoreConfig;
 import com.wolfmq.common.domain.offset.checkpoint.CheckpointService;
 import java.io.File;
-import java.util.Map;
 import lombok.Data;
 import lombok.extern.slf4j.Slf4j;
 
@@ -14,11 +13,15 @@ import lombok.extern.slf4j.Slf4j;
 public class FileCheckpointStore implements CheckpointService, CheckpointStore {
     private static final String CHECKPOINT_FILE = "checkpoint.json";
 
+    private final StoreConfig storeConfig;
     private final String storePath;
-    private MemoryCheckpointStore memoryStore = new MemoryCheckpointStore();
+    private MemoryCheckpointStore memoryStore;
 
-    public FileCheckpointStore(String storePath) {
-        this.storePath = storePath;
+    public FileCheckpointStore(StoreConfig storeConfig) {
+        this.storeConfig = storeConfig;
+        this.storePath = storeConfig.getPath().getCheckpointPath();
+
+        this.memoryStore = new MemoryCheckpointStore(storeConfig);
     }
 
     @Override
@@ -52,11 +55,6 @@ public class FileCheckpointStore implements CheckpointService, CheckpointStore {
     }
 
     @Override
-    public void updateMasterOffsets(Map<Integer, Long> offsetMap) {
-        memoryStore.updateMasterOffsets(offsetMap);
-    }
-
-    @Override
     public void updateIndexedOffset(int shardId, long indexOffset) {
         memoryStore.updateIndexedOffset(shardId, indexOffset);
     }
@@ -67,28 +65,13 @@ public class FileCheckpointStore implements CheckpointService, CheckpointStore {
     }
 
     @Override
-    public Map<String, Long> getQueueOffsetMap() {
-        return memoryStore.getQueueOffsetMap();
+    public String getQueueSnapshot(String topic, int queueId) {
+        return "";
     }
 
     @Override
-    public void updateQueueOffset(String topic, int queueId, long queueOffset) {
-        memoryStore.updateQueueOffset(topic, queueId, queueOffset);
-    }
+    public void saveQueueSnapshot(String topic, int queueId, String snapshot) {
 
-    @Override
-    public Long getQueueOffset(String topic, int queueId) {
-        return memoryStore.getQueueOffset(topic, queueId);
-    }
-
-    @Override
-    public void updateQueueCommitOffset(String topic, int queueId, int shardId, long commitOffset) {
-        memoryStore.updateQueueCommitOffset(topic, queueId, shardId, commitOffset);
-    }
-
-    @Override
-    public Long getQueueCommitOffset(String topic, int queueId, int shardId) {
-        return memoryStore.getQueueCommitOffset(topic, queueId, shardId);
     }
 
     @Override
@@ -107,10 +90,7 @@ public class FileCheckpointStore implements CheckpointService, CheckpointStore {
             return;
         }
 
-        MemoryCheckpointStore loaded = JSONUtil.parse(data, MemoryCheckpointStore.class);
-        if (loaded != null) {
-            memoryStore = loaded;
-        }
+        memoryStore.deserialize(data);
     }
 
     @Override
@@ -121,7 +101,7 @@ public class FileCheckpointStore implements CheckpointService, CheckpointStore {
             return;
         }
 
-        String data = JSONUtil.toJSONString(memoryStore);
+        String data = memoryStore.serialize();
         FileUtil.stringToFile(data, path);
     }
 
