@@ -14,9 +14,10 @@ public class ConsumeQueueConfig implements Serializable {
     // fileSize = unitNum * unitSize
     private int fileSize = 300_000 * 20;
 
+    private int flushRetryTimes = 3;
     private int minFlushPages = 2;
     private int flushInterval = 1000;
-    private int flushAllInterval = 1000 * 60;
+    private int flushAllInterval = 10_000;
 
     private int maxEnqueueRetry = 30;
 
