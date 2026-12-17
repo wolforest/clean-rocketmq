@@ -3,8 +3,6 @@ package com.wolfmq.common.domain.offset.checkpoint;
 import java.util.Map;
 
 public interface CheckpointService {
-    Map<String, Long> getQueueOffsetMap();
-
     void updateCommitOffset(int shardId, long commitOffset);
 
     Long getCommitOffset(int shardId);
@@ -17,17 +15,12 @@ public interface CheckpointService {
 
     Long getMasterOffset(int shardId);
 
-    void updateMasterOffsets(Map<Integer, Long> offsetMap);
-
     void updateIndexedOffset(int shardId, long indexOffset);
 
     Long getIndexedOffset(int shardId);
 
-    void updateQueueOffset(String topic, int queueId, long queueOffset);
+    String getQueueSnapshot(String topic, int queueId);
 
-    Long getQueueOffset(String topic, int queueId);
+    void saveQueueSnapshot(String topic, int queueId, String snapshot);
 
-    void updateQueueCommitOffset(String topic, int queueId, int shardId, long commitOffset);
-
-    Long getQueueCommitOffset(String topic, int queueId, int shardId);
 }
