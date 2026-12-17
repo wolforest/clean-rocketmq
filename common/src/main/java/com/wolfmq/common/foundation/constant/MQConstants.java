@@ -61,8 +61,12 @@ public class MQConstants {
     public static final String LOGICAL_QUEUE_MOCK_BROKER_NAME_NOT_EXIST = "__syslo__none__";
 
 
-
-
+    /* separator */
+    public static final String KEY_SEPARATOR = "@";
+    public static final String KV_SEPARATOR = ":";
+    public static final String ARRAY_SEPARATOR = ",";
+    public static final String GROUP_SEPARATOR = ";";
+    public static final char NAMESPACE_SEPARATOR = '%';
 
     public static String getRetryTopic(final String consumerGroup) {
         return RETRY_GROUP_TOPIC_PREFIX + consumerGroup;
