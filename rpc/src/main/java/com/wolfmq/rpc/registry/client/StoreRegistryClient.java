@@ -1,6 +1,6 @@
 package com.wolfmq.rpc.registry.client;
 
-import cn.coderule.common.util.encrypt.HashUtil;
+import cn.coderule.common.util.hash.HashUtil;
 import cn.coderule.common.util.lang.collection.CollectionUtil;
 import com.wolfmq.common.foundation.exception.RpcException;
 import com.wolfmq.common.domain.meta.DataVersion;
