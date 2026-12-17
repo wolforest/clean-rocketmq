@@ -1,6 +1,6 @@
 package com.wolfmq.common.domain.message;
 
-import cn.coderule.common.util.encrypt.HashUtil;
+import cn.coderule.common.util.hash.HashUtil;
 import cn.coderule.common.util.lang.collection.MapUtil;
 import com.wolfmq.common.foundation.constant.MQConstants;
 import com.wolfmq.common.domain.message.enums.MessageStatus;
