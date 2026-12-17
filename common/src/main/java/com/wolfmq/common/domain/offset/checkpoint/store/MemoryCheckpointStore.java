@@ -1,99 +1,179 @@
 package com.wolfmq.common.domain.offset.checkpoint.store;
 
+import cn.coderule.common.util.lang.string.JSONUtil;
+import cn.coderule.common.util.lang.string.StringUtil;
+import com.wolfmq.common.config.server.StoreConfig;
 import com.wolfmq.common.domain.offset.checkpoint.CheckpointService;
 import com.wolfmq.common.domain.offset.utils.KeyUtils;
-import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ConcurrentMap;
+import java.util.concurrent.atomic.LongAccumulator;
 import lombok.Data;
 
 @Data
 public class MemoryCheckpointStore implements CheckpointService {
-    private final ConcurrentMap<Integer, Long> masterOffsetMap = new ConcurrentHashMap<>();
-    private final ConcurrentMap<Integer, Long> commitOffsetMap = new ConcurrentHashMap<>();
-    private final ConcurrentMap<Integer, Long> dispatchedOffsetMap = new ConcurrentHashMap<>();
-    private final ConcurrentMap<Integer, Long> indexedOffsetMap = new ConcurrentHashMap<>();
+    private final int shardNumber;
+    private final StoreConfig storeConfig;
 
-    // topicName@queueId@shardId -> commitOffset
-    private final Map<String, Long> queueCommitOffsetMap = new ConcurrentHashMap<>();
+    private final LongAccumulator[] masterOffsets;
+    private final LongAccumulator[] commitOffsets;
+    private final LongAccumulator[] dispatchedOffsets;
+    private final LongAccumulator[] indexedOffsets;
 
-    // topicName@queueId -> queueOffset
-    private final Map<String, Long> queueOffsetMap = new ConcurrentHashMap<>();
+    /**
+     * topicName@queueId -> snapshot
+     * snapshot = queueOffset:shard1CommitOffset:shard2CommitOffset:...
+     */
+    private final ConcurrentMap<String, String> queueSnapshotMap;
+
+    public MemoryCheckpointStore(StoreConfig storeConfig) {
+        this.storeConfig = storeConfig;
+        this.shardNumber = storeConfig.getCommit().getShardingNumber();
+
+        masterOffsets = newAccumulators();
+        commitOffsets = newAccumulators();
+        dispatchedOffsets = newAccumulators();
+        indexedOffsets = newAccumulators();
+
+        queueSnapshotMap = new ConcurrentHashMap<>(1024);
+    }
 
     @Override
     public void updateCommitOffset(int shardId, long commitOffset) {
-        commitOffsetMap.merge(shardId, commitOffset, Math::max);
+        commitOffsets[shardId].accumulate(commitOffset);
     }
 
     @Override
     public Long getCommitOffset(int shardId) {
-        return commitOffsetMap.get(shardId);
+        return commitOffsets[shardId].get();
     }
 
     @Override
     public void updateDispatchedOffset(int shardId, long commitOffset) {
-        dispatchedOffsetMap.merge(shardId, commitOffset, Math::max);
+        dispatchedOffsets[shardId].accumulate(commitOffset);
     }
 
     @Override
     public Long getDispatchedOffset(int shardId) {
-        return dispatchedOffsetMap.get(shardId);
+        return dispatchedOffsets[shardId].get();
     }
 
     @Override
     public void updateMasterOffset(int shardId, long commitOffset) {
-        masterOffsetMap.merge(shardId, commitOffset, Math::max);
+        masterOffsets[shardId].accumulate(commitOffset);
     }
 
     @Override
     public Long getMasterOffset(int shardId) {
-        return masterOffsetMap.get(shardId);
-    }
-
-    @Override
-    public void updateMasterOffsets(Map<Integer, Long> offsetMap) {
-        masterOffsetMap.putAll(offsetMap);
+        return masterOffsets[shardId].get();
     }
 
     @Override
     public void updateIndexedOffset(int shardId, long indexOffset) {
-        indexedOffsetMap.merge(shardId, indexOffset, Math::max);
+        indexedOffsets[shardId].accumulate(indexOffset);
     }
 
     @Override
     public Long getIndexedOffset(int shardId) {
-        return indexedOffsetMap.get(shardId);
+        return indexedOffsets[shardId].get();
     }
 
     @Override
-    public void updateQueueOffset(String topic, int queueId, long queueOffset) {
-        queueOffsetMap.merge(
-            KeyUtils.buildQueueKey(topic, queueId),
-            queueOffset,
-            Math::max
-        );
-    }
-
-    @Override
-    public Long getQueueOffset(String topic, int queueId) {
-        return queueOffsetMap.get(
+    public String getQueueSnapshot(String topic, int queueId) {
+        return queueSnapshotMap.get(
             KeyUtils.buildQueueKey(topic, queueId)
         );
     }
 
     @Override
-    public void updateQueueCommitOffset(String topic, int queueId, int shardId, long commitOffset) {
-        queueCommitOffsetMap.merge(
-            KeyUtils.buildQueueShardKey(topic, queueId, shardId),
-            commitOffset,
-            Math::max
+    public void saveQueueSnapshot(String topic, int queueId, String snapshot) {
+        queueSnapshotMap.put(
+            KeyUtils.buildQueueKey(topic, queueId),
+            snapshot
         );
     }
 
-    @Override
-    public Long getQueueCommitOffset(String topic, int queueId, int shardId) {
-        return queueCommitOffsetMap.get(
-            KeyUtils.buildQueueShardKey(topic, queueId, shardId)
-        );
+    /**
+     * JSON form for persistence (narrow CheckpointRecord format).
+     * the live shape must never hit the JSON mapper directly:
+     * Jackson reads LongAccumulator.getThenReset as a property,
+     * which is destructive and unparseable on the way back
+     */
+    public String serialize() {
+        CheckpointRecord record = new CheckpointRecord();
+        record.setShardOffsets(exportShardOffsets());
+        record.setQueueSnapshotMap(queueSnapshotMap);
+
+        return JSONUtil.toJSONString(record);
+    }
+
+    public void deserialize(String data) {
+        if (StringUtil.isBlank(data)) {
+            return;
+        }
+
+        CheckpointRecord record = JSONUtil.parse(data, CheckpointRecord.class);
+        if (null == record) {
+            return;
+        }
+
+        importShardOffsets(record.getShardOffsets());
+        if (null != record.getQueueSnapshotMap()) {
+            queueSnapshotMap.putAll(record.getQueueSnapshotMap());
+        }
+    }
+
+    /**
+     * JSON-friendly view for persistence: values in shard order,
+     * [master, commit, dispatched, indexed]; long accumulators serialize
+     * destructively (Jackson reads getThenReset as a property), so the
+     * runtime shape must never hit the JSON mapper directly
+     */
+    public long[][] exportShardOffsets() {
+        return new long[][] {
+            toValues(masterOffsets),
+            toValues(commitOffsets),
+            toValues(dispatchedOffsets),
+            toValues(indexedOffsets)
+        };
+    }
+
+    public void importShardOffsets(long[][] values) {
+        if (null == values || values.length != 4) {
+            return;
+        }
+
+        importValues(masterOffsets, values[0]);
+        importValues(commitOffsets, values[1]);
+        importValues(dispatchedOffsets, values[2]);
+        importValues(indexedOffsets, values[3]);
+    }
+
+    private long[] toValues(LongAccumulator[] accumulators) {
+        long[] values = new long[accumulators.length];
+        for (int i = 0; i < values.length; i++) {
+            values[i] = accumulators[i].get();
+        }
+        return values;
+    }
+
+    private void importValues(LongAccumulator[] accumulators, long[] values) {
+        if (null == values) {
+            return;
+        }
+
+        int length = Math.min(values.length, accumulators.length);
+        for (int i = 0; i < length; i++) {
+            accumulators[i].reset();
+            accumulators[i].accumulate(values[i]);
+        }
+    }
+
+    private LongAccumulator[] newAccumulators() {
+        LongAccumulator[] accumulators = new LongAccumulator[shardNumber];
+        for (int i = 0; i < shardNumber; i++) {
+            accumulators[i] = new LongAccumulator(Long::max, 0);
+        }
+        return accumulators;
     }
 }
