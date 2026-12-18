@@ -111,8 +111,9 @@ public class CommitLogRecoveryTest {
 
         recovery.recover();
 
-        // scan path: the trusting branch must not position anything
-        verify(mappedFile, never()).setInsertPosition(anyInt());
+        // scan path: the scanned position is written and no file is trusted as-is
+        verify(commitLog).select(960L);
+        verify(mappedFile).setInsertPosition(960);
         verify(mappedFileQueue).removeMappedFiles(anyList());
     }
 
