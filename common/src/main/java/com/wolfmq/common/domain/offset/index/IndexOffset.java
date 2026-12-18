@@ -55,7 +55,7 @@ public class IndexOffset implements Serializable {
             return true;
         }
 
-        return commitOffset >= commitOffsets[shardId].get();
+        return commitOffset > commitOffsets[shardId].get();
     }
 
     public String getSnapshot() {
