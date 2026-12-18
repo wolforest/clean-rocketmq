@@ -1,6 +1,7 @@
 package com.wolfmq.store.domain.consumequeue.service;
 
 import com.wolfmq.common.config.store.ConsumeQueueConfig;
+import com.wolfmq.common.domain.offset.QueueProgress;
 import com.wolfmq.store.domain.consumequeue.file.ConsumeQueueFlusher;
 import com.wolfmq.store.domain.consumequeue.file.FileConsumeQueue;
 import org.junit.jupiter.api.BeforeEach;
@@ -17,7 +18,7 @@ public class ConsumeQueueFlusherTest {
     @BeforeEach
     void setUp() {
         config = new ConsumeQueueConfig();
-        flusher = new ConsumeQueueFlusher(config);
+        flusher = new ConsumeQueueFlusher(config, mock(QueueProgress.class));
     }
 
     @Test
