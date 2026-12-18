@@ -36,7 +36,7 @@ class IndexBootstrapTest {
         storeConfig.setIndex(new IndexConfig());
 
         context.register(storeConfig);
-        CommitHandlerManager handlerManager = new CommitHandlerManager(mock(QueueProgress.class));
+        CommitHandlerManager handlerManager = new CommitHandlerManager();
         context.register(handlerManager);
 
         IndexBootstrap bootstrap = new IndexBootstrap(context);
