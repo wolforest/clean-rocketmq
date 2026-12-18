@@ -182,7 +182,7 @@ class CommitListenerIntegrationTest extends BaseCommitListenerIntegrationTest {
     @Test
     void testShutdownPersistsDispatchedOffset() throws Exception {
         QueueProgress progress = context.getBean(QueueProgress.class);
-        assertNull(progress.getDispatchedOffset(0), "initial dispatchedOffset should be null");
+        assertEquals(0L, progress.getDispatchedOffset(0), "dispatchedOffset defaults to 0 before any checkpoint");
 
         CommitListener dispatcher = createCommitDispatcher();
         dispatcher.setDispatchedOffset(500L);
