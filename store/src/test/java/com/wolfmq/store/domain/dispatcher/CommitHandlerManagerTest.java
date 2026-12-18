@@ -18,7 +18,7 @@ class CommitHandlerManagerTest {
 
     @BeforeEach
     void setUp() {
-        manager = new CommitHandlerManager(mock(QueueProgress.class));
+        manager = new CommitHandlerManager();
     }
 
     @Test
