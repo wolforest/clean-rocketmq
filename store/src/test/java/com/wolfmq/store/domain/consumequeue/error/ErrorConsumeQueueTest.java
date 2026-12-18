@@ -5,7 +5,6 @@ import com.wolfmq.common.domain.consumequeue.QueueUnit;
 import org.junit.jupiter.api.Test;
 
 import java.util.List;
-import java.util.Map;
 
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -69,13 +68,7 @@ public class ErrorConsumeQueueTest {
         assertEquals(0, ErrorConsumeQueue.INSTANCE.getMinOffset());
         assertEquals(0, ErrorConsumeQueue.INSTANCE.getMaxOffset());
         assertEquals(0, ErrorConsumeQueue.INSTANCE.rollToOffset(100));
-        assertEquals(0, ErrorConsumeQueue.INSTANCE.increaseOffset());
-    }
-
-    @Test
-    void testSetOffsetMethodsDoNotThrow() {
-        assertDoesNotThrow(() -> ErrorConsumeQueue.INSTANCE.setMinOffset(100));
-        assertDoesNotThrow(() -> ErrorConsumeQueue.INSTANCE.setMaxOffset(200));
+        assertEquals(0, ErrorConsumeQueue.INSTANCE.assignOffset());
     }
 
     @Test
