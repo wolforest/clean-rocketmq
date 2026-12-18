@@ -40,7 +40,7 @@ class DispatchManagerTest {
             when(commitLogManager.selectByShard(i)).thenReturn(mockLog);
         }
 
-        handlerManager = new CommitHandlerManager(queueProgress);
+        handlerManager = new CommitHandlerManager();
     }
 
     @Test
