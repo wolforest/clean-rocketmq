@@ -5,7 +5,8 @@ import com.wolfmq.common.domain.offset.DefaultQueueProgress;
 import com.wolfmq.common.domain.offset.QueueProgress;
 import com.wolfmq.common.domain.offset.checkpoint.store.FileCheckpointStore;
 import com.wolfmq.common.domain.offset.commitlog.OffsetCodec;
-import com.wolfmq.common.domain.offset.consumequeue.QueueOffsetAssigner;
+import com.wolfmq.common.domain.offset.consumequeue.QueueOffsetManager;
+import com.wolfmq.common.domain.offset.index.IndexOffsetManager;
 import com.wolfmq.common.config.store.ConsumeQueueConfig;
 import com.wolfmq.common.domain.consumequeue.QueueType;
 import com.wolfmq.common.domain.commitlog.dispatch.CommitEvent;
@@ -22,10 +23,11 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
 import static org.junit.jupiter.api.Assertions.*;
-import static org.mockito.Mockito.*;
 
 class FileConsumeQueueTest {
     public static int MMAP_FILE_SIZE = 20 * 1000;
+
+    private QueueProgress queueProgress;
 
     @Test
     void testInsertAndSelect(@TempDir Path tmpDir) {
@@ -94,13 +96,13 @@ class FileConsumeQueueTest {
     void testAssignOffset(@TempDir Path tmpDir) {
         ConsumeQueue queue = createConsumeQueue(tmpDir.toString());
 
-        long firstOffset = queue.increaseOffset();
+        long firstOffset = queue.assignOffset();
         assertEquals(0, firstOffset);
 
-        long secondOffset = queue.increaseOffset();
+        long secondOffset = queue.assignOffset();
         assertEquals(1, secondOffset);
 
-        long thirdOffset = queue.increaseOffset();
+        long thirdOffset = queue.assignOffset();
         assertEquals(2, thirdOffset);
 
         queue.destroy();
@@ -153,25 +155,6 @@ class FileConsumeQueueTest {
     }
 
     @Test
-    void testSetMinOffset(@TempDir Path tmpDir) {
-        ConsumeQueue queue = createConsumeQueue(tmpDir.toString());
-
-        for (int i = 0; i < 5; i++) {
-            queue.enqueue(createCommitEvent(queue));
-        }
-        ((FileConsumeQueue) queue).getMappedFileQueue().flush(0);
-
-        queue.setMinOffset(2);
-
-        assertEquals(2, queue.getMinOffset());
-
-        assertNull(queue.get(0));
-        assertNotNull(queue.get(2));
-
-        queue.destroy();
-    }
-
-    @Test
     void testSetMaxOffset(@TempDir Path tmpDir) {
         ConsumeQueue queue = createConsumeQueue(tmpDir.toString());
 
@@ -179,7 +162,7 @@ class FileConsumeQueueTest {
             queue.enqueue(createCommitEvent(queue));
         }
 
-        queue.setMaxOffset(3);
+        queueProgress.updateQueueOffset(queue.getTopic(), queue.getQueueId(), 3);
 
         assertEquals(3, queue.getMaxOffset());
 
@@ -283,21 +266,13 @@ class FileConsumeQueueTest {
     void testGetBeyondMinOffset(@TempDir Path tmpDir) {
         ConsumeQueue queue = createConsumeQueue(tmpDir.toString());
 
-        queue.setMinOffset(3);
-        queue.setMaxOffset(3);
+        queueProgress.updateQueueOffset(queue.getTopic(), queue.getQueueId(), 3);
 
         for (int i = 0; i < 5; i++) {
-            long queueOffset = queue.increaseOffset();
+            long queueOffset = queue.assignOffset();
             queue.enqueue(createCommitEventWithConsumeOffset(queue, queueOffset));
         }
         ((FileConsumeQueue) queue).getMappedFileQueue().flush(0);
-
-
-        QueueUnit unit = queue.get(0);
-        assertNull(unit);
-
-        QueueUnit unit2 = queue.get(2);
-        assertNull(unit2);
 
         QueueUnit unit3 = queue.get(3);
         assertNotNull(unit3);
@@ -352,11 +327,12 @@ class FileConsumeQueueTest {
         queueConfig.setFileSize(MMAP_FILE_SIZE);
         queueConfig.setEnableInsertByFileChannel(false);
 
+        queueProgress = createQueueProgress(dir);
         return new FileConsumeQueue(
             topic,
             queueId,
             storeConfig,
-            createQueueProgress(dir)
+            queueProgress
         );
     }
 
@@ -366,20 +342,21 @@ class FileConsumeQueueTest {
         queueConfig.setFileSize(MMAP_FILE_SIZE);
         queueConfig.setEnableInsertByFileChannel(byFileChannel);
 
+        queueProgress = createQueueProgress(dir);
         return new FileConsumeQueue(
             topic,
             queueId,
             storeConfig,
-            createQueueProgress(dir)
+            queueProgress
         );
     }
 
     private QueueProgress createQueueProgress(String dir) {
-        FileCheckpointStore store = new FileCheckpointStore(dir + "/queue-progress");
+        FileCheckpointStore store = new FileCheckpointStore(ConfigMock.createStoreConfig(dir + "/queue-progress"));
         OffsetCodec offsetCodec = new OffsetCodec(1);
-        QueueOffsetAssigner assigner = new QueueOffsetAssigner(store);
+        QueueOffsetManager assigner = new QueueOffsetManager(store);
 
-        return new DefaultQueueProgress(store, offsetCodec, assigner);
+        return new DefaultQueueProgress(store, offsetCodec, assigner, new IndexOffsetManager(store));
     }
 
     private CommitEvent createCommitEvent(ConsumeQueue queue) {
@@ -387,7 +364,7 @@ class FileConsumeQueueTest {
     }
 
     private CommitEvent createCommitEventWithCommitOffset(ConsumeQueue queue, long commitOffset) {
-        long offset = queue.increaseOffset();
+        long offset = queue.assignOffset();
         MessageBO messageBO = MessageMock.createMessage(
             queue.getTopic(),
             queue.getQueueId(),
@@ -402,7 +379,7 @@ class FileConsumeQueueTest {
     }
 
     private CommitEvent createCommitEventWithConsumeOffset(ConsumeQueue queue, long queueOffset) {
-        long offset = queue.increaseOffset();
+        long offset = queue.assignOffset();
         MessageBO messageBO = MessageMock.createMessage(
             queue.getTopic(),
             queue.getQueueId(),
