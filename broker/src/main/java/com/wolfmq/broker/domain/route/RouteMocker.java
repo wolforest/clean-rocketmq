@@ -1,4 +1,4 @@
-package com.wolfmq.broker.domain.meta;
+package com.wolfmq.broker.domain.route;
 
 import com.wolfmq.broker.infra.embed.EmbedTopicStore;
 import com.wolfmq.common.config.server.BrokerConfig;

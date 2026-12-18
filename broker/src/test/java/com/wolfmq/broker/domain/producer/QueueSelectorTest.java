@@ -1,6 +1,6 @@
 package com.wolfmq.broker.domain.producer;
 
-import com.wolfmq.broker.domain.meta.RouteService;
+import com.wolfmq.broker.domain.route.RouteService;
 import com.wolfmq.common.foundation.exception.BrokerException;
 import com.wolfmq.common.domain.message.MessageBO;
 import com.wolfmq.common.server.broker.RequestContext;

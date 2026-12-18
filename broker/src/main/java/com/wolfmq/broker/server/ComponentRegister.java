@@ -5,7 +5,7 @@ import cn.coderule.common.convention.service.LifecycleManager;
 import cn.coderule.common.util.lang.string.StringUtil;
 import com.wolfmq.broker.domain.consumer.ConsumerBootstrap;
 import com.wolfmq.broker.domain.producer.ProducerBootstrap;
-import com.wolfmq.broker.domain.meta.MetaBootstrap;
+import com.wolfmq.broker.domain.route.RouteBootstrap;
 import com.wolfmq.broker.domain.timer.TimerBootstrap;
 import com.wolfmq.broker.domain.transaction.TransactionBootstrap;
 import com.wolfmq.broker.infra.BrokerRegister;
@@ -109,7 +109,7 @@ public class ComponentRegister {
     }
 
     private void registerRoute() {
-        MetaBootstrap component = new MetaBootstrap(context);
+        RouteBootstrap component = new RouteBootstrap(context);
         manager.register(component);
     }
 

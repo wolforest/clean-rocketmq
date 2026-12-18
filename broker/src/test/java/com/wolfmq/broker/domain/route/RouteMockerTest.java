@@ -1,4 +1,4 @@
-package com.wolfmq.broker.domain.meta;
+package com.wolfmq.broker.domain.route;
 
 import ch.qos.logback.classic.Level;
 import ch.qos.logback.classic.Logger;

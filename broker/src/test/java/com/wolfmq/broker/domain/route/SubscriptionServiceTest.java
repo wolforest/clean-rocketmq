@@ -1,4 +1,4 @@
-package com.wolfmq.broker.domain.meta;
+package com.wolfmq.broker.domain.route;
 
 import com.wolfmq.broker.infra.store.SubscriptionStore;
 import com.wolfmq.common.domain.meta.subscription.SubscriptionGroup;

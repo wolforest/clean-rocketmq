@@ -1,4 +1,4 @@
-package com.wolfmq.broker.domain.meta;
+package com.wolfmq.broker.domain.route;
 
 import com.wolfmq.common.foundation.constant.ContextNamespace;
 
@@ -20,10 +20,10 @@ import com.wolfmq.rpc.registry.route.RouteLoader;
  *  - initialize meta servers
  *  - nothing to start/shutdown
  */
-public class MetaBootstrap implements Lifecycle {
+public class RouteBootstrap implements Lifecycle {
     private final ApplicationContext context;
 
-    public MetaBootstrap(ApplicationContext context) {
+    public RouteBootstrap(ApplicationContext context) {
         this.context = context;
     }
 

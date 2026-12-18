@@ -1,6 +1,6 @@
 package com.wolfmq.broker.domain.consumer.pop;
 
-import com.wolfmq.broker.domain.meta.RouteService;
+import com.wolfmq.broker.domain.route.RouteService;
 import com.wolfmq.common.config.business.TopicConfig;
 import com.wolfmq.common.config.server.BrokerConfig;
 import com.wolfmq.common.foundation.exception.BrokerException;

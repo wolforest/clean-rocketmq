@@ -1,4 +1,4 @@
-package com.wolfmq.broker.domain.meta;
+package com.wolfmq.broker.domain.route;
 
 import com.wolfmq.common.config.server.BrokerConfig;
 import com.wolfmq.common.foundation.exception.InvalidConfigException;

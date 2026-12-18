@@ -1,4 +1,4 @@
-package com.wolfmq.broker.domain.meta;
+package com.wolfmq.broker.domain.route;
 
 import com.wolfmq.common.domain.message.enums.MessageType;
 import com.wolfmq.common.domain.meta.topic.Topic;

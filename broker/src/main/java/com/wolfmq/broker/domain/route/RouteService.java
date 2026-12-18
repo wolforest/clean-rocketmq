@@ -1,4 +1,4 @@
-package com.wolfmq.broker.domain.meta;
+package com.wolfmq.broker.domain.route;
 
 import cn.coderule.common.util.lang.collection.CollectionUtil;
 import cn.coderule.common.util.net.Address;

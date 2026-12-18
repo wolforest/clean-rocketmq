@@ -6,7 +6,7 @@ import cn.coderule.common.convention.container.ApplicationContext;
 
 import com.wolfmq.broker.api.ProducerController;
 import cn.coderule.common.convention.service.Lifecycle;
-import com.wolfmq.broker.domain.meta.RouteService;
+import com.wolfmq.broker.domain.route.RouteService;
 import com.wolfmq.broker.domain.transaction.Transaction;
 import com.wolfmq.broker.infra.store.MQStore;
 import com.wolfmq.broker.infra.store.TopicStore;

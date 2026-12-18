@@ -1,7 +1,7 @@
 package com.wolfmq.broker.domain.producer;
 
 import com.wolfmq.broker.api.ProducerController;
-import com.wolfmq.broker.domain.meta.RouteService;
+import com.wolfmq.broker.domain.route.RouteService;
 import com.wolfmq.broker.domain.transaction.Transaction;
 import com.wolfmq.common.server.registry.route.QueueInfo;
 import com.wolfmq.common.server.registry.route.RouteInfo;

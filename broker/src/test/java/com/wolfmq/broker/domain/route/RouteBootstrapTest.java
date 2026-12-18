@@ -1,16 +1,15 @@
-package com.wolfmq.broker.domain.meta;
+package com.wolfmq.broker.domain.route;
 
 import cn.coderule.common.convention.container.ApplicationContext;
-
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.*;
 
-class MetaBootstrapTest {
+class RouteBootstrapTest {
     private final ApplicationContext context = new ApplicationContext();
 
 
-    private final MetaBootstrap bootstrap = new MetaBootstrap(context);
+    private final RouteBootstrap bootstrap = new RouteBootstrap(context);
 
     @Test
     void testImplementsLifecycle() {
