@@ -28,7 +28,7 @@ class CommitListenerTest {
         when(commitLog.getCommitConfig()).thenReturn(commitConfig);
 
         queueProgress = mock(QueueProgress.class);
-        handlerManager = new CommitHandlerManager(queueProgress);
+        handlerManager = new CommitHandlerManager();
     }
 
     private CommitListener createDispatcher() {
