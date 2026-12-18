@@ -27,7 +27,8 @@ import com.wolfmq.store.domain.commitlog.file.CommitLogManager;
 import com.wolfmq.common.domain.offset.QueueProgress;
 import com.wolfmq.common.domain.offset.DefaultQueueProgress;
 import com.wolfmq.common.domain.offset.checkpoint.store.FileCheckpointStore;
-import com.wolfmq.common.domain.offset.consumequeue.QueueOffsetAssigner;
+import com.wolfmq.common.domain.offset.consumequeue.QueueOffsetManager;
+import com.wolfmq.common.domain.offset.index.IndexOffsetManager;
 import com.wolfmq.store.domain.commitlog.CommitLogFacade;
 import com.wolfmq.store.domain.commitlog.file.route.TopicPartitioner;
 import com.wolfmq.store.domain.consumequeue.service.ConsumeQueueFacade;
@@ -137,13 +138,13 @@ class TimerIntegrationTest {
 
     private QueueProgress createQueueProgress() {
         FileCheckpointStore store = new FileCheckpointStore(
-            tmpDir.resolve("queue-progress").toString()
+            ConfigMock.createStoreConfig(tmpDir.resolve("queue-progress").toString())
         );
 
         OffsetCodec offsetCodec = new OffsetCodec(storeConfig.getCommit().getMaxShardingNumber());
-        QueueOffsetAssigner assigner = new QueueOffsetAssigner(store);
+        QueueOffsetManager assigner = new QueueOffsetManager(store);
 
-        return new DefaultQueueProgress(store, offsetCodec, assigner);
+        return new DefaultQueueProgress(store, offsetCodec, assigner, new IndexOffsetManager(store));
     }
 
     private void initConsumeQueue() {
@@ -153,7 +154,7 @@ class TimerIntegrationTest {
         when(topicService.exists(anyString())).thenReturn(true);
         context.register(topicService, TopicService.class);
 
-        ConsumeQueueFlusher flusher = new ConsumeQueueFlusher(cqConfig);
+        ConsumeQueueFlusher flusher = new ConsumeQueueFlusher(cqConfig, mock(QueueProgress.class));
         ConsumeQueueLoader loader = new ConsumeQueueLoader(cqConfig);
         QueueProgress queueProgress = mock(QueueProgress.class);
         ConsumeQueueRecovery recovery = new ConsumeQueueRecovery(cqConfig, queueProgress);
