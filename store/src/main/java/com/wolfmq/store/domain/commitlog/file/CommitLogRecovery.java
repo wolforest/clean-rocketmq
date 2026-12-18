@@ -29,17 +29,13 @@ public class CommitLogRecovery {
             return;
         }
 
-        recoverMaxOffset();
-    }
-
-    private void recoverMaxOffset() {
         Long maxOffset = queueProgress.getCommitOffset(commitLog.getShardId());
         if (maxOffset != null) {
             maxOffset = offsetCodec.decode(maxOffset);
         }
 
         if (null != maxOffset && queueProgress.isShutdownSuccessfully()) {
-            recoverToMaxOffset(maxOffset);
+            recoverToOffset(maxOffset);
             return;
         }
 
@@ -51,25 +47,29 @@ public class CommitLogRecovery {
         recoverLastThreeFiles();
     }
 
-    private void recoverToMaxOffset(long maxPosition) {
-        MappedFile mappedFile = fileQueue.getMappedFileByOffset(maxPosition);
+    private void recoverToOffset(long maxOffset) {
+        MappedFile mappedFile = fileQueue.getMappedFileByOffset(maxOffset);
         if (mappedFile == null) {
-            log.error("[bug] can't find MappedFile for offset: {}", maxPosition);
+            log.error("[bug] can't find MappedFile for offset: {}", maxOffset);
             return;
         }
 
 
-        int position = (int) (maxPosition - mappedFile.getMinOffset());
+        writePosition(mappedFile, maxOffset);
+    }
+
+    private void writePosition(MappedFile mappedFile, long maxOffset) {
+        int position = (int) (maxOffset - mappedFile.getMinOffset());
         mappedFile.setInsertPosition(position);
 
-        fileQueue.setFlushPosition(maxPosition);
-        fileQueue.setCommitPosition(maxPosition);
+        fileQueue.setFlushPosition(maxOffset);
+        fileQueue.setCommitPosition(maxOffset);
     }
 
     private void recoverFromOffset(long startOffset) {
         List<MappedFile> mappedFiles = fileQueue.getMappedFiles();
 
-        Long maxOffset = null;
+        long maxOffset = -1;
         boolean findMaxOffset = false;
         MappedFile lastValidFile = null;
         List<MappedFile> dirtyFiles = new ArrayList<>();
@@ -80,39 +80,33 @@ public class CommitLogRecovery {
          *  - the last in queue
          *  - not the last, then all files after it are dirty files
          */
-        for (MappedFile mappedFile : mappedFiles) {
+        for (MappedFile file : mappedFiles) {
             // skip the file before startOffset
-            if (mappedFile.getMaxOffset() < startOffset) {
+            if (startOffset < file.getMinOffset() || startOffset > file.getMaxOffset()) {
                 continue;
             }
 
             // remove all files after max offset
             if (findMaxOffset) {
-                dirtyFiles.add(mappedFile);
+                dirtyFiles.add(file);
                 continue;
             }
 
             // scan the MappedFile from startOffset or the start of the file
-            Long maxOffsetInFile = findMaxOffsetInFile(mappedFile, startOffset);
+            Long maxOffsetInFile = findMaxOffsetInFile(file, startOffset);
             if (null != maxOffsetInFile) {
                 maxOffset = maxOffsetInFile;
-                lastValidFile = mappedFile;
+                lastValidFile = file;
                 continue;
             }
 
             // remove the invalid mappedFile next to the last valid mappedFile
             findMaxOffset = true;
-            dirtyFiles.add(mappedFile);
         }
 
-        if (null != lastValidFile && null != maxOffset) {
-            lastValidFile.setInsertOffset(maxOffset);
+        if (null != lastValidFile && maxOffset > 0) {
+            writePosition(lastValidFile, maxOffset);
         }
-
-
-        long flushedOffset = null == maxOffset ? 0L : maxOffset;
-        fileQueue.setFlushPosition(flushedOffset);
-        fileQueue.setCommitPosition(flushedOffset);
 
         fileQueue.removeMappedFiles(dirtyFiles);
     }
@@ -134,17 +128,18 @@ public class CommitLogRecovery {
 
     private Long findMaxOffsetInFile(MappedFile mappedFile, Long startOffset) {
         MessageBO messageBO;
-        Long processOffset = mappedFile.containsOffset(startOffset)
-            ? startOffset
-            : mappedFile.getMinOffset();
+        Long processOffset = startOffset;
 
         while (processOffset < mappedFile.getMaxOffset()) {
             messageBO = commitLog.select(processOffset);
             //dirty file, this should never happen
             if (null == messageBO) {
-                processOffset = null;
                 log.error("invalid commitLog offset: {}", processOffset);
                 break;
+            }
+
+            if (messageBO.isEndOfFile()) {
+                return null;
             }
 
             if (!messageBO.isValid()) {

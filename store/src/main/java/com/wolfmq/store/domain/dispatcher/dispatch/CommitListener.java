@@ -92,8 +92,7 @@ public class CommitListener extends ServiceThread {
     public void shutdown() throws Exception {
         this.shutdown(false);
 
-        long dispatchedOffset = offsetCodec.encode(this.dispatchedOffset.get());
-        queueProgress.updateDispatchedOffset(shardId, dispatchedOffset);
+        saveCheckpoint();
     }
 
     public long getDispatchedOffset() {
@@ -146,6 +145,8 @@ public class CommitListener extends ServiceThread {
         } finally {
             buffer.release();
         }
+
+        saveCheckpoint();
 
         if (!this.isStopped() && offset == start) {
             this.warnStallOnce(offset);
@@ -214,5 +215,10 @@ public class CommitListener extends ServiceThread {
 
         long maxOffset = commitLog.getMaxOffset();
         return this.dispatchedOffset.get() < maxOffset;
+    }
+
+    private void saveCheckpoint() {
+        long dispatchedOffset = offsetCodec.encode(this.dispatchedOffset.get());
+        queueProgress.updateDispatchedOffset(shardId, dispatchedOffset);
     }
 }

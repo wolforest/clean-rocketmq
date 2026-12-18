@@ -1,30 +1,28 @@
 package com.wolfmq.store.domain.consumequeue.file;
 
 import com.wolfmq.common.config.store.ConsumeQueueConfig;
-import com.wolfmq.common.domain.consumequeue.QueueUnit;
+import com.wolfmq.common.domain.offset.QueueProgress;
 import com.wolfmq.common.foundation.mmap.MappedFile;
 import com.wolfmq.common.foundation.mmap.MappedFileQueue;
-import com.wolfmq.common.domain.offset.checkpoint.bakeup.CheckPoint;
-import com.wolfmq.common.domain.offset.checkpoint.bakeup.Offset;
+import com.wolfmq.common.foundation.mmap.SelectedMappedBuffer;
 import com.wolfmq.store.domain.consumequeue.service.ConsumeQueueRegistry;
+import java.nio.ByteBuffer;
 import java.util.ArrayList;
 import java.util.LinkedHashSet;
 import java.util.List;
-import java.util.Map;
 import java.util.Set;
-import java.util.concurrent.ConcurrentMap;
 import lombok.extern.slf4j.Slf4j;
 
 @Slf4j
 public class ConsumeQueueRecovery implements ConsumeQueueRegistry {
     private final ConsumeQueueConfig config;
-    private final CheckPoint checkPoint;
+    private final QueueProgress queueProgress;
 
     private final Set<FileConsumeQueue> queueSet = new LinkedHashSet<>(128);
 
-    public ConsumeQueueRecovery(ConsumeQueueConfig config, CheckPoint checkPoint) {
+    public ConsumeQueueRecovery(ConsumeQueueConfig config, QueueProgress queueProgress) {
         this.config = config;
-        this.checkPoint = checkPoint;
+        this.queueProgress = queueProgress;
     }
     @Override
     public void register(FileConsumeQueue queue) {
@@ -34,86 +32,31 @@ public class ConsumeQueueRecovery implements ConsumeQueueRegistry {
     public void recover() {
         if (queueSet.isEmpty()) return;
 
-        queueSet.forEach(queue -> {
-            if (queue.getMappedFileQueue().isEmpty()) {
-                log.error("[bug] consume queue is empty");
-                return;
+        // one broken queue must not stop the recovery of the others
+        for (FileConsumeQueue queue : queueSet) {
+            try {
+                recoverQueue(queue);
+            } catch (Exception e) {
+                log.error("recover consume queue failed, topic: {}, queueId: {}",
+                    queue.getTopic(), queue.getQueueId(), e);
             }
-
-            recoverMinOffset(queue);
-            recoverMaxOffset(queue);
-        });
+        }
     }
 
-    private void recoverMinOffset(FileConsumeQueue queue) {
-        Long minOffset = getMinOffsetFromCheckPoint(queue);
-        if (null != minOffset && checkPoint.isShutdownSuccessful()) {
-            recoverToMinOffset(queue, minOffset);
+    private void recoverQueue(FileConsumeQueue queue) {
+        if (queue.getMappedFileQueue().isEmpty()) {
+            log.warn("consume queue has no mapped file, topic: {}, queueId: {}",
+                queue.getTopic(), queue.getQueueId());
             return;
         }
 
-        if (null != minOffset) {
-            recoverFromMinOffset(queue, minOffset);
+        long maxOffset = queueProgress.getQueueOffset(queue.getTopic(), queue.getQueueId());
+        if (maxOffset > 0 && queueProgress.isShutdownSuccessfully()) {
+            recoverToOffset(queue, maxOffset);
             return;
         }
 
-        recoverByFirstMappedFile(queue);
-    }
-
-    private void recoverToMinOffset(FileConsumeQueue queue, long minOffset) {
-        queue.setMinOffset(minOffset);
-    }
-
-    private void recoverFromMinOffset(FileConsumeQueue queue, long minOffset) {
-        long mappedFileMinOffset = getMappedFileMinOffset(queue);
-        queue.setMinOffset(Math.max(mappedFileMinOffset, minOffset));
-    }
-
-    private void recoverByFirstMappedFile(FileConsumeQueue queue) {
-        queue.setMinOffset(getMappedFileMinOffset(queue));
-    }
-
-    private long getMappedFileMinOffset(FileConsumeQueue queue) {
-        MappedFile mappedFile = queue.getMappedFileQueue().getFirstMappedFile();
-        if (null == mappedFile) {
-            log.error("[bug] consume queue mapped file is empty");
-            return 0;
-        }
-
-        return mappedFile.getMinOffset() / queue.getUnitSize();
-    }
-
-    private Long getMinOffsetFromCheckPoint(FileConsumeQueue queue) {
-        Offset offset = checkPoint.getMinOffset();
-        if (null == offset) {
-            return null;
-        }
-
-        Map<String, ConcurrentMap<Integer, Long>> topicOffsetMap = offset.getQueueOffsetMap();
-        if (null == topicOffsetMap || topicOffsetMap.isEmpty()) {
-            return null;
-        }
-
-        ConcurrentMap<Integer, Long> queueOffsets = topicOffsetMap.get(queue.getTopic());
-        if (null == queueOffsets) {
-            return null;
-        }
-
-        return queueOffsets.get(queue.getQueueId());
-    }
-
-    private void recoverMaxOffset(FileConsumeQueue queue) {
-        Offset offset = checkPoint.getMaxOffset();
-        Long maxOffset = null != offset
-            ? offset.getQueueOffset(queue.getTopic(), queue.getQueueId())
-            : null;
-
-        if (null != maxOffset && checkPoint.isShutdownSuccessful()) {
-            recoverToMaxOffset(queue, maxOffset);
-            return;
-        }
-
-        if (null != maxOffset) {
+        if (maxOffset > 0) {
             recoverFromOffset(queue, maxOffset);
             return;
         }
@@ -121,63 +64,75 @@ public class ConsumeQueueRecovery implements ConsumeQueueRegistry {
         recoverLastThreeFiles(queue);
     }
 
-    private void recoverToMaxOffset(FileConsumeQueue queue, long maxOffset) {
-        MappedFile mappedFile = queue.getMappedFileQueue().getMappedFileByOffset(maxOffset);
-        if (mappedFile == null) {
-            log.error("[bug] can't find MappedFile for offset: {}", maxOffset);
+    /**
+     * trust the progress on a clean shutdown, the write position is put at the max offset
+     *
+     * @param maxOffset queue offset behind the last written unit, what QueueProgress.getQueueOffset returns
+     */
+    private void recoverToOffset(FileConsumeQueue queue, long maxOffset) {
+        MappedFileQueue fileQueue = queue.getMappedFileQueue();
+        long maxPosition = maxOffset * queue.getUnitSize();
+
+        MappedFile lastFile = fileQueue.getLastMappedFile();
+        if (null == lastFile || !lastFile.containsOffset(maxPosition)) {
+            log.error("[BUG]ConsumeQueue Recover to maxOffset({}) is out of the last mappedFile, topic: {}, queueId: {}",
+                maxOffset, queue.getTopic(), queue.getQueueId());
             return;
         }
 
-        QueueUnit unit = queue.get(maxOffset);
-        if (unit == null) {
-            log.error("[bug] can't find QueueUnit for offset: {}", maxOffset);
-            return;
-        }
-
-        mappedFile.setInsertOffset(maxOffset);
-        queue.setMaxOffset(maxOffset);
+        setMaxPosition(fileQueue, lastFile, maxPosition);
     }
 
+    /**
+     * scan from the max offset on an abnormal exit, the data on disk is the source of truth
+     *  - the file which holds the max offset is truncated at it if nothing is valid behind
+     *  - a file without valid unit, and all the files behind it, are removed
+     *  - the progress is put behind the last valid unit
+     *
+     * @param startOffset queue offset to scan from, behind the last written unit
+     */
     private void recoverFromOffset(FileConsumeQueue queue, long startOffset) {
-        MappedFileQueue mappedFileQueue = queue.getMappedFileQueue();
-        List<MappedFile> mappedFiles = mappedFileQueue.getMappedFiles();
+        MappedFileQueue fileQueue = queue.getMappedFileQueue();
+        long startPosition = startOffset * config.getUnitSize();
 
-        QueueUnit lastUnit = null;
-        QueueUnit tmpUnit;
+        long maxPosition = -1;
         boolean findMaxOffset = false;
         MappedFile lastValidFile = null;
         List<MappedFile> dirtyFiles = new ArrayList<>();
 
-        for (MappedFile mappedFile : mappedFiles) {
-            // skip the file before startOffset
-            if (mappedFile.getMaxOffset() < startOffset) {
+        for (MappedFile file : fileQueue.getMappedFiles()) {
+            long fileMinPosition = file.getMinOffset() ;
+            long fileMaxPosition = fileMinPosition + file.getFileSize();
+
+            // skip the file before startPosition
+            if (startOffset <= fileMinPosition || startPosition >= fileMaxPosition) {
                 continue;
             }
 
             // remove all files after max offset
             if (findMaxOffset) {
-                dirtyFiles.add(mappedFile);
+                dirtyFiles.add(file);
                 continue;
             }
 
             // scan the MappedFile from startOffset or the start of the file
-            tmpUnit = findLastQueueUnit(queue, mappedFile, startOffset);
-            if (null != tmpUnit) {
-                lastUnit = tmpUnit;
-                lastValidFile = mappedFile;
+            Long maxPositionInfile = findLastQueueUnit(queue, file, startPosition);
+            if (null != maxPositionInfile) {
+                maxPosition = maxPositionInfile;
+                lastValidFile = file;
                 continue;
             }
 
             findMaxOffset = true;
-            dirtyFiles.add(mappedFile);
         }
 
-        if (null != lastValidFile && null != lastUnit) {
-            // TODO: check insert offset calculation
-            lastValidFile.setInsertOffset(lastUnit.getQueueOffset() * queue.getUnitSize());
+        if (null != lastValidFile && maxPosition > 0) {
+            long maxOffset = maxPosition / config.getUnitSize();
+            queueProgress.updateQueueOffset(queue.getTopic(), queue.getQueueId(), maxOffset);
+            setMaxPosition(fileQueue, lastValidFile, maxPosition);
         }
 
-        mappedFileQueue.removeMappedFiles(dirtyFiles);
+        fileQueue.removeMappedFiles(dirtyFiles);
     }
 
     private void recoverLastThreeFiles(FileConsumeQueue queue) {
@@ -193,32 +148,54 @@ public class ConsumeQueueRecovery implements ConsumeQueueRegistry {
             return;
         }
 
-        recoverFromOffset(queue, mappedFile.getMinOffset());
+        recoverFromOffset(queue, mappedFile.getMinOffset() / queue.getUnitSize());
     }
 
-    private QueueUnit findLastQueueUnit(FileConsumeQueue queue, MappedFile mappedFile, Long startOffset) {
-        QueueUnit tmp;
-        QueueUnit last = null;
-        long processOffset = mappedFile.containsOffset(startOffset)
-            ? startOffset
-            : mappedFile.getMinOffset();
+    /**
+     * publish the max position of the queue in bytes
+     *  - the write position of the file which holds it:
+     *      fileSize when the file is full, 0 when it's empty
+     *  - the flush and commit position of the file queue
+     */
+    private void setMaxPosition(MappedFileQueue fileQueue, MappedFile mappedFile, long maxPosition) {
+        long filePosition = maxPosition - mappedFile.getMinOffset();
+        mappedFile.setInsertPosition((int) filePosition);
 
-        while (processOffset < mappedFile.getMaxOffset()) {
-            tmp = queue.get(processOffset);
-            //dirty file, this should never happen
-            if (null == tmp) {
-                log.error("invalid commitLog offset: {}", processOffset);
-                break;
-            }
+        fileQueue.setFlushPosition(maxPosition);
+        fileQueue.setCommitPosition(maxPosition);
+    }
 
-            if (!tmp.isValid()) {
-                break;
-            }
-
-            last = tmp;
-            processOffset += tmp.getUnitSize();
+    private Long findLastQueueUnit(FileConsumeQueue queue, MappedFile file, long fromPosition) {
+        int startPosition = (int) (fromPosition % file.getFileSize());
+        SelectedMappedBuffer fileBuffer = file.select(startPosition);
+        if (fileBuffer == null) {
+            return null;
         }
 
-        return last;
+        try {
+            ByteBuffer byteBuffer = fileBuffer.getByteBuffer();
+
+            while (byteBuffer.remaining() > config.getUnitSize()) {
+                ByteBuffer record = byteBuffer.slice();
+                record.limit(config.getUnitSize());
+
+                long commitOffset = record.getLong();
+                int messageSize = record.getInt();
+
+                // empty queue unit
+                if (0 == commitOffset && 0 == messageSize) {
+                    return (long) startPosition;
+                }
+
+                queueProgress.updateQueueCommitOffset(queue.getTopic(), queue.getQueueId(), commitOffset);
+                startPosition += config.getUnitSize();
+                byteBuffer.position(startPosition);
+            }
+        } finally {
+            fileBuffer.release();
+        }
+
+        return null;
     }
+
 }

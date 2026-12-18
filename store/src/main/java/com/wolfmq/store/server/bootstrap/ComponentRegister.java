@@ -14,7 +14,7 @@ import com.wolfmq.store.domain.messagequeue.MQBootstrap;
 import com.wolfmq.store.domain.meta.MetaBootstrap;
 import com.wolfmq.store.domain.offset.OffsetBootstrap;
 import com.wolfmq.store.domain.timer.TimerBootstrap;
-import com.wolfmq.common.server.store.StoreScheduler;
+import com.wolfmq.common.server.ServerScheduler;
 import com.wolfmq.store.infra.file.AllocateMappedFileService;
 import com.wolfmq.store.infra.memory.TransientPool;
 import com.wolfmq.store.server.ha.HABootstrap;
@@ -81,10 +81,10 @@ public class ComponentRegister {
 
     private void registerScheduler() {
         StoreConfig storeConfig = context.getBean(StoreConfig.class);
-        StoreScheduler scheduler = new StoreScheduler(storeConfig);
+        ServerScheduler scheduler = new ServerScheduler(storeConfig);
 
         manager.register(scheduler);
-        context.register(scheduler, StoreScheduler.class);
+        context.register(scheduler, ServerScheduler.class);
     }
 
     private void registerOffset() {

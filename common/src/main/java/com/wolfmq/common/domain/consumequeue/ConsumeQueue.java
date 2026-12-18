@@ -2,7 +2,6 @@ package com.wolfmq.common.domain.consumequeue;
 
 import com.wolfmq.common.domain.commitlog.dispatch.CommitEvent;
 import java.util.List;
-import java.util.Map;
 
 public interface ConsumeQueue {
     QueueType getQueueType();
@@ -15,11 +14,8 @@ public interface ConsumeQueue {
     List<QueueUnit> get(long index, int num);
 
     long getMinOffset();
-    void setMinOffset(long offset);
     long getMaxOffset();
-    void setMaxOffset(long maxOffset);
-
-    long increaseOffset();
+    long assignOffset();
     long rollToOffset(long offset);
 
     void load();

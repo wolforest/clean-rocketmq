@@ -38,7 +38,7 @@ public class ConsumeQueueFacade {
     }
 
     public long increaseOffset(String topic, int queueId) {
-        return getQueueStore(topic, queueId).increaseOffset();
+        return getQueueStore(topic, queueId).assignOffset();
     }
 
     public long getMinOffset(String topic, int queueId) {

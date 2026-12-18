@@ -27,7 +27,7 @@ public class DispatcherBootstrap implements Lifecycle {
         QueueProgress queueProgress = context.getBean(QueueProgress.class);
         CommitLogManager commitLogManager = context.getBean(CommitLogManager.class);
 
-        CommitHandlerManager handlerManager = new CommitHandlerManager(queueProgress);
+        CommitHandlerManager handlerManager = new CommitHandlerManager();
         context.register(handlerManager);
 
         dispatchManager = new DispatchManager(

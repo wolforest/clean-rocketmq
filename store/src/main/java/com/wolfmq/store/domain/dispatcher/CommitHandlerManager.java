@@ -2,7 +2,6 @@ package com.wolfmq.store.domain.dispatcher;
 
 import com.wolfmq.common.domain.commitlog.dispatch.CommitEvent;
 import com.wolfmq.common.domain.commitlog.dispatch.CommitHandler;
-import com.wolfmq.common.domain.offset.QueueProgress;
 import java.util.ArrayList;
 import lombok.extern.slf4j.Slf4j;
 
@@ -13,10 +12,8 @@ import lombok.extern.slf4j.Slf4j;
 public class CommitHandlerManager implements CommitHandler {
     // question: list -> set ?
     private final ArrayList<CommitHandler> handlerList = new ArrayList<>();
-    private final QueueProgress queueProgress;
 
-    public CommitHandlerManager(QueueProgress queueProgress) {
-        this.queueProgress = queueProgress;
+    public CommitHandlerManager() {
     }
 
     /**
@@ -43,9 +40,5 @@ public class CommitHandlerManager implements CommitHandler {
                 log.error("Error handling commit", e);
             }
         }
-
-        // todo: to be deleted
-        long offset = event.getMessageBO().getCommitOffset();
-        queueProgress.updateDispatchedOffset(offset);
     }
 }

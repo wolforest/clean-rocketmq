@@ -48,22 +48,12 @@ public class CloudConsumeQueue implements ConsumeQueue {
     }
 
     @Override
-    public void setMinOffset(long offset) {
-
-    }
-
-    @Override
     public long getMaxOffset() {
         return 0;
     }
 
     @Override
-    public void setMaxOffset(long maxOffset) {
-
-    }
-
-    @Override
-    public long increaseOffset() {
+    public long assignOffset() {
         return 0;
     }
 
@@ -72,13 +62,10 @@ public class CloudConsumeQueue implements ConsumeQueue {
         return 0;
     }
 
-
-
     @Override
     public void load() {
 
     }
-
 
     @Override
     public void destroy() {

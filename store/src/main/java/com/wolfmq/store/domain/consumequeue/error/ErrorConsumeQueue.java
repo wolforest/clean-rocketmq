@@ -57,18 +57,8 @@ public class ErrorConsumeQueue implements ConsumeQueue {
     }
 
     @Override
-    public void setMinOffset(long offset) {
-
-    }
-
-    @Override
     public long getMaxOffset() {
         return 0;
-    }
-
-    @Override
-    public void setMaxOffset(long maxOffset) {
-
     }
 
     @Override
@@ -78,7 +68,7 @@ public class ErrorConsumeQueue implements ConsumeQueue {
 
 
     @Override
-    public long increaseOffset() {
+    public long assignOffset() {
         return 0;
     }
 

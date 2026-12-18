@@ -54,10 +54,11 @@ public class ConsumeQueueBootstrap implements Lifecycle {
     }
 
     private void initConsumeQueue() {
-        flusher = new ConsumeQueueFlusher(consumeQueueConfig);
+        QueueProgress queueProgress = context.getBean(QueueProgress.class);
+        flusher = new ConsumeQueueFlusher(consumeQueueConfig, queueProgress);
         loader = new ConsumeQueueLoader(consumeQueueConfig);
 
-        recovery = new ConsumeQueueRecovery(consumeQueueConfig, context.getBean(QueueProgress.class));
+        recovery = new ConsumeQueueRecovery(consumeQueueConfig, queueProgress);
 
         ConsumeQueueFactory consumeQueueFactory = initConsumeQueueFactory();
         consumeQueueFacade = new ConsumeQueueFacade(consumeQueueFactory);

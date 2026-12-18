@@ -5,9 +5,7 @@ import com.wolfmq.common.domain.consumequeue.ConsumeQueue;
 import com.wolfmq.common.domain.consumequeue.QueueType;
 import com.wolfmq.common.domain.consumequeue.QueueUnit;
 import java.util.List;
-import lombok.extern.slf4j.Slf4j;
 
-@Slf4j
 public class RocksdbConsumeQueue implements ConsumeQueue {
     @Override
     public QueueType getQueueType() {
@@ -50,18 +48,8 @@ public class RocksdbConsumeQueue implements ConsumeQueue {
     }
 
     @Override
-    public void setMinOffset(long offset) {
-
-    }
-
-    @Override
     public long getMaxOffset() {
         return 0;
-    }
-
-    @Override
-    public void setMaxOffset(long maxOffset) {
-
     }
 
     @Override
@@ -69,10 +57,8 @@ public class RocksdbConsumeQueue implements ConsumeQueue {
         return 0;
     }
 
-
-
     @Override
-    public long increaseOffset() {
+    public long assignOffset() {
         return 0;
     }
 
@@ -80,7 +66,6 @@ public class RocksdbConsumeQueue implements ConsumeQueue {
     public void load() {
 
     }
-
 
     @Override
     public void destroy() {

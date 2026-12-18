@@ -17,7 +17,6 @@ import java.io.File;
 import java.nio.ByteBuffer;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.concurrent.atomic.AtomicLongFieldUpdater;
 import lombok.Getter;
 import lombok.extern.slf4j.Slf4j;
 
@@ -26,11 +25,6 @@ import lombok.extern.slf4j.Slf4j;
  */
 @Slf4j
 public class FileConsumeQueue implements ConsumeQueue {
-    private static final AtomicLongFieldUpdater<FileConsumeQueue> MAX_OFFSET_UPDATER
-        = AtomicLongFieldUpdater.newUpdater(FileConsumeQueue.class, "maxOffset");
-    private static final AtomicLongFieldUpdater<FileConsumeQueue> MIN_OFFSET_UPDATER
-        = AtomicLongFieldUpdater.newUpdater(FileConsumeQueue.class, "minOffset");
-
     @Getter
     private final String topic;
     @Getter
@@ -42,9 +36,6 @@ public class FileConsumeQueue implements ConsumeQueue {
     private final ConsumeQueueConfig queueConfig;
     private final QueueProgress queueProgress;
     private final ByteBuffer writeBuffer;
-
-    private volatile long minOffset = 0;
-    private volatile long maxOffset = 0;
 
     public FileConsumeQueue(
         String topic,
@@ -80,7 +71,7 @@ public class FileConsumeQueue implements ConsumeQueue {
         for (int i = 0; i < queueConfig.getMaxEnqueueRetry(); i++) {
             boolean success = insert(event);
             if (success) {
-                postEnqueue(event);
+                postEnqueue();
                 return;
             }
 
@@ -92,30 +83,30 @@ public class FileConsumeQueue implements ConsumeQueue {
     }
 
     @Override
-    public QueueUnit get(long index) {
-        if (index < MIN_OFFSET_UPDATER.get(this)) {
+    public QueueUnit get(long offset) {
+        if (offset < getMinOffset()) {
             return null;
         }
 
-        long offset = index * queueConfig.getUnitSize();
-        SelectedMappedBuffer buffer = select(offset, queueConfig.getUnitSize());
+        long positon = offset * queueConfig.getUnitSize();
+        SelectedMappedBuffer buffer = select(positon, queueConfig.getUnitSize());
         if (buffer == null) {
             return null;
         }
 
-        QueueUnit unit = createQueueUnit(offset, buffer);
+        QueueUnit unit = createQueueUnit(positon, buffer);
         buffer.release();
         return unit;
     }
 
     @Override
-    public List<QueueUnit> get(long index, int num) {
-        long offset = index * queueConfig.getUnitSize();
-        if (offset < MIN_OFFSET_UPDATER.get(this)) {
+    public List<QueueUnit> get(long offset, int num) {
+        if (offset < getMinOffset()) {
             return List.of();
         }
 
-        SelectedMappedBuffer buffer = select(offset);
+        long position = offset * queueConfig.getUnitSize();
+        SelectedMappedBuffer buffer = select(position);
         if (buffer == null) {
             return List.of();
         }
@@ -126,28 +117,40 @@ public class FileConsumeQueue implements ConsumeQueue {
                 break;
             }
 
-            QueueUnit unit = createQueueUnit(offset, buffer);
+            QueueUnit unit = createQueueUnit(position, buffer);
             result.add(unit);
-            offset += queueConfig.getUnitSize();
+            position += queueConfig.getUnitSize();
         }
 
         buffer.release();
         return result;
     }
 
+    /**
+     * decode the unit at the buffer's current position and move the position past it.
+     * the buffer must be confined to the written range, as returned by select(long).
+     *
+     * @return the unit read from the buffer, queueOffset is not carried by the unit
+     *         and stays 0; null when fewer bytes than a whole unit remain (still being
+     *         written or beyond the written range), the position is untouched when null
+     */
+    public QueueUnit select(ByteBuffer byteBuffer) {
+        int unitSize = queueConfig.getUnitSize();
+        if (byteBuffer.remaining() < unitSize) {
+            return null;
+        }
+
+        int position = byteBuffer.position();
+        ByteBuffer record = byteBuffer.slice();
+        record.limit(unitSize);
+        byteBuffer.position(position + unitSize);
+
+        return decodeUnit(record);
+    }
+
     @Override
     public long getMinOffset() {
-        return MIN_OFFSET_UPDATER.get(this);
-    }
-
-    @Override
-    public void setMinOffset(long offset) {
-        MIN_OFFSET_UPDATER.set(this, offset);
-    }
-
-    @Override
-    public void setMaxOffset(long maxOffset) {
-        MAX_OFFSET_UPDATER.set(this, maxOffset);
+        return mappedFileQueue.getMinOffset();
     }
 
     @Override
@@ -155,25 +158,25 @@ public class FileConsumeQueue implements ConsumeQueue {
         int fileSize = queueConfig.getFileSize();
         int totalUnits = fileSize / queueConfig.getUnitSize();
 
-        return offset + totalUnits - offset % totalUnits;
+        // nextFile's minOffset =
+        // currentFile's minOffset(offset - offset % totalUnits)
+        // + totalUnits
+        return offset - offset % totalUnits + totalUnits ;
     }
 
     @Override
     public long getMaxOffset() {
-        return MAX_OFFSET_UPDATER.get(this);
+        return queueProgress.getQueueOffset(topic, queueId);
     }
 
     @Override
-    public long increaseOffset() {
-        return MAX_OFFSET_UPDATER.getAndAdd(this, 1);
+    public long assignOffset() {
+        return queueProgress.assignQueueOffset(topic, queueId);
     }
 
     @Override
     public void load() {
         mappedFileQueue.load();
-
-        setMinOffset(mappedFileQueue.getMinOffset());
-        setMaxOffset(mappedFileQueue.getMaxOffset());
     }
 
     public void flush() {
@@ -189,14 +192,18 @@ public class FileConsumeQueue implements ConsumeQueue {
         mappedFileQueue.destroy();
     }
 
-    private QueueUnit createQueueUnit(long offset, SelectedMappedBuffer buffer) {
-        ByteBuffer byteBuffer = buffer.getByteBuffer();
+    private QueueUnit createQueueUnit(long position, SelectedMappedBuffer buffer) {
+        QueueUnit unit = decodeUnit(buffer.getByteBuffer());
+        unit.setQueueOffset(position / queueConfig.getUnitSize());
+        return unit;
+    }
+
+    private QueueUnit decodeUnit(ByteBuffer byteBuffer) {
         long commitOffset = byteBuffer.getLong();
         int messageSize = byteBuffer.getInt();
         long tagsCode = byteBuffer.getLong();
 
         return QueueUnit.builder()
-            .queueOffset(offset / queueConfig.getUnitSize())
             .commitOffset(commitOffset)
             .messageSize(messageSize)
             .tagsCode(tagsCode)
@@ -223,14 +230,14 @@ public class FileConsumeQueue implements ConsumeQueue {
         return mappedFile.select(position);
     }
 
-    private SelectedMappedBuffer select(long offset, int size) {
-        MappedFile mappedFile = mappedFileQueue.getMappedFileByOffset(offset);
+    private SelectedMappedBuffer select(long position, int size) {
+        MappedFile mappedFile = mappedFileQueue.getMappedFileByOffset(position);
         if (mappedFile == null) {
             return null;
         }
 
-        int position = (int)(offset % queueConfig.getFileSize());
-        return mappedFile.select(position, size);
+        int filePosition = (int)(position % queueConfig.getFileSize());
+        return mappedFile.select(filePosition, size);
     }
 
     private boolean insert(CommitEvent event) {
@@ -293,12 +300,12 @@ public class FileConsumeQueue implements ConsumeQueue {
      *      - in the range of the last MappedFile
      *      - or in the next last MappedFile
      *
-     * @param queueIndex queueUnit index
-     * @param queueOffset queue offset
+     * @param offset queueUnit index
+     * @param position queue offset
      * @return true | false
      */
-    private boolean validateOffset(long queueIndex, long queueOffset) {
-        if (0 == queueIndex) {
+    private boolean validateOffset(long offset, long position) {
+        if (0 == offset) {
             return true;
         }
 
@@ -307,15 +314,15 @@ public class FileConsumeQueue implements ConsumeQueue {
             return true;
         }
 
-        if (last.containsOffset(queueOffset)) {
+        if (last.containsOffset(position)) {
             return !last.isFull();
         }
 
-        if (queueOffset < last.getMinOffset()) {
+        if (position < last.getMinOffset()) {
             return false;
         }
 
-        return queueOffset <= last.getMinOffset() + last.getFileSize() * 2L;
+        return position <= last.getMinOffset() + last.getFileSize() * 2L;
     }
 
     /**
@@ -323,17 +330,17 @@ public class FileConsumeQueue implements ConsumeQueue {
      * if the MappedFile exists, return it
      * else create a new MappedFile and init it
      *
-     * @param queueIndex queueUnit index
-     * @param queueOffset queue offset
+     * @param offset queueUnit index
+     * @param position queue position
      * @return mappedFile
      */
-    private MappedFile getAndInitMappedFile(long queueIndex, long queueOffset) {
+    private MappedFile getAndInitMappedFile(long offset, long position) {
         MappedFile last = mappedFileQueue.getLastMappedFile();
-        if (last != null && last.containsOffset(queueOffset)) {
+        if (last != null && last.containsOffset(position)) {
             return last;
         }
 
-        long fileOffset = queueOffset - queueOffset % queueConfig.getFileSize();
+        long fileOffset = position - position % queueConfig.getFileSize();
         boolean isQueueEmpty = mappedFileQueue.isEmpty();
         MappedFile file = mappedFileQueue.createMappedFileByStartOffset(fileOffset);
         if (file == null) {
@@ -344,30 +351,30 @@ public class FileConsumeQueue implements ConsumeQueue {
             return file;
         }
 
-        initMappedFile(file, queueIndex, queueOffset);
+        initMappedFile(file, offset, position);
         return file;
     }
 
-    private void initMappedFile(MappedFile mappedFile, long queueIndex, long queueOffset) {
-        if (0 == queueIndex || 0 != mappedFile.getInsertPosition()) {
+    private void initMappedFile(MappedFile mappedFile, long offset, long position) {
+        if (0 == offset || 0 != mappedFile.getInsertPosition()) {
             return;
         }
 
-        mappedFileQueue.setFlushPosition(queueOffset);
-        mappedFileQueue.setCommitPosition(queueOffset);
+        mappedFileQueue.setFlushPosition(position);
+        mappedFileQueue.setCommitPosition(position);
 
-        preFillBlank(mappedFile, queueOffset);
-        log.info("pre fill blank to file: {}, offset: {}.", mappedFile.getFileName(), queueOffset);
+        preFillBlank(mappedFile, position);
+        log.info("pre fill blank to file: {}, offset: {}.", mappedFile.getFileName(), position);
     }
 
-    private void preFillBlank(final MappedFile mappedFile, final long offset) {
+    private void preFillBlank(final MappedFile mappedFile, final long position) {
         ByteBuffer byteBuffer = ByteBuffer.allocate(queueConfig.getUnitSize());
         byteBuffer.putLong(0L);
         byteBuffer.putInt(Integer.MAX_VALUE);
         byteBuffer.putLong(0L);
         byteBuffer.flip();
 
-        int until = (int) (offset % mappedFile.getFileSize());
+        int until = (int) (position % mappedFile.getFileSize());
         for (int i = 0; i < until; i += queueConfig.getUnitSize()) {
             insertMappedFile(mappedFile, byteBuffer);
         }
@@ -396,30 +403,13 @@ public class FileConsumeQueue implements ConsumeQueue {
         // assign queue offset if needed
         if (messageBO.getQueueOffset() < 0) {
             messageBO.setQueueOffset(
-                increaseOffset()
+                assignOffset()
             );
         }
 
         return true;
     }
 
-    /**
-     * set maxCommitLogOffset and checkpoint info
-     * @param event commitLogEvent
-     */
-    private void postEnqueue(CommitEvent event) {
-        saveCommitOffsetToCheckpoint(event);
-        saveQueueOffsetToCheckpoint(event);
+    private void postEnqueue() {
     }
-
-    private void saveQueueOffsetToCheckpoint(CommitEvent event) {
-        long offset = event.getMessageBO().getQueueOffset();
-        queueProgress.updateQueueOffset(topic, queueId, offset);
-    }
-
-    private void saveCommitOffsetToCheckpoint(CommitEvent event) {
-        long offset = event.getMessageBO().getCommitOffset();
-        queueProgress.updateQueueCommitOffset(topic, queueId, offset);
-    }
-
 }

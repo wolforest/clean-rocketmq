@@ -20,11 +20,11 @@ public class QueueOffset implements Serializable {
     }
 
     public long assign() {
-        return queueOffset.incrementAndGet();
+        return queueOffset.getAndIncrement();
     }
 
     public long assign(int num) {
-        return queueOffset.addAndGet(num);
+        return queueOffset.getAndAdd(num);
     }
 
 
@@ -55,7 +55,7 @@ public class QueueOffset implements Serializable {
             return true;
         }
 
-        return commitOffset >= commitOffsets[shardId].get();
+        return commitOffset > commitOffsets[shardId].get();
     }
 
     public String getSnapshot() {
