@@ -1,9 +1,9 @@
 package com.wolfmq.store.domain.consumequeue.it;
 
 import com.wolfmq.common.domain.offset.DefaultQueueProgress;
-import com.wolfmq.common.domain.offset.QueueProgress;
 import com.wolfmq.common.domain.offset.checkpoint.store.FileCheckpointStore;
-import com.wolfmq.common.domain.offset.consumequeue.QueueOffsetAssigner;
+import com.wolfmq.common.domain.offset.consumequeue.QueueOffsetManager;
+import com.wolfmq.common.domain.offset.index.IndexOffsetManager;
 import com.wolfmq.common.domain.offset.checkpoint.bakeup.CheckPoint;
 
 
@@ -115,23 +115,24 @@ public abstract class BaseConsumeQueueIntegrationTest {
     private void initConsumeQueue() {
         ConsumeQueueConfig cqConfig = storeConfig.getConsumeQueue();
         CommitConfig commitConfig = storeConfig.getCommit();
-        CheckPoint checkpoint = context.getBean(CheckPoint.class);
 
-        flusher = new ConsumeQueueFlusher(cqConfig);
         loader = new ConsumeQueueLoader(cqConfig);
 
         OffsetCodec offsetCodec = new OffsetCodec(commitConfig.getMaxShardingNumber());
-        recovery = new ConsumeQueueRecovery(cqConfig, checkpoint);
 
         FileCheckpointStore checkpointStore = new FileCheckpointStore(
-            tmpDir.resolve("queue-progress").toString()
+            ConfigMock.createStoreConfig(tmpDir.resolve("queue-progress").toString())
         );
-        QueueOffsetAssigner assigner = new QueueOffsetAssigner(checkpointStore);
+        QueueOffsetManager assigner = new QueueOffsetManager(checkpointStore);
         DefaultQueueProgress queueProgress = new DefaultQueueProgress(
             checkpointStore,
             offsetCodec,
-            assigner
+            assigner,
+            new IndexOffsetManager(checkpointStore)
         );
+
+        recovery = new ConsumeQueueRecovery(cqConfig, queueProgress);
+        flusher = new ConsumeQueueFlusher(cqConfig, queueProgress);
 
         consumeQueueFactory = new ConsumeQueueFactory(storeConfig, cqConfig, topicService, queueProgress);
         consumeQueueFactory.addCreateHook(flusher);
