@@ -13,7 +13,8 @@ import com.wolfmq.store.api.CommitLogStoreImpl;
 import com.wolfmq.common.domain.offset.QueueProgress;
 import com.wolfmq.common.domain.offset.DefaultQueueProgress;
 import com.wolfmq.common.domain.offset.commitlog.OffsetCodec;
-import com.wolfmq.common.domain.offset.consumequeue.QueueOffsetAssigner;
+import com.wolfmq.common.domain.offset.consumequeue.QueueOffsetManager;
+import com.wolfmq.common.domain.offset.index.IndexOffsetManager;
 import com.wolfmq.common.domain.offset.checkpoint.store.FileCheckpointStore;
 import com.wolfmq.store.domain.commitlog.CommitLogFacade;
 import com.wolfmq.store.domain.commitlog.file.CommitLogManager;
@@ -132,12 +133,12 @@ public abstract class BaseCommitLogIntegrationTest {
 
     private QueueProgress createQueueProgress() {
         FileCheckpointStore store = new FileCheckpointStore(
-            tmpDir.resolve("queue-progress").toString()
+            ConfigMock.createStoreConfig(tmpDir.resolve("queue-progress").toString())
         );
 
         OffsetCodec offsetCodec = new OffsetCodec(storeConfig.getCommit().getMaxShardingNumber());
-        QueueOffsetAssigner assigner = new QueueOffsetAssigner(store);
+        QueueOffsetManager assigner = new QueueOffsetManager(store);
 
-        return new DefaultQueueProgress(store, offsetCodec, assigner);
+        return new DefaultQueueProgress(store, offsetCodec, assigner, new IndexOffsetManager(store));
     }
 }
