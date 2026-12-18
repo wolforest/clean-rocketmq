@@ -12,7 +12,8 @@ import com.wolfmq.common.domain.offset.DefaultQueueProgress;
 import com.wolfmq.common.domain.offset.checkpoint.bakeup.CheckPoint;
 import com.wolfmq.common.domain.offset.checkpoint.store.FileCheckpointStore;
 import com.wolfmq.common.domain.offset.commitlog.OffsetCodec;
-import com.wolfmq.common.domain.offset.consumequeue.QueueOffsetAssigner;
+import com.wolfmq.common.domain.offset.consumequeue.QueueOffsetManager;
+import com.wolfmq.common.domain.offset.index.IndexOffsetManager;
 import com.wolfmq.common.foundation.mmap.InsertResult;
 import com.wolfmq.common.foundation.mmap.SelectedMappedBuffer;
 import com.wolfmq.common.testing.ConfigMock;
@@ -131,13 +132,13 @@ class MultiShardCommitLogIntegrationTest {
 
     private QueueProgress createQueueProgress() {
         FileCheckpointStore store = new FileCheckpointStore(
-            tmpDir.resolve("queue-progress").toString()
+            ConfigMock.createStoreConfig(tmpDir.resolve("queue-progress").toString())
         );
 
         OffsetCodec progressCodec = new OffsetCodec(storeConfig.getCommit().getMaxShardingNumber());
-        QueueOffsetAssigner assigner = new QueueOffsetAssigner(store);
+        QueueOffsetManager assigner = new QueueOffsetManager(store);
 
-        return new DefaultQueueProgress(store, progressCodec, assigner);
+        return new DefaultQueueProgress(store, progressCodec, assigner, new IndexOffsetManager(store));
     }
 
     @Test
