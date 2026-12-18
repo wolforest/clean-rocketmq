@@ -48,7 +48,7 @@ class ConsumeQueueBootstrapTest {
         QueueProgress queueProgress = mock(QueueProgress.class);
         context.register(queueProgress, QueueProgress.class);
 
-        CommitHandlerManager handlerManager = new CommitHandlerManager(queueProgress);
+        CommitHandlerManager handlerManager = new CommitHandlerManager();
         context.register(handlerManager);
 
         ConsumeQueueBootstrap bootstrap = new ConsumeQueueBootstrap(context);
