@@ -10,7 +10,6 @@ import com.wolfmq.common.testing.ConfigMock;
 import com.wolfmq.store.domain.consumequeue.file.FileConsumeQueue;
 import com.wolfmq.store.domain.consumequeue.service.ConsumeQueueFactory;
 import com.wolfmq.store.domain.consumequeue.service.ConsumeQueueRegistry;
-import com.wolfmq.store.server.bootstrap.StoreCheckpoint;
 import java.nio.file.Path;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;

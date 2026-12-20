@@ -9,7 +9,6 @@ import com.wolfmq.common.server.store.api.CommitLogStore;
 import com.wolfmq.common.domain.commitlog.CommitLog;
 import com.wolfmq.common.domain.offset.QueueProgress;
 import com.wolfmq.common.domain.offset.DefaultQueueProgress;
-import com.wolfmq.common.domain.offset.checkpoint.bakeup.CheckPoint;
 import com.wolfmq.common.domain.offset.checkpoint.store.FileCheckpointStore;
 import com.wolfmq.common.domain.offset.commitlog.OffsetCodec;
 import com.wolfmq.common.domain.offset.consumequeue.QueueOffsetManager;
@@ -24,7 +23,6 @@ import com.wolfmq.store.domain.commitlog.CommitLogFacade;
 import com.wolfmq.store.domain.commitlog.file.CommitLogManager;
 import com.wolfmq.store.domain.commitlog.file.route.TopicPartitioner;
 import com.wolfmq.store.infra.file.AllocateMappedFileService;
-import com.wolfmq.store.server.bootstrap.StoreCheckpoint;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -65,10 +63,6 @@ class MultiShardCommitLogIntegrationTest {
 
         context.register(storeConfig);
         context.register(storeConfig.getCommit());
-
-        StoreCheckpoint checkpoint = new StoreCheckpoint(tmpDir.resolve("checkpoint").toString());
-        checkpoint.setShutdownSuccessful(false);
-        context.register(checkpoint, CheckPoint.class);
 
         allocateService = new AllocateMappedFileService(storeConfig);
         allocateService.start();

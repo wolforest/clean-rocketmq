@@ -11,7 +11,6 @@ import com.wolfmq.common.domain.offset.ConsumerOffsetService;
 import com.wolfmq.common.domain.meta.service.ConsumeOrderService;
 import com.wolfmq.common.domain.meta.service.TopicService;
 import com.wolfmq.common.domain.offset.QueueProgress;
-import com.wolfmq.common.domain.offset.checkpoint.bakeup.CheckPoint;
 import com.wolfmq.common.testing.ConfigMock;
 import com.wolfmq.store.domain.commitlog.file.CommitLogFactory;
 import com.wolfmq.store.domain.commitlog.file.FileCommitLog;
@@ -31,7 +30,6 @@ import com.wolfmq.store.domain.consumequeue.file.ConsumeQueueRecovery;
 import com.wolfmq.store.domain.messagequeue.queue.EnqueueService;
 import com.wolfmq.store.domain.messagequeue.queue.MessageService;
 import com.wolfmq.store.infra.file.AllocateMappedFileService;
-import com.wolfmq.store.server.bootstrap.StoreCheckpoint;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.io.TempDir;
@@ -73,8 +71,6 @@ public abstract class BaseMQIntegrationTest {
         context.register(storeConfig);
         context.register(storeConfig.getCommit());
 
-        initCheckPoint();
-
         allocateService = new AllocateMappedFileService(storeConfig);
         allocateService.start();
         context.register(allocateService);
@@ -97,14 +93,6 @@ public abstract class BaseMQIntegrationTest {
     }
 
     private void resetStoreContext() {
-    }
-
-    private void initCheckPoint() {
-        StoreCheckpoint checkpoint = new StoreCheckpoint(
-            tmpDir.resolve("checkpoint").toString()
-        );
-        checkpoint.setShutdownSuccessful(false);
-        context.register(checkpoint, CheckPoint.class);
     }
 
     private void initCommitLog() {

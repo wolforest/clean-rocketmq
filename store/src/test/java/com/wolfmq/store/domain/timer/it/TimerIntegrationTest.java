@@ -38,12 +38,10 @@ import com.wolfmq.store.domain.consumequeue.file.ConsumeQueueLoader;
 import com.wolfmq.store.domain.consumequeue.file.ConsumeQueueRecovery;
 import com.wolfmq.common.domain.offset.commitlog.OffsetCodec;
 import com.wolfmq.store.infra.file.AllocateMappedFileService;
-import com.wolfmq.store.server.bootstrap.StoreCheckpoint;
 import com.wolfmq.common.config.store.CommitConfig;
 import com.wolfmq.common.config.store.ConsumeQueueConfig;
 import com.wolfmq.common.domain.commitlog.CommitLog;
 import com.wolfmq.common.domain.meta.service.TopicService;
-import com.wolfmq.common.domain.offset.checkpoint.bakeup.CheckPoint;
 import com.wolfmq.common.domain.message.MessageBO;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
@@ -90,10 +88,6 @@ class TimerIntegrationTest {
 
         context.register(storeConfig);
         context.register(storeConfig.getCommit());
-
-        StoreCheckpoint checkpoint = new StoreCheckpoint(tmpDir.resolve("checkpoint").toString());
-        checkpoint.setShutdownSuccessful(false);
-        context.register(checkpoint, CheckPoint.class);
 
         allocateService = new AllocateMappedFileService(storeConfig);
         allocateService.start();

@@ -7,7 +7,6 @@ import com.wolfmq.common.config.server.StoreConfig;
 import com.wolfmq.common.config.store.CommitConfig;
 import com.wolfmq.common.server.store.api.CommitLogStore;
 import com.wolfmq.common.domain.commitlog.CommitLog;
-import com.wolfmq.common.domain.offset.checkpoint.bakeup.CheckPoint;
 import com.wolfmq.common.testing.ConfigMock;
 import com.wolfmq.store.api.CommitLogStoreImpl;
 import com.wolfmq.common.domain.offset.QueueProgress;
@@ -22,7 +21,6 @@ import com.wolfmq.store.domain.commitlog.file.CommitLogFactory;
 import com.wolfmq.store.domain.commitlog.file.FileCommitLog;
 import com.wolfmq.store.domain.commitlog.file.route.TopicPartitioner;
 import com.wolfmq.store.infra.file.AllocateMappedFileService;
-import com.wolfmq.store.server.bootstrap.StoreCheckpoint;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.io.TempDir;
@@ -57,8 +55,6 @@ public abstract class BaseCommitLogIntegrationTest {
         context.register(storeConfig);
         context.register(storeConfig.getCommit());
 
-        initCheckPoint();
-
         allocateService = new AllocateMappedFileService(storeConfig);
         allocateService.start();
         context.register(allocateService);
@@ -90,14 +86,6 @@ public abstract class BaseCommitLogIntegrationTest {
 
     private int maxShard() {
         return storeConfig.getCommit().getShardingNumber();
-    }
-
-    private void initCheckPoint() {
-        StoreCheckpoint checkpoint = new StoreCheckpoint(
-            tmpDir.resolve("checkpoint").toString()
-        );
-        checkpoint.setShutdownSuccessful(false);
-        context.register(checkpoint, CheckPoint.class);
     }
 
     private void initCommitLog() {

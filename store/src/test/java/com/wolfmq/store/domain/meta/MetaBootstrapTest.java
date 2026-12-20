@@ -1,7 +1,5 @@
 package com.wolfmq.store.domain.meta;
 
-import com.wolfmq.common.domain.offset.checkpoint.bakeup.CheckPoint;
-
 import cn.coderule.common.arch.container.ApplicationContext;
 
 import com.wolfmq.common.foundation.constant.ContextNamespace;
@@ -14,7 +12,6 @@ import com.wolfmq.common.domain.meta.service.ConsumeOrderService;
 import com.wolfmq.common.domain.meta.service.TopicService;
 import com.wolfmq.common.testing.ConfigMock;
 import com.wolfmq.store.domain.consumequeue.service.ConsumeQueueFacade;
-import com.wolfmq.store.server.bootstrap.StoreCheckpoint;
 import com.wolfmq.store.server.bootstrap.StoreRegister;
 import java.nio.file.Path;
 import org.junit.jupiter.api.AfterEach;
@@ -46,7 +43,6 @@ class MetaBootstrapTest {
 
         context.register(storeConfig);
         context.register(new StoreState(), StoreState.class);
-        StoreCheckpoint __cp = new StoreCheckpoint(anotherDir.toString()); context.register(__cp, CheckPoint.class);
 
         ConsumeQueueFacade consumeQueueFacade = mock(ConsumeQueueFacade.class);
         StoreRegister storeRegister = mock(StoreRegister.class);

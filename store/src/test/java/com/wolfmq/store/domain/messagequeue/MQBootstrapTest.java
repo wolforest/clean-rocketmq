@@ -1,7 +1,5 @@
 package com.wolfmq.store.domain.messagequeue;
 
-import com.wolfmq.common.domain.offset.checkpoint.bakeup.CheckPoint;
-
 import com.wolfmq.common.foundation.constant.ContextNamespace;
 
 import cn.coderule.common.arch.container.ApplicationContext;
@@ -25,7 +23,6 @@ import com.wolfmq.store.domain.messagequeue.queue.DequeueService;
 import com.wolfmq.store.domain.messagequeue.queue.EnqueueService;
 import com.wolfmq.store.domain.messagequeue.queue.MessageService;
 import com.wolfmq.store.domain.messagequeue.offset.OffsetService;
-import com.wolfmq.store.server.bootstrap.StoreCheckpoint;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -50,8 +47,6 @@ class MQBootstrapTest {
 
         storeConfig = ConfigMock.createStoreConfig(tempDir.toString());
         context.register(storeConfig);
-        StoreCheckpoint __cp = new StoreCheckpoint(tempDir.toString()); context.register(__cp, CheckPoint.class);
-
         context.register(mock(CommitLogFacade.class), CommitLogFacade.class);
         context.register(mock(ConsumeQueueFacade.class), ConsumeQueueFacade.class);
         context.register(mock(ConsumerOffsetService.class), ConsumerOffsetService.class);

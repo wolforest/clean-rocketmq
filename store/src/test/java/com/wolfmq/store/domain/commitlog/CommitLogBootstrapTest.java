@@ -1,7 +1,5 @@
 package com.wolfmq.store.domain.commitlog;
 
-import com.wolfmq.common.domain.offset.checkpoint.bakeup.CheckPoint;
-
 import com.wolfmq.common.foundation.constant.ContextNamespace;
 
 import cn.coderule.common.arch.container.ApplicationContext;
@@ -12,7 +10,6 @@ import com.wolfmq.common.domain.offset.QueueProgress;
 import com.wolfmq.common.testing.ConfigMock;
 import com.wolfmq.common.domain.meta.service.TopicService;
 import com.wolfmq.store.infra.file.AllocateMappedFileService;
-import com.wolfmq.store.server.bootstrap.StoreCheckpoint;
 import java.nio.file.Path;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
@@ -42,7 +39,6 @@ class CommitLogBootstrapTest {
         StoreConfig storeConfig = ConfigMock.createStoreConfig(anotherDir.toString());
 
         context.register(storeConfig);
-        StoreCheckpoint __cp = new StoreCheckpoint(anotherDir.toString()); context.register(__cp, CheckPoint.class);
         context.register(mock(TopicService.class), TopicService.class);
         context.register(mock(AllocateMappedFileService.class));
         context.register(mock(QueueProgress.class), QueueProgress.class);

@@ -2,9 +2,6 @@ package com.wolfmq.store.server.bootstrap;
 
 import com.wolfmq.common.server.ServerScheduler;
 
-import com.wolfmq.common.domain.offset.checkpoint.bakeup.CheckPoint;
-
-
 import cn.coderule.common.arch.container.ApplicationContext;
 
 import cn.coderule.common.arch.service.LifecycleManager;
@@ -42,8 +39,6 @@ class ComponentRegisterTest {
         context.register(storeConfig);
         context.register(mock(NettyClient.class));
 
-        StoreCheckpoint __cp = new StoreCheckpoint(tempDir.toString()); context.register(__cp, CheckPoint.class);
-
         LifecycleManager manager = new ComponentRegister(context).register();
         assertNotNull(manager);
     }
@@ -53,8 +48,6 @@ class ComponentRegisterTest {
         StoreConfig storeConfig = ConfigMock.createStoreConfig(tempDir.toString());
         context.register(storeConfig);
         context.register(mock(NettyClient.class));
-
-        StoreCheckpoint __cp = new StoreCheckpoint(tempDir.toString()); context.register(__cp, CheckPoint.class);
 
         new ComponentRegister(context).register();
 
@@ -68,8 +61,6 @@ class ComponentRegisterTest {
         StoreConfig storeConfig = ConfigMock.createStoreConfig(tempDir.toString());
         context.register(storeConfig);
         context.register(mock(NettyClient.class));
-
-        StoreCheckpoint __cp = new StoreCheckpoint(tempDir.toString()); context.register(__cp, CheckPoint.class);
 
         new ComponentRegister(context).register();
 
