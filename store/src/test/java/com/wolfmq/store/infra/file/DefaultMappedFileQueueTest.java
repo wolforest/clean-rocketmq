@@ -636,4 +636,55 @@ class DefaultMappedFileQueueTest {
         queue.destroy();
     }
 
+    @Test
+    void testFlushKeepsPositionAtEndOfLastFile(@TempDir Path tmpDir) {
+        int fileSize = 1024;
+        DefaultMappedFileQueue queue = new DefaultMappedFileQueue(tmpDir.toString(), fileSize);
+        queue.load();
+
+        // two exactly full files, the flush position walks to the end of the last one
+        MappedFile first = queue.getOrCreateMappedFileForOffset(0);
+        first.setInsertPosition(fileSize);
+        MappedFile second = queue.getOrCreateMappedFileForOffset(fileSize);
+        second.setInsertPosition(fileSize);
+
+        queue.flush(0);
+        assertEquals(fileSize, queue.getFlushPosition());
+
+        queue.flush(0);
+        assertEquals(2 * fileSize, queue.getFlushPosition());
+
+        // a further flush must not roll the position back to the first file
+        assertTrue(queue.flush(0));
+        assertEquals(2 * fileSize, queue.getFlushPosition());
+        assertEquals(queue.getMaxOffset(), queue.getFlushPosition());
+
+        queue.destroy();
+    }
+
+    @Test
+    void testCommitKeepsPositionAtEndOfLastFile(@TempDir Path tmpDir) {
+        int fileSize = 1024;
+        DefaultMappedFileQueue queue = new DefaultMappedFileQueue(tmpDir.toString(), fileSize);
+        queue.load();
+
+        MappedFile first = queue.getOrCreateMappedFileForOffset(0);
+        first.setInsertPosition(fileSize);
+        MappedFile second = queue.getOrCreateMappedFileForOffset(fileSize);
+        second.setInsertPosition(fileSize);
+
+        queue.commit(0);
+        assertEquals(fileSize, queue.getCommitPosition());
+
+        queue.commit(0);
+        assertEquals(2 * fileSize, queue.getCommitPosition());
+
+        // a further commit must not roll the position back to the first file
+        assertTrue(queue.commit(0));
+        assertEquals(2 * fileSize, queue.getCommitPosition());
+        assertEquals(queue.getMaxOffset(), queue.getCommitPosition());
+
+        queue.destroy();
+    }
+
 }
