@@ -1,6 +1,6 @@
 package com.wolfmq.hello.algorithm.partition;
 
-import cn.coderule.common.util.lang.string.StringUtil;
+import cn.coderule.common.util.lang.StringUtil;
 
 public class Partition {
     public static void main(String[] args) {
