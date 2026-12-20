@@ -1,6 +1,6 @@
 package com.wolfmq.broker.api;
 
-import cn.coderule.common.util.lang.string.StringUtil;
+import cn.coderule.common.util.lang.StringUtil;
 import cn.coderule.common.util.net.Address;
 import com.wolfmq.broker.api.validator.GroupValidator;
 import com.wolfmq.broker.domain.route.RouteService;

@@ -1,8 +1,8 @@
 package com.wolfmq.broker.server.grpc.service.channel;
 
-import cn.coderule.common.convention.service.Lifecycle;
-import cn.coderule.common.lang.concurrent.thread.DefaultThreadFactory;
-import cn.coderule.common.util.lang.ThreadUtil;
+import cn.coderule.common.arch.service.Lifecycle;
+import cn.coderule.common.concurrent.thread.DefaultThreadFactory;
+import cn.coderule.common.util.concurrent.ThreadUtil;
 import com.wolfmq.common.config.network.GrpcConfig;
 import com.wolfmq.common.server.broker.RequestContext;
 import com.wolfmq.rpc.broker.grpc.ResultFuture;

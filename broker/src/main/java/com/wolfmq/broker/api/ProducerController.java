@@ -1,7 +1,7 @@
 package com.wolfmq.broker.api;
 
-import cn.coderule.common.util.lang.string.StringUtil;
-import cn.coderule.common.util.lang.collection.CollectionUtil;
+import cn.coderule.common.util.lang.StringUtil;
+import cn.coderule.common.util.collection.CollectionUtil;
 import com.wolfmq.broker.api.validator.MessageValidator;
 import com.wolfmq.broker.api.validator.ServerValidator;
 import com.wolfmq.broker.domain.producer.Producer;

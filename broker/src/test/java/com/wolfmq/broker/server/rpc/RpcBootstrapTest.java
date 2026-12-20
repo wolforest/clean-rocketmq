@@ -10,7 +10,7 @@ class RpcBootstrapTest {
 
     @Test
     void testImplementsLifecycle() {
-        assertInstanceOf(cn.coderule.common.convention.service.Lifecycle.class, bootstrap);
+        assertInstanceOf(cn.coderule.common.arch.service.Lifecycle.class, bootstrap);
     }
 
     @Test

@@ -1,6 +1,6 @@
 package com.wolfmq.broker.domain.consumer;
 
-import cn.coderule.common.convention.container.ApplicationContext;
+import cn.coderule.common.arch.container.ApplicationContext;
 
 import org.junit.jupiter.api.Test;
 
@@ -14,6 +14,6 @@ class ConsumerBootstrapTest {
 
     @Test
     void testImplementsLifecycle() {
-        assertInstanceOf(cn.coderule.common.convention.service.Lifecycle.class, bootstrap);
+        assertInstanceOf(cn.coderule.common.arch.service.Lifecycle.class, bootstrap);
     }
 }

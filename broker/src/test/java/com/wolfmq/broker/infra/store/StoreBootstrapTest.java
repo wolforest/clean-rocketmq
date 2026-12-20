@@ -1,6 +1,6 @@
 package com.wolfmq.broker.infra.store;
 
-import cn.coderule.common.convention.container.ApplicationContext;
+import cn.coderule.common.arch.container.ApplicationContext;
 
 import com.wolfmq.broker.infra.embed.EmbedConsumeOffsetStore;
 import com.wolfmq.broker.infra.embed.EmbedMQStore;

@@ -1,6 +1,6 @@
 package com.wolfmq.broker.infra.task.strategy;
 
-import cn.coderule.common.util.lang.collection.CollectionUtil;
+import cn.coderule.common.util.collection.CollectionUtil;
 import com.wolfmq.broker.infra.task.TaskContext;
 import com.wolfmq.common.config.business.TopicConfig;
 import com.wolfmq.common.config.server.BrokerConfig;

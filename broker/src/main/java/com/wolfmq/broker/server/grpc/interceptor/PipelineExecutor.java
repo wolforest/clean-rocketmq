@@ -1,6 +1,6 @@
 package com.wolfmq.broker.server.grpc.interceptor;
 
-import cn.coderule.common.util.lang.string.StringUtil;
+import cn.coderule.common.util.lang.StringUtil;
 import com.wolfmq.common.foundation.constant.code.InvalidCode;
 import com.wolfmq.common.foundation.exception.InvalidRequestException;
 import com.wolfmq.common.server.broker.RequestContext;

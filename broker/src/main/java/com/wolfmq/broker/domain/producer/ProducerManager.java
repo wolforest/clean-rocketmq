@@ -1,7 +1,7 @@
 package com.wolfmq.broker.domain.producer;
 
-import cn.coderule.common.lang.concurrent.atomic.PositiveAtomicCounter;
-import cn.coderule.common.util.lang.collection.MapUtil;
+import cn.coderule.common.concurrent.atomic.PositiveAtomicCounter;
+import cn.coderule.common.util.collection.MapUtil;
 import com.wolfmq.rpc.common.core.channel.ClientChannel;
 import com.wolfmq.common.config.server.BrokerConfig;
 import com.wolfmq.common.foundation.event.ProducerEvent;

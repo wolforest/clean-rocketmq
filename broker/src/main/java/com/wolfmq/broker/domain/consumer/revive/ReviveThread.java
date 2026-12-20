@@ -1,7 +1,7 @@
 package com.wolfmq.broker.domain.consumer.revive;
 
-import cn.coderule.common.lang.concurrent.thread.ServiceThread;
-import cn.coderule.common.util.lang.collection.CollectionUtil;
+import cn.coderule.common.concurrent.thread.ServiceThread;
+import cn.coderule.common.util.collection.CollectionUtil;
 import com.wolfmq.common.config.business.MessageConfig;
 import com.wolfmq.common.domain.consumer.consume.pop.checkpoint.PopCheckPoint;
 import com.wolfmq.common.domain.consumer.revive.ReviveBuffer;

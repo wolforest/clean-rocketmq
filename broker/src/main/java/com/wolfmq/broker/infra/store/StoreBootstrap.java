@@ -1,6 +1,6 @@
 package com.wolfmq.broker.infra.store;
 
-import cn.coderule.common.convention.service.Lifecycle;
+import cn.coderule.common.arch.service.Lifecycle;
 import com.wolfmq.broker.infra.embed.EmbedConsumeOffsetStore;
 import com.wolfmq.broker.infra.embed.EmbedMQStore;
 import com.wolfmq.broker.infra.embed.EmbedStoreBootstrap;
@@ -13,7 +13,7 @@ import com.wolfmq.broker.infra.remote.RemoteStoreBootstrap;
 import com.wolfmq.broker.infra.remote.RemoteSubscriptionStore;
 import com.wolfmq.broker.infra.remote.RemoteTimerStore;
 import com.wolfmq.broker.infra.remote.RemoteTopicStore;
-import cn.coderule.common.convention.container.ApplicationContext;
+import cn.coderule.common.arch.container.ApplicationContext;
 import com.wolfmq.common.config.server.BrokerConfig;
 
 public class StoreBootstrap implements Lifecycle {

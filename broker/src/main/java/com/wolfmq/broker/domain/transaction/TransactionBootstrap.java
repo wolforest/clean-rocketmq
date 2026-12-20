@@ -2,10 +2,10 @@ package com.wolfmq.broker.domain.transaction;
 
 import com.wolfmq.common.foundation.constant.ContextNamespace;
 
-import cn.coderule.common.convention.container.ApplicationContext;
+import cn.coderule.common.arch.container.ApplicationContext;
 
 import com.wolfmq.broker.api.TransactionController;
-import cn.coderule.common.convention.service.Lifecycle;
+import cn.coderule.common.arch.service.Lifecycle;
 import com.wolfmq.broker.domain.producer.ProducerManager;
 import com.wolfmq.broker.domain.transaction.check.service.CheckService;
 import com.wolfmq.broker.domain.transaction.check.CheckerFactory;

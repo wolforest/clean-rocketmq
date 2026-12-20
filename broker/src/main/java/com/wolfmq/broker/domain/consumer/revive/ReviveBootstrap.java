@@ -1,10 +1,10 @@
 package com.wolfmq.broker.domain.consumer.revive;
 
 
-import cn.coderule.common.convention.container.ApplicationContext;
+import cn.coderule.common.arch.container.ApplicationContext;
 
-import cn.coderule.common.convention.container.EventBus;
-import cn.coderule.common.convention.service.Lifecycle;
+import cn.coderule.common.arch.container.EventBus;
+import cn.coderule.common.arch.service.Lifecycle;
 import com.wolfmq.broker.infra.store.ConsumeOffsetStore;
 import com.wolfmq.broker.infra.store.MQStore;
 import com.wolfmq.broker.infra.store.SubscriptionStore;

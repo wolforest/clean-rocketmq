@@ -1,6 +1,6 @@
 package com.wolfmq.broker.server;
 
-import cn.coderule.common.convention.container.ApplicationContext;
+import cn.coderule.common.arch.container.ApplicationContext;
 import com.wolfmq.common.config.server.BrokerConfig;
 import com.wolfmq.common.testing.ConfigMock;
 import org.junit.jupiter.api.Test;

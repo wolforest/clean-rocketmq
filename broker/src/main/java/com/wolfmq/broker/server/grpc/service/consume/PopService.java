@@ -5,7 +5,7 @@ import apache.rocketmq.v2.MessageQueue;
 import apache.rocketmq.v2.ReceiveMessageRequest;
 import apache.rocketmq.v2.ReceiveMessageResponse;
 import apache.rocketmq.v2.Settings;
-import cn.coderule.common.util.lang.string.StringUtil;
+import cn.coderule.common.util.lang.StringUtil;
 import com.wolfmq.broker.api.ConsumerController;
 import com.wolfmq.rpc.common.grpc.channel.GrpcConverter;
 import com.wolfmq.broker.server.grpc.service.channel.SettingManager;

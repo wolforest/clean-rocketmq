@@ -2,10 +2,10 @@ package com.wolfmq.broker.domain.consumer;
 
 import com.wolfmq.common.foundation.constant.ContextNamespace;
 
-import cn.coderule.common.convention.container.ApplicationContext;
+import cn.coderule.common.arch.container.ApplicationContext;
 
 import com.wolfmq.broker.api.ConsumerController;
-import cn.coderule.common.convention.service.Lifecycle;
+import cn.coderule.common.arch.service.Lifecycle;
 import com.wolfmq.broker.domain.consumer.ack.AckBootstrap;
 import com.wolfmq.broker.domain.consumer.ack.BrokerAckService;
 import com.wolfmq.broker.domain.consumer.ack.InvisibleService;

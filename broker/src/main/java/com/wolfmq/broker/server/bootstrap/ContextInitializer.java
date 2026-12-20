@@ -1,7 +1,7 @@
 package com.wolfmq.broker.server.bootstrap;
 
-import cn.coderule.common.convention.container.ApplicationContext;
-import cn.coderule.common.convention.container.EventBus;
+import cn.coderule.common.arch.container.ApplicationContext;
+import cn.coderule.common.arch.container.EventBus;
 import com.wolfmq.common.config.cli.BrokerConfigLoader;
 import com.wolfmq.common.config.cli.StoreArgument;
 import com.wolfmq.common.config.server.BrokerConfig;

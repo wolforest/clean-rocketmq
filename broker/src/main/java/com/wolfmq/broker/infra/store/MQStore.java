@@ -1,6 +1,6 @@
 package com.wolfmq.broker.infra.store;
 
-import cn.coderule.common.util.lang.string.StringUtil;
+import cn.coderule.common.util.lang.StringUtil;
 import com.wolfmq.broker.infra.embed.EmbedMQStore;
 import com.wolfmq.broker.infra.remote.RemoteMQStore;
 import com.wolfmq.common.config.server.BrokerConfig;

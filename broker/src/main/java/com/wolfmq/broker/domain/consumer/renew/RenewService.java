@@ -1,10 +1,10 @@
 package com.wolfmq.broker.domain.consumer.renew;
 
-import cn.coderule.common.convention.service.Lifecycle;
-import cn.coderule.common.lang.concurrent.thread.DefaultThreadFactory;
-import cn.coderule.common.lang.concurrent.thread.pool.ThreadPoolFactory;
-import cn.coderule.common.util.lang.ThreadUtil;
-import cn.coderule.common.util.lang.bean.ExceptionUtil;
+import cn.coderule.common.arch.service.Lifecycle;
+import cn.coderule.common.concurrent.thread.DefaultThreadFactory;
+import cn.coderule.common.concurrent.thread.pool.ThreadPoolFactory;
+import cn.coderule.common.util.concurrent.ThreadUtil;
+import cn.coderule.common.util.lang.ExceptionUtil;
 import com.wolfmq.broker.domain.consumer.consumer.ConsumerManager;
 import com.wolfmq.broker.infra.store.SubscriptionStore;
 import com.wolfmq.common.config.business.MessageConfig;

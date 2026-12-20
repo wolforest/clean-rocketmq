@@ -1,6 +1,6 @@
 package com.wolfmq.broker.domain.timer.service;
 
-import cn.coderule.common.util.lang.collection.CollectionUtil;
+import cn.coderule.common.util.collection.CollectionUtil;
 import com.wolfmq.common.domain.timer.model.TimerEvent;
 import java.io.Serializable;
 import java.util.ArrayList;

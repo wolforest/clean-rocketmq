@@ -1,6 +1,6 @@
 package com.wolfmq.broker.api;
 
-import cn.coderule.common.util.lang.string.StringUtil;
+import cn.coderule.common.util.lang.StringUtil;
 import com.wolfmq.broker.domain.transaction.Transaction;
 import com.wolfmq.common.domain.message.property.MessageSysFlag;
 import com.wolfmq.common.foundation.constant.code.InvalidCode;

@@ -1,6 +1,6 @@
 package com.wolfmq.broker.domain.consumer.consumer;
 
-import cn.coderule.common.util.lang.collection.CollectionUtil;
+import cn.coderule.common.util.collection.CollectionUtil;
 import com.wolfmq.common.domain.consumer.consume.ConsumeContext;
 import com.wolfmq.common.domain.consumer.hook.ConsumeHook;
 import java.util.ArrayList;

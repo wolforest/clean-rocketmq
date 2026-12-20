@@ -1,7 +1,7 @@
 package com.wolfmq.broker.server.grpc.interceptor;
 
 import apache.rocketmq.v2.Settings;
-import cn.coderule.common.util.lang.collection.CollectionUtil;
+import cn.coderule.common.util.collection.CollectionUtil;
 import com.wolfmq.broker.server.grpc.service.channel.ChannelManager;
 import com.wolfmq.broker.server.grpc.service.channel.SettingManager;
 import com.wolfmq.common.foundation.event.ConsumerEvent;

@@ -1,9 +1,9 @@
 package com.wolfmq.broker.domain.producer;
 
-import cn.coderule.common.convention.service.Lifecycle;
-import cn.coderule.common.lang.concurrent.thread.pool.ThreadPoolFactory;
-import cn.coderule.common.util.lang.string.StringUtil;
-import cn.coderule.common.util.lang.collection.CollectionUtil;
+import cn.coderule.common.arch.service.Lifecycle;
+import cn.coderule.common.concurrent.thread.pool.ThreadPoolFactory;
+import cn.coderule.common.util.lang.StringUtil;
+import cn.coderule.common.util.collection.CollectionUtil;
 import com.wolfmq.broker.domain.transaction.Transaction;
 import com.wolfmq.common.config.server.BrokerConfig;
 import com.wolfmq.common.domain.message.property.MessageConst;

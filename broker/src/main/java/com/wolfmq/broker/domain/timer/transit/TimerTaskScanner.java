@@ -1,6 +1,6 @@
 package com.wolfmq.broker.domain.timer.transit;
 
-import cn.coderule.common.lang.concurrent.thread.ServiceThread;
+import cn.coderule.common.concurrent.thread.ServiceThread;
 import com.wolfmq.broker.domain.timer.service.SplitService;
 import com.wolfmq.broker.domain.timer.context.TimerContext;
 import com.wolfmq.broker.infra.store.TimerStore;

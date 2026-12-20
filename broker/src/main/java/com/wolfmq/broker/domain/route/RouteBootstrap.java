@@ -2,10 +2,10 @@ package com.wolfmq.broker.domain.route;
 
 import com.wolfmq.common.foundation.constant.ContextNamespace;
 
-import cn.coderule.common.convention.container.ApplicationContext;
+import cn.coderule.common.arch.container.ApplicationContext;
 
-import cn.coderule.common.convention.service.Lifecycle;
-import cn.coderule.common.util.lang.string.StringUtil;
+import cn.coderule.common.arch.service.Lifecycle;
+import cn.coderule.common.util.lang.StringUtil;
 import com.wolfmq.broker.api.RouteController;
 import com.wolfmq.broker.infra.embed.EmbedTopicStore;
 import com.wolfmq.broker.infra.store.SubscriptionStore;

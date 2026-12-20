@@ -1,6 +1,6 @@
 package com.wolfmq.broker.domain.transaction.service;
 
-import cn.coderule.common.lang.concurrent.thread.ServiceThread;
+import cn.coderule.common.concurrent.thread.ServiceThread;
 import com.wolfmq.broker.infra.store.MQStore;
 import com.wolfmq.common.config.business.TransactionConfig;
 import com.wolfmq.common.domain.messagequeue.MessageQueue;
