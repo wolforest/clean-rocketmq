@@ -1,6 +1,6 @@
 package com.wolfmq.store.domain.messagequeue.ack;
 
-import cn.coderule.common.util.lang.ByteUtil;
+import cn.coderule.common.util.io.ByteUtil;
 import com.wolfmq.common.config.business.MessageConfig;
 import com.wolfmq.common.config.server.StoreConfig;
 import com.wolfmq.common.domain.consumer.ack.AckBuffer;

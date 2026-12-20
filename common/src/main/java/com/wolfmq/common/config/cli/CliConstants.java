@@ -12,12 +12,12 @@ public class CliConstants {
 
     public static String getDefaultRegistry() {
         String registry = System.getProperty(RegistryUtils.NAMESRV_ADDR_PROPERTY);
-        if (cn.coderule.common.util.lang.string.StringUtil.notBlank(registry)) {
+        if (cn.coderule.common.util.lang.StringUtil.notBlank(registry)) {
             return registry;
         }
 
         registry = System.getenv(RegistryUtils.NAMESRV_ADDR_ENV);
-        if (cn.coderule.common.util.lang.string.StringUtil.notBlank(registry)) {
+        if (cn.coderule.common.util.lang.StringUtil.notBlank(registry)) {
             return registry;
         }
 

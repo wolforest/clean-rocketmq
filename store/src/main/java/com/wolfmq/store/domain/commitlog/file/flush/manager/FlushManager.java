@@ -1,6 +1,6 @@
 package com.wolfmq.store.domain.commitlog.file.flush.manager;
 
-import cn.coderule.common.convention.service.Lifecycle;
+import cn.coderule.common.arch.service.Lifecycle;
 import com.wolfmq.common.domain.messagequeue.dto.EnqueueFuture;
 import com.wolfmq.common.foundation.mmap.InsertResult;
 import com.wolfmq.common.domain.message.MessageBO;

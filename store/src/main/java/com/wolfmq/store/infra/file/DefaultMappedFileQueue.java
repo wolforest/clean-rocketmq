@@ -1,7 +1,7 @@
 package com.wolfmq.store.infra.file;
 
 import cn.coderule.common.util.io.FileUtil;
-import cn.coderule.common.util.lang.collection.CollectionUtil;
+import cn.coderule.common.util.collection.CollectionUtil;
 import com.wolfmq.common.foundation.mmap.MappedFile;
 import com.wolfmq.common.foundation.mmap.MappedFileQueue;
 import com.wolfmq.common.domain.offset.utils.OffsetUtils;
@@ -286,7 +286,7 @@ public class DefaultMappedFileQueue implements MappedFileQueue {
 
     @Override
     public boolean flush(int minPages) {
-        MappedFile mappedFile = getByOffsetOrReturnFirst(flushPosition);
+        MappedFile mappedFile = getByOffsetOrFallback(flushPosition);
         if (mappedFile == null) {
             return true;
         }
@@ -310,7 +310,7 @@ public class DefaultMappedFileQueue implements MappedFileQueue {
 
     @Override
     public boolean commit(int minPages) {
-        MappedFile mappedFile = getByOffsetOrReturnFirst(commitPosition);
+        MappedFile mappedFile = getByOffsetOrFallback(commitPosition);
         if (mappedFile == null) {
             return true;
         }
@@ -370,13 +370,21 @@ public class DefaultMappedFileQueue implements MappedFileQueue {
         }
     }
 
-    private MappedFile getByOffsetOrReturnFirst(long offset) {
+    private MappedFile getByOffsetOrFallback(long offset) {
         if (isEmpty()) return null;
 
         if (0 == offset) return getFirstMappedFile();
 
         MappedFile mappedFile = getMappedFileByOffset(offset);
         if (mappedFile == null) {
+            // the position may sit at the end of the last file, which isOffsetValid
+            // rejects as out of range: keep flushing/committing the last file so the
+            // position stays where it is, a fallback to the first one rolls it back
+            MappedFile last = getLastMappedFile();
+            if (null != last && offset >= last.getMinOffset()) {
+                return last;
+            }
+
             mappedFile = getFirstMappedFile();
         }
 

@@ -1,7 +1,7 @@
 package com.wolfmq.store.domain.messagequeue.it;
 
 
-import cn.coderule.common.convention.container.ApplicationContext;
+import cn.coderule.common.arch.container.ApplicationContext;
 
 import com.wolfmq.common.config.server.StoreConfig;
 import com.wolfmq.common.config.store.CommitConfig;

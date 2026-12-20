@@ -1,6 +1,6 @@
 package com.wolfmq.store.server.bootstrap;
 
-import cn.coderule.common.convention.container.ApplicationContext;
+import cn.coderule.common.arch.container.ApplicationContext;
 
 import com.wolfmq.common.config.server.StoreConfig;
 import com.wolfmq.common.domain.meta.service.TopicService;

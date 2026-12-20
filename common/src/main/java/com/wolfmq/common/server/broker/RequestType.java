@@ -1,7 +1,7 @@
 
 package com.wolfmq.common.server.broker;
 
-import cn.coderule.common.util.lang.string.StringUtil;
+import cn.coderule.common.util.lang.StringUtil;
 import lombok.Getter;
 
 @Getter

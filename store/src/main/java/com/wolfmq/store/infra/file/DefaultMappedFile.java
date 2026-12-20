@@ -3,7 +3,7 @@ package com.wolfmq.store.infra.file;
 import com.wolfmq.store.infra.memory.TransientPool;
 import com.sun.jna.NativeLong;
 import com.sun.jna.Pointer;
-import cn.coderule.common.util.lang.ByteUtil;
+import cn.coderule.common.util.io.ByteUtil;
 import cn.coderule.common.util.io.DirUtil;
 import com.wolfmq.common.domain.commitlog.flush.FlushType;
 import com.wolfmq.common.foundation.mmap.MappedFile;

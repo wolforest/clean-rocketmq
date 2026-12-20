@@ -1,6 +1,6 @@
 package com.wolfmq.store.server.rpc.server;
 
-import cn.coderule.common.convention.service.Lifecycle;
+import cn.coderule.common.arch.service.Lifecycle;
 import com.wolfmq.common.config.server.StoreConfig;
 import com.wolfmq.rpc.common.rpc.RpcProcessor;
 import com.wolfmq.rpc.common.rpc.RpcServer;

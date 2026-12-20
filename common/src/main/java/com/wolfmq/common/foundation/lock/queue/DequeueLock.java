@@ -1,6 +1,6 @@
 package com.wolfmq.common.foundation.lock.queue;
 
-import cn.coderule.common.lang.concurrent.thread.ServiceThread;
+import cn.coderule.common.concurrent.thread.ServiceThread;
 import com.wolfmq.common.foundation.lock.TimedLock;
 import com.wolfmq.common.domain.messagequeue.dto.DequeueRequest;
 import java.util.Iterator;

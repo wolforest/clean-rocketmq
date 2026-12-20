@@ -1,6 +1,6 @@
 package com.wolfmq.store.domain.timer.wheel;
 
-import cn.coderule.common.convention.ability.Flushable;
+import com.wolfmq.common.domain.timer.Flushable;
 import com.wolfmq.common.foundation.mmap.SelectedMappedBuffer;
 import com.wolfmq.common.domain.timer.wheel.Block;
 import com.wolfmq.common.foundation.mmap.MappedFile;

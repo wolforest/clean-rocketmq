@@ -2,6 +2,8 @@ package com.wolfmq.store.domain.commitlog.file;
 
 import com.wolfmq.common.foundation.mmap.MappedFile;
 import com.wolfmq.common.foundation.mmap.MappedFileQueue;
+import com.wolfmq.common.domain.message.MessageBO;
+import com.wolfmq.common.domain.message.enums.MessageStatus;
 import com.wolfmq.common.domain.offset.QueueProgress;
 import com.wolfmq.common.domain.offset.commitlog.OffsetCodec;
 import java.util.List;
@@ -104,33 +106,54 @@ public class CommitLogRecoveryTest {
     void crashFallsBackToScanInsteadOfTrustingCheckpoint() {
         long endOffset = 960L;
         MappedFile mappedFile = mock(MappedFile.class);
+        when(mappedFile.getMinOffset()).thenReturn(0L);
         when(mappedFile.getMaxOffset()).thenReturn(2047L);
         when(queueProgress.getCommitOffset(0)).thenReturn(encode(endOffset));
         when(queueProgress.isShutdownSuccessfully()).thenReturn(false);
         when(mappedFileQueue.getMappedFiles()).thenReturn(List.of(mappedFile));
+        when(commitLog.select(endOffset)).thenReturn(validMessage(100));
 
         recovery.recover();
 
-        // scan path: the scanned position is written and no file is trusted as-is
-        verify(commitLog).select(960L);
-        verify(mappedFile).setInsertPosition(960);
+        // scan path advances past the scanned record and writes the scanned position
+        verify(commitLog).select(endOffset);
+        verify(commitLog).select(endOffset + 100);
+        verify(mappedFile).setInsertPosition((int) endOffset + 100);
         verify(mappedFileQueue).removeMappedFiles(anyList());
+    }
+
+    private MessageBO validMessage(int messageLength) {
+        return MessageBO.builder()
+            .status(MessageStatus.FOUND)
+            .messageLength(messageLength)
+            .build();
     }
 
     @Test
     void missingCheckpointFallsBackToLastThreeFiles() {
-        MappedFile mappedFile = mock(MappedFile.class);
+        MappedFile first = mock(MappedFile.class);
+        MappedFile scanStart = mock(MappedFile.class);
+        MappedFile third = mock(MappedFile.class);
+        MappedFile fourth = mock(MappedFile.class);
+        when(first.getMinOffset()).thenReturn(0L);
+        when(first.getMaxOffset()).thenReturn(1023L);
+        when(scanStart.getMinOffset()).thenReturn(1024L);
+        when(scanStart.getMaxOffset()).thenReturn(2047L);
+        when(third.getMinOffset()).thenReturn(2048L);
+        when(third.getMaxOffset()).thenReturn(3071L);
+        when(fourth.getMinOffset()).thenReturn(3072L);
+        when(fourth.getMaxOffset()).thenReturn(4095L);
+
         when(queueProgress.getCommitOffset(0)).thenReturn(null);
-        when(mappedFileQueue.size()).thenReturn(1);
-        when(mappedFileQueue.getMappedFileByIndex(0)).thenReturn(mappedFile);
-        when(mappedFile.getMinOffset()).thenReturn(0L);
-        when(mappedFile.getMaxOffset()).thenReturn(2047L);
-        when(mappedFile.containsOffset(0L)).thenReturn(true);
-        when(mappedFileQueue.getMappedFiles()).thenReturn(List.of(mappedFile));
+        when(mappedFileQueue.size()).thenReturn(4);
+        when(mappedFileQueue.getMappedFileByIndex(1)).thenReturn(scanStart);
+        when(mappedFileQueue.getMappedFiles()).thenReturn(List.of(first, scanStart, third, fourth));
 
         recovery.recover();
 
-        verify(mappedFile, never()).setInsertPosition(anyInt());
+        verify(commitLog).select(1024L);
+        verify(scanStart).setInsertPosition(0);
+        verify(first, never()).setInsertPosition(anyInt());
         verify(mappedFileQueue).removeMappedFiles(anyList());
     }
 

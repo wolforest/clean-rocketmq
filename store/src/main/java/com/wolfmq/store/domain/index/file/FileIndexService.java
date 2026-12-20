@@ -1,6 +1,6 @@
 package com.wolfmq.store.domain.index.file;
 
-import cn.coderule.common.util.lang.string.StringUtil;
+import cn.coderule.common.util.lang.StringUtil;
 import com.wolfmq.common.config.server.StoreConfig;
 import com.wolfmq.common.config.store.IndexConfig;
 import com.wolfmq.common.domain.message.property.MessageConst;

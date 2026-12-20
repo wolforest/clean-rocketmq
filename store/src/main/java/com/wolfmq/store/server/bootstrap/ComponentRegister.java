@@ -1,13 +1,14 @@
 package com.wolfmq.store.server.bootstrap;
 
-import cn.coderule.common.convention.container.ApplicationContext;
-import cn.coderule.common.convention.container.EventBus;
-import cn.coderule.common.convention.service.LifecycleManager;
+import cn.coderule.common.arch.container.ApplicationContext;
+import cn.coderule.common.arch.container.EventBus;
+import cn.coderule.common.arch.service.LifecycleManager;
 import com.wolfmq.common.config.server.StoreConfig;
 import com.wolfmq.common.domain.meta.service.TopicService;
 import com.wolfmq.rpc.common.rpc.netty.NettyClient;
 import com.wolfmq.store.domain.commitlog.CommitLogBootstrap;
 import com.wolfmq.store.domain.consumequeue.ConsumeQueueBootstrap;
+import com.wolfmq.store.domain.dispatcher.CommitHandlerManager;
 import com.wolfmq.store.domain.dispatcher.DispatcherBootstrap;
 import com.wolfmq.store.domain.index.IndexBootstrap;
 import com.wolfmq.store.domain.messagequeue.MQBootstrap;
@@ -59,10 +60,13 @@ public class ComponentRegister {
         registerOffset();
         registerMeta();
         registerCommitLog();
-        registerDispatcher();
+        registerCommitHandler();
 
         registerConsumeQueue();
         registerIndexService();
+        // dispatchers must initialize after the queue/index recovery so the
+        // recalibrated dispatched offset is read by the listeners
+        registerDispatcher();
 
         registerMessageQueue();
         registerTimer();
@@ -100,6 +104,11 @@ public class ComponentRegister {
     private void registerCommitLog() {
         CommitLogBootstrap component = new CommitLogBootstrap(context);
         manager.register(component);
+    }
+
+    private void registerCommitHandler() {
+        CommitHandlerManager handlerManager = new CommitHandlerManager();
+        context.register(handlerManager);
     }
 
     private void registerDispatcher() {

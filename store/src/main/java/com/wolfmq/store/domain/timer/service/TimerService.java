@@ -1,6 +1,6 @@
 package com.wolfmq.store.domain.timer.service;
 
-import cn.coderule.common.convention.ability.Flushable;
+import com.wolfmq.common.domain.timer.Flushable;
 import com.wolfmq.common.config.business.TimerConfig;
 import com.wolfmq.common.config.server.StoreConfig;
 import com.wolfmq.common.domain.timer.model.ScanResult;

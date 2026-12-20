@@ -1,6 +1,6 @@
 package com.wolfmq.common.config.cli;
 
-import cn.coderule.common.util.lang.bean.YamlUtil;
+import cn.coderule.common.util.io.YamlUtil;
 import com.wolfmq.common.config.base.CommonConverter;
 import com.wolfmq.common.config.server.BrokerConfig;
 import java.io.IOException;

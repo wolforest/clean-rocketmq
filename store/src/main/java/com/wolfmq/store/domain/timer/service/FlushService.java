@@ -1,6 +1,6 @@
 package com.wolfmq.store.domain.timer.service;
 
-import cn.coderule.common.lang.concurrent.thread.ServiceThread;
+import cn.coderule.common.concurrent.thread.ServiceThread;
 import com.wolfmq.common.config.server.StoreConfig;
 import lombok.extern.slf4j.Slf4j;
 

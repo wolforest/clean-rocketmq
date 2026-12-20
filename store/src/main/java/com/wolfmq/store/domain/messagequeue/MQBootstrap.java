@@ -1,6 +1,6 @@
 package com.wolfmq.store.domain.messagequeue;
 
-import cn.coderule.common.convention.service.Lifecycle;
+import cn.coderule.common.arch.service.Lifecycle;
 import com.wolfmq.common.config.server.StoreConfig;
 import com.wolfmq.common.foundation.lock.queue.DequeueLock;
 import com.wolfmq.common.server.store.api.MQStore;
@@ -18,7 +18,7 @@ import com.wolfmq.store.domain.messagequeue.queue.DequeueService;
 import com.wolfmq.store.domain.messagequeue.queue.EnqueueService;
 import com.wolfmq.store.domain.messagequeue.queue.MessageService;
 import com.wolfmq.store.domain.messagequeue.offset.OffsetService;
-import cn.coderule.common.convention.container.ApplicationContext;
+import cn.coderule.common.arch.container.ApplicationContext;
 import com.wolfmq.common.foundation.constant.ContextNamespace;
 import com.wolfmq.store.server.ha.server.processor.CommitLogSynchronizer;
 import lombok.extern.slf4j.Slf4j;

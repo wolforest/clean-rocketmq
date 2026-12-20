@@ -1,6 +1,6 @@
 package com.wolfmq.common.server.broker;
 
-import cn.coderule.common.util.lang.string.StringUtil;
+import cn.coderule.common.util.lang.StringUtil;
 import com.wolfmq.common.server.registry.route.QueueInfo;
 import com.wolfmq.common.domain.meta.topic.constant.PermName;
 import com.wolfmq.common.domain.messagequeue.MessageQueue;

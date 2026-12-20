@@ -1,9 +1,9 @@
 package com.wolfmq.store.domain.index;
 
-import cn.coderule.common.convention.service.Lifecycle;
+import cn.coderule.common.arch.service.Lifecycle;
 import com.wolfmq.common.config.server.StoreConfig;
 import com.wolfmq.store.domain.dispatcher.CommitHandlerManager;
-import cn.coderule.common.convention.container.ApplicationContext;
+import cn.coderule.common.arch.container.ApplicationContext;
 import com.wolfmq.store.domain.index.file.FileIndexService;
 import lombok.extern.slf4j.Slf4j;
 

@@ -1,6 +1,6 @@
 package com.wolfmq.store.server.rpc;
 
-import cn.coderule.common.convention.service.Lifecycle;
+import cn.coderule.common.arch.service.Lifecycle;
 import com.wolfmq.common.config.server.StoreConfig;
 import com.wolfmq.common.config.business.TopicConfig;
 import com.wolfmq.common.server.store.api.TimerStore;
@@ -8,7 +8,7 @@ import com.wolfmq.common.server.store.api.ConsumeOffsetStore;
 import com.wolfmq.common.server.store.api.meta.SubscriptionStore;
 import com.wolfmq.common.server.store.api.meta.TopicStore;
 import com.wolfmq.common.config.network.RpcServerConfig;
-import cn.coderule.common.convention.container.ApplicationContext;
+import cn.coderule.common.arch.container.ApplicationContext;
 import com.wolfmq.store.server.rpc.processor.ConsumeProcessor;
 import com.wolfmq.store.server.rpc.processor.SubscriptionProcessor;
 import com.wolfmq.store.server.rpc.processor.TimerProcessor;

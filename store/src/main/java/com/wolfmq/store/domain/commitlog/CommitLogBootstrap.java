@@ -1,6 +1,6 @@
 package com.wolfmq.store.domain.commitlog;
 
-import cn.coderule.common.convention.service.Lifecycle;
+import cn.coderule.common.arch.service.Lifecycle;
 import com.wolfmq.common.config.server.StoreConfig;
 import com.wolfmq.common.config.store.CommitConfig;
 import com.wolfmq.common.domain.offset.QueueProgress;
@@ -9,7 +9,7 @@ import com.wolfmq.store.api.CommitLogStoreImpl;
 import com.wolfmq.store.domain.commitlog.file.CommitLogFactory;
 import com.wolfmq.store.domain.commitlog.file.CommitLogManager;
 import com.wolfmq.store.infra.file.AllocateMappedFileService;
-import cn.coderule.common.convention.container.ApplicationContext;
+import cn.coderule.common.arch.container.ApplicationContext;
 import com.wolfmq.common.foundation.constant.ContextNamespace;
 
 /**

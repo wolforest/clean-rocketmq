@@ -5,9 +5,9 @@ import com.wolfmq.common.server.ServerScheduler;
 import com.wolfmq.common.domain.offset.checkpoint.bakeup.CheckPoint;
 
 
-import cn.coderule.common.convention.container.ApplicationContext;
+import cn.coderule.common.arch.container.ApplicationContext;
 
-import cn.coderule.common.convention.service.LifecycleManager;
+import cn.coderule.common.arch.service.LifecycleManager;
 import com.wolfmq.common.config.server.StoreConfig;
 import com.wolfmq.common.testing.ConfigMock;
 import com.wolfmq.rpc.common.rpc.netty.NettyClient;

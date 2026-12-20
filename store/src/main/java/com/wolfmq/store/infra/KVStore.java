@@ -1,6 +1,6 @@
 package com.wolfmq.store.infra;
 
-import cn.coderule.common.convention.service.Lifecycle;
+import cn.coderule.common.arch.service.Lifecycle;
 import com.wolfmq.common.foundation.kv.KVDatabase;
 import com.wolfmq.common.foundation.kv.KVException;
 import java.util.HashMap;

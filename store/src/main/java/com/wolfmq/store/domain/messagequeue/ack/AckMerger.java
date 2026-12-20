@@ -1,6 +1,6 @@
 package com.wolfmq.store.domain.messagequeue.ack;
 
-import cn.coderule.common.lang.concurrent.thread.ServiceThread;
+import cn.coderule.common.concurrent.thread.ServiceThread;
 import com.wolfmq.common.config.business.MessageConfig;
 import com.wolfmq.common.domain.consumer.ack.AckBuffer;
 import lombok.extern.slf4j.Slf4j;

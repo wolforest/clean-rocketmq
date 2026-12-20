@@ -1,6 +1,6 @@
 package com.wolfmq.store.server.rpc.processor;
 
-import cn.coderule.common.util.lang.string.StringUtil;
+import cn.coderule.common.util.lang.StringUtil;
 import com.wolfmq.common.foundation.constant.MQConstants;
 import com.wolfmq.common.domain.timer.state.TimerCheckpoint;
 import com.wolfmq.common.server.store.api.TimerStore;

@@ -29,17 +29,17 @@ public class CommitLogRecovery {
             return;
         }
 
-        Long maxOffset = queueProgress.getCommitOffset(commitLog.getShardId());
-        if (maxOffset != null) {
-            maxOffset = offsetCodec.decode(maxOffset);
-        }
+        Long checkpointOffset = queueProgress.getCommitOffset(commitLog.getShardId());
+        // encoded offsets are positive once data exists: a missing checkpoint and
+        // a checkpoint of 0 both fall back to scanning the last files
+        long maxOffset = null == checkpointOffset ? 0 : offsetCodec.decode(checkpointOffset);
 
-        if (null != maxOffset && queueProgress.isShutdownSuccessfully()) {
+        if (maxOffset > 0 && queueProgress.isShutdownSuccessfully()) {
             recoverToOffset(maxOffset);
             return;
         }
 
-        if (null != maxOffset) {
+        if (maxOffset > 0) {
             recoverFromOffset(maxOffset);
             return;
         }
@@ -53,7 +53,6 @@ public class CommitLogRecovery {
             log.error("[bug] can't find MappedFile for offset: {}", maxOffset);
             return;
         }
-
 
         writePosition(mappedFile, maxOffset);
     }
@@ -143,6 +142,12 @@ public class CommitLogRecovery {
             }
 
             if (!messageBO.isValid()) {
+                break;
+            }
+
+            if (messageBO.getMessageLength() <= 0) {
+                log.error("[BUG] invalid commitLog message length: {}, offset: {}",
+                    messageBO.getMessageLength(), processOffset);
                 break;
             }
 

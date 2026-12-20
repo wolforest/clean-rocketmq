@@ -1,6 +1,6 @@
 package com.wolfmq.store.domain.messagequeue.queue;
 
-import cn.coderule.common.util.lang.collection.CollectionUtil;
+import cn.coderule.common.util.collection.CollectionUtil;
 import com.wolfmq.common.domain.messagequeue.dto.DequeueResult;
 import com.wolfmq.common.domain.messagequeue.dto.DequeueRequest;
 import com.wolfmq.common.domain.consumequeue.QueueUnit;

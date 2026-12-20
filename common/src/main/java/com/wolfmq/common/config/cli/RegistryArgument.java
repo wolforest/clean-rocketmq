@@ -5,7 +5,7 @@ import java.io.Serializable;
 import java.net.URL;
 import lombok.Data;
 import picocli.CommandLine.Option;
-import cn.coderule.common.util.lang.string.StringUtil;
+import cn.coderule.common.util.lang.StringUtil;
 
 @Data
 public class RegistryArgument implements Serializable {

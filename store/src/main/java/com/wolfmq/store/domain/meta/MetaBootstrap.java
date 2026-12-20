@@ -1,6 +1,6 @@
 package com.wolfmq.store.domain.meta;
 
-import cn.coderule.common.convention.service.Lifecycle;
+import cn.coderule.common.arch.service.Lifecycle;
 import com.wolfmq.common.config.server.StoreConfig;
 import com.wolfmq.common.domain.offset.ConsumerOffsetService;
 import com.wolfmq.common.server.store.api.meta.SubscriptionStore;
@@ -11,7 +11,7 @@ import com.wolfmq.common.domain.meta.service.SubscriptionService;
 import com.wolfmq.common.domain.meta.service.TopicService;
 import com.wolfmq.store.api.SubscriptionStoreImpl;
 import com.wolfmq.store.api.TopicStoreImpl;
-import cn.coderule.common.convention.container.ApplicationContext;
+import cn.coderule.common.arch.container.ApplicationContext;
 import com.wolfmq.common.foundation.constant.ContextNamespace;
 import com.wolfmq.common.server.store.StoreState;
 import com.wolfmq.store.server.bootstrap.StoreRegister;

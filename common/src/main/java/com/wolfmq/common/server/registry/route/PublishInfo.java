@@ -1,7 +1,7 @@
 package com.wolfmq.common.server.registry.route;
 
-import cn.coderule.common.lang.concurrent.thread.local.ThreadLocalSequence;
-import cn.coderule.common.util.lang.collection.CollectionUtil;
+import cn.coderule.common.concurrent.thread.local.ThreadLocalSequence;
+import cn.coderule.common.util.collection.CollectionUtil;
 import com.wolfmq.common.domain.messagequeue.MessageQueue;
 import com.wolfmq.common.server.broker.QueueFilter;
 import com.google.common.base.Preconditions;

@@ -1,9 +1,9 @@
 package com.wolfmq.store.domain.timer.wheel;
 
-import cn.coderule.common.convention.ability.Flushable;
+import com.wolfmq.common.domain.timer.Flushable;
 import cn.coderule.common.util.io.DirUtil;
 import cn.coderule.common.util.io.FileUtil;
-import cn.coderule.common.util.lang.ByteUtil;
+import cn.coderule.common.util.io.ByteUtil;
 import com.wolfmq.common.domain.timer.wheel.Slot;
 import java.io.File;
 import java.io.IOException;

@@ -1,6 +1,6 @@
 package com.wolfmq.store.domain.meta;
 
-import cn.coderule.common.util.lang.collection.MapUtil;
+import cn.coderule.common.util.collection.MapUtil;
 import com.wolfmq.common.domain.meta.order.ConsumeOrder;
 import com.wolfmq.common.domain.meta.order.OrderInfo;
 import com.wolfmq.common.domain.meta.order.OrderUtils;

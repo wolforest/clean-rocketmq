@@ -5,8 +5,8 @@ import java.io.Serializable;
 import java.net.URL;
 import lombok.Data;
 import picocli.CommandLine.Option;
-import cn.coderule.common.util.lang.string.StringUtil;
-import cn.coderule.common.util.lang.bean.BeanUtil;
+import cn.coderule.common.util.lang.StringUtil;
+import cn.coderule.common.util.lang.BeanUtil;
 
 @Data
 public class BrokerArgument implements Serializable {

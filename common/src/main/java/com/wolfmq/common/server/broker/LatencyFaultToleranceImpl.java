@@ -1,7 +1,7 @@
 
 package com.wolfmq.common.server.broker;
 
-import cn.coderule.common.lang.concurrent.thread.local.ThreadLocalSequence;
+import cn.coderule.common.concurrent.thread.local.ThreadLocalSequence;
 import java.util.Collections;
 import java.util.Enumeration;
 import java.util.LinkedList;

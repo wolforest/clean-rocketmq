@@ -4,7 +4,7 @@ import com.wolfmq.common.domain.offset.QueueProgress;
 import com.wolfmq.common.domain.offset.commitlog.OffsetCodec;
 import com.wolfmq.common.foundation.mmap.MappedFileQueue;
 import com.wolfmq.store.domain.commitlog.vo.GroupCommitRequest;
-import cn.coderule.common.util.lang.ThreadUtil;
+import cn.coderule.common.util.concurrent.ThreadUtil;
 import com.wolfmq.common.domain.messagequeue.dto.EnqueueStatus;
 import com.wolfmq.store.domain.commitlog.file.FileCommitLog;
 import com.wolfmq.common.foundation.lock.commitlog.CommitLogLock;
