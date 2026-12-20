@@ -1,6 +1,6 @@
 package com.wolfmq.store.server.ha.server;
 
-import cn.coderule.common.convention.service.Lifecycle;
+import cn.coderule.common.arch.service.Lifecycle;
 import com.wolfmq.store.server.ha.core.HAConnection;
 import com.wolfmq.store.server.ha.core.HAContext;
 import java.util.List;

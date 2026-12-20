@@ -1,6 +1,6 @@
 package com.wolfmq.store.server.ha.core.monitor;
 
-import cn.coderule.common.lang.concurrent.thread.ServiceThread;
+import cn.coderule.common.concurrent.thread.ServiceThread;
 import com.wolfmq.common.config.server.StoreConfig;
 import java.util.concurrent.atomic.AtomicLong;
 import lombok.Getter;

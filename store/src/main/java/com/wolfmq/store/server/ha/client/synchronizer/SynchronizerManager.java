@@ -1,6 +1,6 @@
 package com.wolfmq.store.server.ha.client.synchronizer;
 
-import cn.coderule.common.convention.service.Lifecycle;
+import cn.coderule.common.arch.service.Lifecycle;
 import com.wolfmq.common.server.ServerScheduler;
 import java.util.ArrayList;
 import java.util.List;
