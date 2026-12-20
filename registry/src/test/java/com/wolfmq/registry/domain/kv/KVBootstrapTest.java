@@ -1,6 +1,6 @@
 package com.wolfmq.registry.domain.kv;
 
-import cn.coderule.common.convention.container.ApplicationContext;
+import cn.coderule.common.arch.container.ApplicationContext;
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.*;

@@ -1,6 +1,6 @@
 package com.wolfmq.registry.server.bootstrap;
 
-import cn.coderule.common.convention.container.ApplicationContext;
+import cn.coderule.common.arch.container.ApplicationContext;
 import com.wolfmq.common.config.network.RpcClientConfig;
 import com.wolfmq.common.config.network.RpcServerConfig;
 import com.wolfmq.common.config.server.RegistryConfig;

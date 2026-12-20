@@ -1,7 +1,7 @@
 package com.wolfmq.registry.processor;
 
-import cn.coderule.common.util.lang.bean.BeanUtil;
-import cn.coderule.common.util.lang.string.StringUtil;
+import cn.coderule.common.util.io.PropertyUtil;
+import cn.coderule.common.util.lang.StringUtil;
 import com.wolfmq.registry.domain.property.PropertyService;
 import com.wolfmq.rpc.common.rpc.RpcProcessor;
 import com.wolfmq.rpc.common.rpc.core.invoke.RpcCommand;
@@ -78,7 +78,7 @@ public class PropertyProcessor implements RpcProcessor {
             return response.setCodeAndRemark(ResponseCode.SYSTEM_ERROR, "body is not utf-8");
         }
 
-        Properties properties = BeanUtil.toProperties(body);
+        Properties properties = PropertyUtil.toProperties(body);
         if (properties == null) {
             return response.setCodeAndRemark(ResponseCode.SYSTEM_ERROR, "body is not properties");
         }

@@ -1,7 +1,7 @@
 package com.wolfmq.registry.processor;
 
-import cn.coderule.common.util.hash.HashUtil;
-import cn.coderule.common.util.lang.collection.CollectionUtil;
+import cn.coderule.common.util.security.HashUtil;
+import cn.coderule.common.util.collection.CollectionUtil;
 import com.wolfmq.common.config.server.RegistryConfig;
 import com.wolfmq.common.foundation.constant.MQConstants;
 import com.wolfmq.common.domain.meta.topic.Topic;

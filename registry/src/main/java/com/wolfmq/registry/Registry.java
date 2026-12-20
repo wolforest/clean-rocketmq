@@ -1,9 +1,9 @@
 package com.wolfmq.registry;
 
-import cn.coderule.common.convention.container.ApplicationContext;
-import cn.coderule.common.convention.service.Lifecycle;
+import cn.coderule.common.arch.container.ApplicationContext;
+import cn.coderule.common.arch.service.Lifecycle;
 import com.wolfmq.common.foundation.constant.ContextNamespace;
-import cn.coderule.common.convention.service.LifecycleManager;
+import cn.coderule.common.arch.service.LifecycleManager;
 import com.wolfmq.registry.server.ComponentRegister;
 import com.wolfmq.registry.server.bootstrap.ConfigLoader;
 import com.wolfmq.registry.server.bootstrap.ContextInitializer;

@@ -1,6 +1,6 @@
 package com.wolfmq.registry.domain.store.service;
 
-import cn.coderule.common.lang.concurrent.thread.ServiceThread;
+import cn.coderule.common.concurrent.thread.ServiceThread;
 import com.wolfmq.common.config.server.RegistryConfig;
 import com.wolfmq.registry.domain.store.StoreRegistry;
 import com.wolfmq.rpc.registry.protocol.header.UnRegisterBrokerRequestHeader;

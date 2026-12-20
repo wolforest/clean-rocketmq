@@ -1,6 +1,6 @@
 package com.wolfmq.registry.domain.store.model;
 
-import cn.coderule.common.util.lang.collection.MapUtil;
+import cn.coderule.common.util.collection.MapUtil;
 import com.wolfmq.common.domain.meta.topic.Topic;
 import com.wolfmq.common.domain.meta.DataVersion;
 import com.wolfmq.common.server.registry.GroupInfo;
