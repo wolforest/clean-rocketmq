@@ -1,6 +1,6 @@
 package com.wolfmq.common.domain.offset.utils;
 
-import cn.coderule.common.util.lang.string.StringUtil;
+import cn.coderule.common.util.lang.StringUtil;
 import java.text.NumberFormat;
 
 public class OffsetUtils {

@@ -1,6 +1,6 @@
 package com.wolfmq.common.domain.commitlog;
 
-import cn.coderule.common.convention.service.Lifecycle;
+import cn.coderule.common.arch.service.Lifecycle;
 import com.wolfmq.common.domain.message.MessageBO;
 import com.wolfmq.common.domain.messagequeue.dto.EnqueueFuture;
 import com.wolfmq.common.foundation.mmap.InsertResult;

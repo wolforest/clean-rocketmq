@@ -25,10 +25,13 @@ public class QueueUnit implements Serializable {
     private int unitSize;
 
     public boolean isValid() {
-        return commitOffset >= 0 && queueOffset >= 0 && messageSize > 0;
+        return commitOffset >= 0
+            && queueOffset >= 0
+            && messageSize > 0
+            && messageSize != Integer.MAX_VALUE;
     }
 
     public boolean isEmpty() {
-        return commitOffset == 0 && queueOffset == 0 && messageSize == 0;
+        return commitOffset == 0 && messageSize == 0;
     }
 }

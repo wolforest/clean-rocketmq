@@ -20,11 +20,11 @@ public class IndexOffset implements Serializable {
     }
 
     public long assign() {
-        return indexOffset.incrementAndGet();
+        return indexOffset.getAndIncrement();
     }
 
     public long assign(int num) {
-        return indexOffset.addAndGet(num);
+        return indexOffset.getAndAdd(num);
     }
 
 
@@ -60,22 +60,27 @@ public class IndexOffset implements Serializable {
 
     public String getSnapshot() {
         String offsets = Arrays.stream(commitOffsets)
-            .map(o -> String.valueOf(o.get()))
+            .map(o -> o == null ? "" : String.valueOf(o.get()))
             .collect(Collectors.joining(MQConstants.ARRAY_SEPARATOR));
 
         return indexOffset.get() + MQConstants.ARRAY_SEPARATOR + offsets;
     }
 
     public void restoreFrom(String snapshot) {
-        String[] offsets = snapshot.split(MQConstants.ARRAY_SEPARATOR);
+        String[] offsets = snapshot.split(MQConstants.ARRAY_SEPARATOR, -1);
         indexOffset.set(Long.parseLong(offsets[0]));
 
         for (int i = 0; i < commitOffsets.length && i + 1 < offsets.length; i++) {
-            long value = Long.parseLong(offsets[i + 1]);
+            String value = offsets[i + 1];
+            if (value.isEmpty()) {
+                continue;
+            }
+
+            long offset = Long.parseLong(value);
             if (commitOffsets[i] == null) {
-                commitOffsets[i] = new AtomicLong(value);
+                commitOffsets[i] = new AtomicLong(offset);
             } else {
-                commitOffsets[i].set(value);
+                commitOffsets[i].set(offset);
             }
         }
     }

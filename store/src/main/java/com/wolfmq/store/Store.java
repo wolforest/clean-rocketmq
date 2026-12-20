@@ -1,7 +1,7 @@
 package com.wolfmq.store;
 
-import cn.coderule.common.convention.service.Lifecycle;
-import cn.coderule.common.convention.service.LifecycleManager;
+import cn.coderule.common.arch.service.Lifecycle;
+import cn.coderule.common.arch.service.LifecycleManager;
 import com.wolfmq.common.config.cli.StoreArgument;
 import com.wolfmq.common.config.cli.StoreConfigLoader;
 import com.wolfmq.common.foundation.lock.server.StartupLock;
@@ -9,7 +9,7 @@ import com.wolfmq.common.foundation.lock.server.ShutdownLock;
 import com.wolfmq.common.server.store.StoreState;
 import com.wolfmq.store.server.bootstrap.ContextInitializer;
 import com.wolfmq.store.server.bootstrap.ComponentRegister;
-import cn.coderule.common.convention.container.ApplicationContext;
+import cn.coderule.common.arch.container.ApplicationContext;
 import com.wolfmq.common.foundation.constant.ContextNamespace;
 import com.wolfmq.common.config.server.StoreConfig;
 import lombok.Getter;

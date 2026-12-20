@@ -1,6 +1,6 @@
 package com.wolfmq.common.domain.consumer.receipt;
 
-import cn.coderule.common.util.lang.bean.BeanUtil;
+import cn.coderule.common.util.lang.BeanUtil;
 import java.io.Serializable;
 import java.util.concurrent.Semaphore;
 import java.util.concurrent.TimeUnit;

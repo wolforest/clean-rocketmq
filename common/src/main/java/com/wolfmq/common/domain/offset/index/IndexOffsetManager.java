@@ -1,7 +1,7 @@
 package com.wolfmq.common.domain.offset.index;
 
-import cn.coderule.common.convention.service.Lifecycle;
-import cn.coderule.common.util.lang.string.StringUtil;
+import cn.coderule.common.arch.service.Lifecycle;
+import cn.coderule.common.util.lang.StringUtil;
 import com.wolfmq.common.domain.offset.checkpoint.store.CheckpointStore;
 import java.util.Arrays;
 import java.util.concurrent.atomic.AtomicLong;
