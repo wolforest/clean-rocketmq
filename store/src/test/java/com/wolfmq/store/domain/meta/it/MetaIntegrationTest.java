@@ -4,7 +4,7 @@ import com.wolfmq.common.domain.meta.topic.utils.TopicValidator;
 import com.wolfmq.common.server.store.StoreState;
 
 
-import cn.coderule.common.convention.container.ApplicationContext;
+import cn.coderule.common.arch.container.ApplicationContext;
 
 import com.wolfmq.common.config.server.StoreConfig;
 import com.wolfmq.common.domain.meta.order.OrderRequest;

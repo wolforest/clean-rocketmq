@@ -1,6 +1,6 @@
 package com.wolfmq.common.domain.meta.topic;
 
-import cn.coderule.common.util.lang.bean.BeanUtil;
+import cn.coderule.common.util.lang.BeanUtil;
 
 public class TopicQueueId {
     private final String topic;

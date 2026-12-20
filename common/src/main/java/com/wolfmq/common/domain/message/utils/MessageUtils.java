@@ -1,7 +1,7 @@
 package com.wolfmq.common.domain.message.utils;
 
-import cn.coderule.common.util.lang.ByteUtil;
-import cn.coderule.common.util.lang.string.StringUtil;
+import cn.coderule.common.util.io.ByteUtil;
+import cn.coderule.common.util.lang.StringUtil;
 import com.wolfmq.common.domain.message.property.MessageConst;
 import com.wolfmq.common.domain.meta.topic.constant.TagMode;
 import com.wolfmq.common.domain.message.property.MessageId;

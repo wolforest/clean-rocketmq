@@ -1,6 +1,6 @@
 package com.wolfmq.common.domain.meta.topic.utils;
 
-import cn.coderule.common.util.lang.string.StringUtil;
+import cn.coderule.common.util.lang.StringUtil;
 import com.wolfmq.common.foundation.constant.code.InvalidCode;
 import com.wolfmq.common.foundation.exception.InvalidParameterException;
 import java.util.HashSet;

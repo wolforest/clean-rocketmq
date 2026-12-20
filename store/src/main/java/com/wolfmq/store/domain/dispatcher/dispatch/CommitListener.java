@@ -1,7 +1,7 @@
 package com.wolfmq.store.domain.dispatcher.dispatch;
 
-import cn.coderule.common.lang.concurrent.thread.ServiceThread;
-import cn.coderule.common.util.lang.ThreadUtil;
+import cn.coderule.common.concurrent.thread.ServiceThread;
+import cn.coderule.common.util.concurrent.ThreadUtil;
 import com.wolfmq.common.config.store.CommitConfig;
 import com.wolfmq.common.domain.message.MessageBO;
 import com.wolfmq.common.domain.commitlog.dispatch.CommitEvent;

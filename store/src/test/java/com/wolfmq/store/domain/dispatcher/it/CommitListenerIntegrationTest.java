@@ -182,7 +182,7 @@ class CommitListenerIntegrationTest extends BaseCommitListenerIntegrationTest {
     @Test
     void testShutdownPersistsDispatchedOffset() throws Exception {
         QueueProgress progress = context.getBean(QueueProgress.class);
-        assertEquals(0L, progress.getDispatchedOffset(0), "dispatchedOffset defaults to 0 before any checkpoint");
+        assertNull(progress.getDispatchedOffset(0), "dispatchedOffset is absent before any checkpoint");
 
         CommitListener dispatcher = createCommitDispatcher();
         dispatcher.setDispatchedOffset(500L);
@@ -195,6 +195,28 @@ class CommitListenerIntegrationTest extends BaseCommitListenerIntegrationTest {
 
         // shard 0 with maxShardingNumber 1: the encoded offset equals the raw one
         assertEquals(500L, progress.getDispatchedOffset(0));
+    }
+
+    @Test
+    void testDispatchedOffsetRecalibratedByQueueProgress() throws Exception {
+        QueueProgress progress = context.getBean(QueueProgress.class);
+
+        CommitLog commitLog = commitLogFacade.getManager().selectByShard(0);
+        MessageBO messageBO = MessageMock.createMessage("RECAL_TOPIC", 100);
+        byte[] data = encode(messageBO);
+        commitLogStore.insert(0, data, 0, data.length);
+        long maxOffset = commitLog.getMaxOffset();
+
+        // the slowest queue record sits behind the dispatched offset
+        progress.updateQueueCommitOffset("RECAL_TOPIC", 0, maxOffset);
+        progress.updateDispatchedOffset(maxOffset + 1);
+        progress.recoverDispatchedOffset();
+
+        // shard 0 with maxShardingNumber 1: the encoded offset equals the raw one
+        assertEquals(maxOffset, progress.getDispatchedOffset(0));
+
+        CommitListener dispatcher = createCommitDispatcher();
+        assertEquals(maxOffset, dispatcher.getDispatchedOffset());
     }
 
     @Test

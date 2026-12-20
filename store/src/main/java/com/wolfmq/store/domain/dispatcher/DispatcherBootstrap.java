@@ -1,11 +1,11 @@
 package com.wolfmq.store.domain.dispatcher;
 
-import cn.coderule.common.convention.service.Lifecycle;
+import cn.coderule.common.arch.service.Lifecycle;
 import com.wolfmq.common.config.server.StoreConfig;
 import com.wolfmq.common.config.store.CommitConfig;
 import com.wolfmq.common.domain.offset.QueueProgress;
 import com.wolfmq.store.domain.commitlog.file.CommitLogManager;
-import cn.coderule.common.convention.container.ApplicationContext;
+import cn.coderule.common.arch.container.ApplicationContext;
 import com.wolfmq.store.domain.dispatcher.dispatch.DispatchManager;
 
 /**
@@ -27,8 +27,7 @@ public class DispatcherBootstrap implements Lifecycle {
         QueueProgress queueProgress = context.getBean(QueueProgress.class);
         CommitLogManager commitLogManager = context.getBean(CommitLogManager.class);
 
-        CommitHandlerManager handlerManager = new CommitHandlerManager();
-        context.register(handlerManager);
+        CommitHandlerManager handlerManager = findOrCreateHandlerManager();
 
         dispatchManager = new DispatchManager(
             commitConfig, queueProgress, commitLogManager, handlerManager
@@ -37,6 +36,26 @@ public class DispatcherBootstrap implements Lifecycle {
 
         // create listeners/dispatchers here, otherwise start() iterates empty lists
         dispatchManager.initialize();
+    }
+
+    /**
+     * the component register owns the handler manager so that it exists before
+     * the consume queue / index bootstraps run; standalone usages create it here
+     */
+    private CommitHandlerManager findOrCreateHandlerManager() {
+        CommitHandlerManager handlerManager = null;
+        try {
+            handlerManager = context.getBean(CommitHandlerManager.class);
+        } catch (cn.coderule.common.lang.exception.lang.ClassNotFoundException ignored) {
+            // standalone usages don't register the shared handler manager
+        }
+
+        if (null == handlerManager) {
+            handlerManager = new CommitHandlerManager();
+            context.register(handlerManager);
+        }
+
+        return handlerManager;
     }
 
     @Override

@@ -1,6 +1,6 @@
 package com.wolfmq.store.domain.dispatcher.dispatch;
 
-import cn.coderule.common.lang.concurrent.thread.ServiceThread;
+import cn.coderule.common.concurrent.thread.ServiceThread;
 
 public class DecodeService extends ServiceThread {
     @Override

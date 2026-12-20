@@ -2,7 +2,7 @@ package com.wolfmq.store.domain.meta;
 
 import com.wolfmq.common.domain.offset.checkpoint.bakeup.CheckPoint;
 
-import cn.coderule.common.convention.container.ApplicationContext;
+import cn.coderule.common.arch.container.ApplicationContext;
 
 import com.wolfmq.common.foundation.constant.ContextNamespace;
 import com.wolfmq.common.config.server.StoreConfig;

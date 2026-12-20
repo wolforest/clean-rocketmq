@@ -1,6 +1,6 @@
 package com.wolfmq.common.domain.meta.order;
 
-import cn.coderule.common.util.lang.collection.CollectionUtil;
+import cn.coderule.common.util.collection.CollectionUtil;
 import java.io.Serializable;
 import java.util.Iterator;
 import java.util.List;

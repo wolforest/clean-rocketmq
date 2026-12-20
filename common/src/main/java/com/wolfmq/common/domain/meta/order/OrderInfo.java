@@ -1,6 +1,6 @@
 package com.wolfmq.common.domain.meta.order;
 
-import cn.coderule.common.util.lang.collection.CollectionUtil;
+import cn.coderule.common.util.collection.CollectionUtil;
 import com.alibaba.fastjson2.annotation.JSONField;
 import java.io.Serializable;
 import java.util.HashMap;

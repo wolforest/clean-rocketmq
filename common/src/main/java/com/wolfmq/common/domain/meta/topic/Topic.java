@@ -1,6 +1,6 @@
 package com.wolfmq.common.domain.meta.topic;
 
-import cn.coderule.common.util.lang.collection.MapUtil;
+import cn.coderule.common.util.collection.MapUtil;
 import com.wolfmq.common.domain.message.enums.MessageType;
 import com.wolfmq.common.domain.meta.topic.constant.TagMode;
 import com.wolfmq.common.domain.messagequeue.MessageQueue;

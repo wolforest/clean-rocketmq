@@ -1,7 +1,7 @@
 package com.wolfmq.common.domain.message.codec;
 
 import cn.coderule.common.lang.type.Pair;
-import cn.coderule.common.util.lang.string.StringUtil;
+import cn.coderule.common.util.lang.StringUtil;
 import com.wolfmq.common.config.business.MessageConfig;
 import com.wolfmq.common.domain.message.property.MessageSysFlag;
 import com.wolfmq.common.foundation.constant.MQConstants;

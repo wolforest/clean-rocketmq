@@ -1,7 +1,7 @@
 package com.wolfmq.common.domain.message;
 
-import cn.coderule.common.util.hash.HashUtil;
-import cn.coderule.common.util.lang.collection.MapUtil;
+import cn.coderule.common.util.security.HashUtil;
+import cn.coderule.common.util.collection.MapUtil;
 import com.wolfmq.common.foundation.constant.MQConstants;
 import com.wolfmq.common.domain.message.enums.MessageStatus;
 import com.wolfmq.common.domain.message.enums.MessageVersion;
@@ -44,6 +44,7 @@ public class MessageBO extends Message implements Serializable {
     /**
      * commitLog shard id, not stored in commitLog
      */
+    @Builder.Default
     private int commitShard = 0;
     private long commitOffset;
     /**
@@ -79,6 +80,7 @@ public class MessageBO extends Message implements Serializable {
     private int reconsumeTimes;
     private long prepareOffset;
 
+    @Builder.Default
     private MessageVersion version = null;
 
 

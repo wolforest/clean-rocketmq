@@ -1,6 +1,6 @@
 package com.wolfmq.common.domain.message.codec;
 
-import cn.coderule.common.util.lang.string.StringUtil;
+import cn.coderule.common.util.lang.StringUtil;
 import cn.coderule.common.util.lang.SystemUtil;
 import cn.coderule.common.util.net.NetworkUtil;
 import com.wolfmq.common.domain.message.property.MessageConst;
