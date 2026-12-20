@@ -1,8 +1,8 @@
 package com.wolfmq.rpc.common.rpc.netty;
 
-import cn.coderule.common.lang.concurrent.thread.DefaultThreadFactory;
+import cn.coderule.common.concurrent.thread.DefaultThreadFactory;
 import cn.coderule.common.util.lang.SystemUtil;
-import cn.coderule.common.util.lang.ThreadUtil;
+import cn.coderule.common.util.concurrent.ThreadUtil;
 import com.wolfmq.rpc.common.rpc.netty.codec.NettyDecoder;
 import com.wolfmq.rpc.common.rpc.netty.codec.NettyEncoder;
 import com.wolfmq.rpc.common.rpc.netty.service.helper.NettyMonitor;

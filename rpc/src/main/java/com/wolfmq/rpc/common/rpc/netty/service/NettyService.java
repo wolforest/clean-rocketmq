@@ -1,7 +1,7 @@
 package com.wolfmq.rpc.common.rpc.netty.service;
 
-import cn.coderule.common.lang.concurrent.thread.DefaultThreadFactory;
-import cn.coderule.common.util.lang.collection.CollectionUtil;
+import cn.coderule.common.concurrent.thread.DefaultThreadFactory;
+import cn.coderule.common.util.collection.CollectionUtil;
 import com.wolfmq.rpc.common.rpc.RpcHook;
 import com.wolfmq.rpc.common.rpc.core.RpcService;
 import com.wolfmq.rpc.common.rpc.RpcProcessor;

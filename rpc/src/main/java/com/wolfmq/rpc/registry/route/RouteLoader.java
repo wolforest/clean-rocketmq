@@ -1,10 +1,10 @@
 package com.wolfmq.rpc.registry.route;
 
-import cn.coderule.common.convention.service.Lifecycle;
-import cn.coderule.common.lang.concurrent.thread.DefaultThreadFactory;
-import cn.coderule.common.util.lang.string.StringUtil;
-import cn.coderule.common.util.lang.ThreadUtil;
-import cn.coderule.common.util.lang.collection.CollectionUtil;
+import cn.coderule.common.arch.service.Lifecycle;
+import cn.coderule.common.concurrent.thread.DefaultThreadFactory;
+import cn.coderule.common.util.lang.StringUtil;
+import cn.coderule.common.util.concurrent.ThreadUtil;
+import cn.coderule.common.util.collection.CollectionUtil;
 import com.wolfmq.common.foundation.constant.MQConstants;
 import com.wolfmq.common.foundation.exception.RpcException;
 import com.wolfmq.common.domain.messagequeue.MessageQueue;

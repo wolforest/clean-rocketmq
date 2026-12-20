@@ -1,6 +1,6 @@
 package com.wolfmq.rpc.common.rpc.core.enums;
 
-import cn.coderule.common.util.lang.string.StringUtil;
+import cn.coderule.common.util.lang.StringUtil;
 import com.alibaba.fastjson2.annotation.JSONField;
 
 public enum ResourceType {

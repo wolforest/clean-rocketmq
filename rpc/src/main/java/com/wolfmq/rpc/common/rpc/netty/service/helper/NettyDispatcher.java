@@ -1,9 +1,9 @@
 package com.wolfmq.rpc.common.rpc.netty.service.helper;
 
-import cn.coderule.common.convention.service.Lifecycle;
+import cn.coderule.common.arch.service.Lifecycle;
 import cn.coderule.common.lang.type.Pair;
-import cn.coderule.common.util.lang.bean.ExceptionUtil;
-import cn.coderule.common.util.lang.collection.CollectionUtil;
+import cn.coderule.common.util.lang.ExceptionUtil;
+import cn.coderule.common.util.collection.CollectionUtil;
 import com.wolfmq.common.foundation.exception.AbortProcessException;
 import com.wolfmq.rpc.common.rpc.RpcHook;
 import com.wolfmq.rpc.common.rpc.RpcProcessor;

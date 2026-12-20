@@ -1,7 +1,7 @@
 package com.wolfmq.rpc.common.rpc.netty.service.invoker;
 
-import cn.coderule.common.util.lang.string.StringUtil;
-import cn.coderule.common.util.lang.collection.CollectionUtil;
+import cn.coderule.common.util.lang.StringUtil;
+import cn.coderule.common.util.collection.CollectionUtil;
 import cn.coderule.common.util.net.NetworkUtil;
 import com.wolfmq.common.config.network.RpcClientConfig;
 import com.wolfmq.rpc.common.rpc.core.exception.RemotingConnectException;

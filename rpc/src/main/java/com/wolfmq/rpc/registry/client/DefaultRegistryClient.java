@@ -1,7 +1,7 @@
 package com.wolfmq.rpc.registry.client;
 
-import cn.coderule.common.lang.concurrent.thread.DefaultThreadFactory;
-import cn.coderule.common.util.lang.ThreadUtil;
+import cn.coderule.common.concurrent.thread.DefaultThreadFactory;
+import cn.coderule.common.util.concurrent.ThreadUtil;
 import com.wolfmq.common.foundation.exception.RpcException;
 import com.wolfmq.common.config.network.RpcClientConfig;
 import com.wolfmq.rpc.common.rpc.core.invoke.RpcCommand;

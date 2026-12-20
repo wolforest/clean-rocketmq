@@ -1,6 +1,6 @@
 package com.wolfmq.rpc.common.rpc.core.invoke;
 
-import cn.coderule.common.lang.concurrent.sync.SemaphoreGuard;
+import cn.coderule.common.concurrent.sync.SemaphoreGuard;
 import com.wolfmq.rpc.common.rpc.core.exception.RemotingException;
 import com.wolfmq.rpc.common.rpc.core.exception.RemotingSendRequestException;
 import com.wolfmq.rpc.common.rpc.core.exception.RemotingTimeoutException;

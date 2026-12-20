@@ -3,7 +3,7 @@ package com.wolfmq.rpc.common.grpc.response;
 
 import apache.rocketmq.v2.Code;
 import apache.rocketmq.v2.Status;
-import cn.coderule.common.util.lang.bean.ExceptionUtil;
+import cn.coderule.common.util.lang.ExceptionUtil;
 import com.wolfmq.common.foundation.exception.InvalidParameterException;
 import com.wolfmq.common.foundation.exception.InvalidRequestException;
 import com.wolfmq.rpc.common.rpc.core.exception.RemotingTimeoutException;

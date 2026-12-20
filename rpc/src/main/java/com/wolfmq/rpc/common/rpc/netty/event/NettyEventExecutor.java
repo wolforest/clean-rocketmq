@@ -1,6 +1,6 @@
 package com.wolfmq.rpc.common.rpc.netty.event;
 
-import cn.coderule.common.lang.concurrent.thread.ServiceThread;
+import cn.coderule.common.concurrent.thread.ServiceThread;
 import com.wolfmq.rpc.common.rpc.RpcListener;
 import java.util.concurrent.LinkedBlockingQueue;
 import java.util.concurrent.TimeUnit;

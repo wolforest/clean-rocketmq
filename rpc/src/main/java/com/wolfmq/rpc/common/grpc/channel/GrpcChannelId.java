@@ -1,6 +1,6 @@
 package com.wolfmq.rpc.common.grpc.channel;
 
-import cn.coderule.common.util.lang.bean.BeanUtil;
+import cn.coderule.common.util.lang.BeanUtil;
 import io.netty.channel.ChannelId;
 
 public class GrpcChannelId implements ChannelId {

@@ -2,7 +2,7 @@
 package com.wolfmq.rpc.common.rpc.config;
 
 import cn.coderule.common.util.io.FileUtil;
-import cn.coderule.common.util.lang.bean.BeanUtil;
+import cn.coderule.common.util.io.PropertyUtil;
 import com.wolfmq.common.domain.meta.DataVersion;
 import com.alibaba.fastjson2.JSON;
 import java.lang.reflect.Field;
@@ -58,7 +58,7 @@ public class Configuration {
 
             try {
 
-                Properties registerProps = BeanUtil.toProperties(configObject);
+                Properties registerProps = PropertyUtil.toProperties(configObject);
 
                 merge(registerProps, this.allConfigs);
 
@@ -165,7 +165,7 @@ public class Configuration {
 
                 for (Object configObject : configObjectList) {
                     // not allConfigs to update...
-                    BeanUtil.toObject(properties, configObject);
+                    PropertyUtil.toObject(properties, configObject);
                 }
 
                 this.dataVersion.nextVersion();
@@ -262,7 +262,7 @@ public class Configuration {
 
         // reload from config object ?
         for (Object configObject : this.configObjectList) {
-            Properties properties = BeanUtil.toProperties(configObject);
+            Properties properties = PropertyUtil.toProperties(configObject);
             if (properties != null) {
                 merge(properties, this.allConfigs);
             } else {
@@ -271,7 +271,7 @@ public class Configuration {
         }
 
         {
-            stringBuilder.append(BeanUtil.toString(this.allConfigs, true));
+            stringBuilder.append(PropertyUtil.toString(this.allConfigs, true));
         }
 
         return stringBuilder.toString();
@@ -283,7 +283,7 @@ public class Configuration {
 
         // reload from config object ?
         for (Object configObject : this.configObjectList) {
-            Properties properties = BeanUtil.toProperties(configObject);
+            Properties properties = PropertyUtil.toProperties(configObject);
 
             for (String nameNow : clientConigKeys) {
                 if (properties.containsKey(nameNow)) {
@@ -292,7 +292,7 @@ public class Configuration {
             }
 
         }
-        stringBuilder.append(BeanUtil.toString(clientProperties));
+        stringBuilder.append(PropertyUtil.toString(clientProperties));
 
         return stringBuilder.toString();
     }

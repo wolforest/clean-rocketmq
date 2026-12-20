@@ -1,6 +1,6 @@
 package com.wolfmq.rpc.registry;
 
-import cn.coderule.common.convention.service.Lifecycle;
+import cn.coderule.common.arch.service.Lifecycle;
 import com.wolfmq.rpc.registry.protocol.body.RegisterStoreResult;
 import com.wolfmq.common.server.registry.BrokerInfo;
 import com.wolfmq.common.server.registry.ClusterInfo;

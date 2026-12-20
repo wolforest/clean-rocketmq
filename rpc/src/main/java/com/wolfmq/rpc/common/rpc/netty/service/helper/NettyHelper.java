@@ -1,6 +1,6 @@
 package com.wolfmq.rpc.common.rpc.netty.service.helper;
 
-import cn.coderule.common.util.lang.ThreadUtil;
+import cn.coderule.common.util.concurrent.ThreadUtil;
 import cn.coderule.common.util.net.NetworkUtil;
 import com.wolfmq.common.config.network.RpcSystemConfig;
 import com.wolfmq.rpc.common.rpc.core.constant.RpcKeys;
