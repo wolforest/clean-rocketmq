@@ -1,6 +1,6 @@
 package com.wolfmq.test.e2e.example;
 
-import cn.coderule.common.util.lang.ThreadUtil;
+import cn.coderule.common.util.concurrent.ThreadUtil;
 import java.io.IOException;
 import java.util.Collections;
 import org.apache.rocketmq.client.apis.ClientConfiguration;

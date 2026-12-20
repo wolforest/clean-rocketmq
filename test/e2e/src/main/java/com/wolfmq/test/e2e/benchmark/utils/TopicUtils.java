@@ -1,6 +1,6 @@
 package com.wolfmq.test.e2e.benchmark.utils;
 
-import cn.coderule.common.util.lang.collection.CollectionUtil;
+import cn.coderule.common.util.collection.CollectionUtil;
 import com.wolfmq.test.e2e.manager.TopicManager;
 import java.io.Serializable;
 import java.util.ArrayList;

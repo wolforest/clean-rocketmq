@@ -1,6 +1,6 @@
 package com.wolfmq.test.e2e.benchmark.produce;
 
-import cn.coderule.common.util.lang.ThreadUtil;
+import cn.coderule.common.util.concurrent.ThreadUtil;
 import com.wolfmq.test.e2e.benchmark.core.Benchmark;
 import com.wolfmq.test.e2e.benchmark.core.Config;
 import com.wolfmq.test.e2e.benchmark.core.Report;

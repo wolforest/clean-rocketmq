@@ -16,8 +16,8 @@
  */
 package com.wolfmq.test.e2e.pubsub;
 
-import cn.coderule.common.util.lang.ThreadUtil;
-import cn.coderule.common.util.lang.string.StringUtil;
+import cn.coderule.common.util.concurrent.ThreadUtil;
+import cn.coderule.common.util.lang.StringUtil;
 import com.wolfmq.test.e2e.ApiBaseTest;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;

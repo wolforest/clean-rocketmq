@@ -16,7 +16,7 @@
  */
 package com.wolfmq.test.e2e.manager;
 
-import cn.coderule.common.util.lang.string.StringUtil;
+import cn.coderule.common.util.lang.StringUtil;
 import java.util.HashMap;
 import java.util.Map;
 import org.apache.rocketmq.common.domain.topic.TopicAttributes;
