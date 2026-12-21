@@ -17,6 +17,8 @@ public class QueueOffset implements Serializable {
         this.shardNumber = shardNumber;
         queueOffset = new AtomicLong(0);
         commitOffsets = new AtomicLong[shardNumber];
+
+        initialize();
     }
 
     public long assign() {
@@ -39,23 +41,18 @@ public class QueueOffset implements Serializable {
     public long updateCommitOffset(int shardId, Long commitOffset) {
         validateShardId(shardId);
 
-        if (commitOffsets[shardId] == null) {
-            commitOffsets[shardId] = new AtomicLong(commitOffset);
-            return commitOffset;
-        }
-
         return commitOffsets[shardId].accumulateAndGet(commitOffset, Math::max);
     }
 
     public boolean reachesCommitOffset(int shardId, Long commitOffset) {
         validateShardId(shardId);
 
-        // no record for the shard yet: every offset has reached it
-        if (commitOffsets[shardId] == null) {
+        long lastCommitOffset = commitOffsets[shardId].get();
+        if (lastCommitOffset < 0) {
             return true;
         }
 
-        return commitOffset > commitOffsets[shardId].get();
+        return commitOffset > lastCommitOffset;
     }
 
     public String getSnapshot() {
@@ -67,22 +64,29 @@ public class QueueOffset implements Serializable {
     }
 
     public void restoreFrom(String snapshot) {
-        String[] offsets = snapshot.split(MQConstants.ARRAY_SEPARATOR);
+        String[] offsets = snapshot.split(MQConstants.ARRAY_SEPARATOR, -1);
         queueOffset.set(Long.parseLong(offsets[0]));
 
         for (int i = 0; i < commitOffsets.length && i + 1 < offsets.length; i++) {
-            long value = Long.parseLong(offsets[i + 1]);
-            if (commitOffsets[i] == null) {
-                commitOffsets[i] = new AtomicLong(value);
-            } else {
-                commitOffsets[i].set(value);
+            String value = offsets[i + 1];
+            if (value.isEmpty()) {
+                continue;
             }
+
+            long offset = Long.parseLong(value);
+            commitOffsets[i].set(offset);
         }
     }
 
     private void validateShardId(int shardId) {
         if (shardId < 0 || shardId >= shardNumber) {
             throw new IllegalArgumentException("Invalid shardId: " + shardId);
+        }
+    }
+
+    private void initialize() {
+        for (int i = 0; i < shardNumber; i++) {
+            commitOffsets[i] = new AtomicLong(-1);
         }
     }
 

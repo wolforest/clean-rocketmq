@@ -1,8 +1,7 @@
 package com.wolfmq.common.domain.offset.consumequeue;
 
-import cn.coderule.common.convention.service.Lifecycle;
-import cn.coderule.common.lang.type.Pair;
-import cn.coderule.common.util.lang.string.StringUtil;
+import cn.coderule.common.arch.service.Lifecycle;
+import cn.coderule.common.util.lang.StringUtil;
 import com.wolfmq.common.domain.offset.checkpoint.store.CheckpointStore;
 import com.wolfmq.common.domain.offset.utils.KeyUtils;
 import java.util.Arrays;
@@ -76,17 +75,17 @@ public class QueueOffsetManager implements Lifecycle {
             AtomicLong[] commitOffsets = queueOffset.getCommitOffsets();
 
             for (int shardId = 0; shardId < shardNumber; shardId++) {
-                AtomicLong commitOffset = commitOffsets[shardId];
-                if (null == commitOffset) {
+                long commitOffset = commitOffsets[shardId].get();
+                if (commitOffset < 0) {
                     continue;
                 }
 
-                if (null == minimums[shardId]) {
-                    minimums[shardId] = commitOffset.get();
+                if (minimums[shardId] == null) {
+                    minimums[shardId] = commitOffset;
                     continue;
                 }
 
-                minimums[shardId] = Math.min(minimums[shardId], commitOffset.get());
+                minimums[shardId] = Math.min(minimums[shardId], commitOffset);
             }
         }
 
@@ -122,12 +121,12 @@ public class QueueOffsetManager implements Lifecycle {
                 continue;
             }
 
-            QueueOffset queueOffset = queueMap.get(entry.getKey());
-            if (null != queueOffset) {
-                queueOffset.restoreFrom(snapshot);
-            }
+            queueMap.computeIfAbsent(
+                entry.getKey(), _ -> new QueueOffset(shardNumber)
+            ).restoreFrom(snapshot);
         }
     }
+
 
     @Override
     public void start() throws Exception {
