@@ -1,6 +1,6 @@
 package com.wolfmq.store.domain.consumequeue.file;
 
-import cn.coderule.common.util.lang.ThreadUtil;
+import cn.coderule.common.util.concurrent.ThreadUtil;
 import com.wolfmq.common.config.server.StoreConfig;
 import com.wolfmq.common.config.store.ConsumeQueueConfig;
 import com.wolfmq.common.domain.consumequeue.QueueType;
@@ -105,6 +105,11 @@ public class FileConsumeQueue implements ConsumeQueue {
             return List.of();
         }
 
+        long maxOffset = getMaxOffset();
+        if (maxOffset > 0 && offset >= maxOffset) {
+            return List.of();
+        }
+
         long position = offset * queueConfig.getUnitSize();
         SelectedMappedBuffer buffer = select(position);
         if (buffer == null) {
@@ -150,7 +155,7 @@ public class FileConsumeQueue implements ConsumeQueue {
 
     @Override
     public long getMinOffset() {
-        return mappedFileQueue.getMinOffset();
+        return mappedFileQueue.getMinOffset() / queueConfig.getUnitSize();
     }
 
     @Override
