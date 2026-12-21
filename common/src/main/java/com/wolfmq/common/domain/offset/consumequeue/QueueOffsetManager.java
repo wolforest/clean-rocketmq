@@ -110,14 +110,14 @@ public class QueueOffsetManager implements Lifecycle {
     public void initialize() throws Exception {
         Map<String, String> map = checkpoint.getQueueSnapshotMap();
         for (Map.Entry<String, String> entry : map.entrySet()) {
-            String snapshot = entry.getValue();
-            if (StringUtil.isBlank(snapshot)) {
-                continue;
-            }
-
-            queueMap.computeIfAbsent(
+            QueueOffset queueOffset = queueMap.computeIfAbsent(
                 entry.getKey(), _ -> new QueueOffset(shardNumber)
-            ).restoreFrom(snapshot);
+            );
+
+            String snapshot = entry.getValue();
+            if (StringUtil.notBlank(snapshot)) {
+                queueOffset.restoreFrom(snapshot);
+            }
         }
     }
 

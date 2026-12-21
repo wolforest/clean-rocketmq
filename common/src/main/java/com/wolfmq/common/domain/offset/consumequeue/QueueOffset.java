@@ -15,20 +15,20 @@ public class QueueOffset implements Serializable {
 
     public QueueOffset(int shardNumber) {
         this.shardNumber = shardNumber;
-        queueOffset = new AtomicLong(0);
+
+        queueOffset = new AtomicLong(-1);
         commitOffsets = new AtomicLong[shardNumber];
 
         initialize();
     }
 
     public long assign() {
-        return queueOffset.getAndIncrement();
+        return queueOffset.incrementAndGet();
     }
 
     public long assign(int num) {
-        return queueOffset.getAndAdd(num);
+        return queueOffset.addAndGet(num);
     }
-
 
     public void updateQueueOffset(long queueOffset) {
         this.queueOffset.set(queueOffset);

@@ -15,18 +15,20 @@ public class IndexOffset implements Serializable {
 
     public IndexOffset(int shardNumber) {
         this.shardNumber = shardNumber;
-        indexOffset = new AtomicLong(0);
+
+        indexOffset = new AtomicLong(-1);
         commitOffsets = new AtomicLong[shardNumber];
+
+        initialize();
     }
 
     public long assign() {
-        return indexOffset.getAndIncrement();
+        return indexOffset.incrementAndGet();
     }
 
     public long assign(int num) {
-        return indexOffset.getAndAdd(num);
+        return indexOffset.addAndGet(num);
     }
-
 
     public void updateIndexOffset(long indexOffset) {
         this.indexOffset.set(indexOffset);
@@ -88,6 +90,12 @@ public class IndexOffset implements Serializable {
     private void validateShardId(int shardId) {
         if (shardId < 0 || shardId >= shardNumber) {
             throw new IllegalArgumentException("Invalid shardId: " + shardId);
+        }
+    }
+
+    private void initialize() {
+        for (int i = 0; i < shardNumber; i++) {
+            commitOffsets[i] = new AtomicLong(-1);
         }
     }
 
