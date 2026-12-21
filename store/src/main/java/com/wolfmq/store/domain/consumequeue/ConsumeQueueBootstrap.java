@@ -1,6 +1,6 @@
 package com.wolfmq.store.domain.consumequeue;
 
-import cn.coderule.common.convention.service.Lifecycle;
+import cn.coderule.common.arch.service.Lifecycle;
 import com.wolfmq.common.config.server.StoreConfig;
 import com.wolfmq.common.config.store.ConsumeQueueConfig;
 import com.wolfmq.common.domain.meta.service.TopicService;
@@ -10,7 +10,7 @@ import com.wolfmq.store.domain.consumequeue.file.ConsumeQueueFlusher;
 import com.wolfmq.store.domain.consumequeue.file.ConsumeQueueLoader;
 import com.wolfmq.store.domain.consumequeue.file.ConsumeQueueRecovery;
 import com.wolfmq.store.domain.dispatcher.CommitHandlerManager;
-import cn.coderule.common.convention.container.ApplicationContext;
+import cn.coderule.common.arch.container.ApplicationContext;
 import com.wolfmq.common.domain.offset.QueueProgress;
 
 public class ConsumeQueueBootstrap implements Lifecycle {
@@ -34,6 +34,7 @@ public class ConsumeQueueBootstrap implements Lifecycle {
 
         loader.load();
         recovery.recover();
+        recoverDispatchedOffset();
 
         registerDispatchHandler();
     }
@@ -46,6 +47,13 @@ public class ConsumeQueueBootstrap implements Lifecycle {
     @Override
     public void shutdown() throws Exception {
         flusher.shutdown();
+    }
+
+    private void recoverDispatchedOffset() {
+        QueueProgress queueProgress = context.getBean(QueueProgress.class);
+        if (!queueProgress.isShutdownSuccessfully()) {
+            queueProgress.recoverDispatchedOffset();
+        }
     }
 
     private void initConfig() {
