@@ -34,6 +34,11 @@ public class MmapCheckpointStore implements CheckpointService, CheckpointStore {
     }
 
     @Override
+    public void resetDispatchedOffset(int shardId, long commitOffset) {
+        memoryStore.resetDispatchedOffset(shardId, commitOffset);
+    }
+
+    @Override
     public void updateMasterOffset(int shardId, long commitOffset) {
         memoryStore.updateMasterOffset(shardId, commitOffset);
     }

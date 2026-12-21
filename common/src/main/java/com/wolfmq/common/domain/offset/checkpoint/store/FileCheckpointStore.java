@@ -1,7 +1,7 @@
 package com.wolfmq.common.domain.offset.checkpoint.store;
 
 import cn.coderule.common.util.io.FileUtil;
-import cn.coderule.common.util.lang.string.StringUtil;
+import cn.coderule.common.util.lang.StringUtil;
 import com.wolfmq.common.config.server.StoreConfig;
 import com.wolfmq.common.domain.offset.checkpoint.CheckpointService;
 import java.io.File;
@@ -46,6 +46,11 @@ public class FileCheckpointStore implements CheckpointService, CheckpointStore {
     }
 
     @Override
+    public void resetDispatchedOffset(int shardId, long commitOffset) {
+        memoryStore.resetDispatchedOffset(shardId, commitOffset);
+    }
+
+    @Override
     public void updateMasterOffset(int shardId, long commitOffset) {
         memoryStore.updateMasterOffset(shardId, commitOffset);
     }
@@ -57,12 +62,12 @@ public class FileCheckpointStore implements CheckpointService, CheckpointStore {
 
     @Override
     public String getQueueSnapshot(String topic, int queueId) {
-        return "";
+        return memoryStore.getQueueSnapshot(topic, queueId);
     }
 
     @Override
     public void saveQueueSnapshot(String topic, int queueId, String snapshot) {
-
+        memoryStore.saveQueueSnapshot(topic, queueId, snapshot);
     }
 
     @Override
