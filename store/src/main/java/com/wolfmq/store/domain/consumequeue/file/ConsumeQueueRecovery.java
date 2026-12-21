@@ -24,6 +24,7 @@ public class ConsumeQueueRecovery implements ConsumeQueueRegistry {
         this.config = config;
         this.queueProgress = queueProgress;
     }
+
     @Override
     public void register(FileConsumeQueue queue) {
         queueSet.add(queue);
@@ -73,14 +74,33 @@ public class ConsumeQueueRecovery implements ConsumeQueueRegistry {
         MappedFileQueue fileQueue = queue.getMappedFileQueue();
         long maxPosition = maxOffset * queue.getUnitSize();
 
-        MappedFile lastFile = fileQueue.getLastMappedFile();
-        if (null == lastFile || !lastFile.containsOffset(maxPosition)) {
-            log.error("[BUG]ConsumeQueue Recover to maxOffset({}) is out of the last mappedFile, topic: {}, queueId: {}",
-                maxOffset, queue.getTopic(), queue.getQueueId());
-            return;
+
+        boolean findMaxPosition = false;
+        MappedFile lastFile = null;
+        List<MappedFile> dirtyFiles = new ArrayList<>();
+
+        for (MappedFile file : fileQueue.getMappedFiles()) {
+            if (findMaxPosition) {
+                dirtyFiles.add(file);
+                continue;
+            }
+
+            if (file.containsOffset(maxPosition - 1)) {
+                lastFile = file;
+                findMaxPosition = true;
+            }
+        }
+
+        if (null == lastFile) {
+            String msg = "[BUG]ConsumeQueue RecoverOffset Not Found:"
+                    + "recoverOffset = " + maxOffset
+                    + "topic = " +  queue.getTopic()
+                    + "queueId = " + queue.getQueueId();
+            throw new IllegalStateException(msg);
         }
 
         setMaxPosition(fileQueue, lastFile, maxPosition);
+        fileQueue.removeMappedFiles(dirtyFiles);
     }
 
     /**
@@ -96,7 +116,7 @@ public class ConsumeQueueRecovery implements ConsumeQueueRegistry {
         long startPosition = startOffset * config.getUnitSize();
 
         long maxPosition = -1;
-        boolean findMaxOffset = false;
+        boolean findMaxPosition = false;
         MappedFile lastValidFile = null;
         List<MappedFile> dirtyFiles = new ArrayList<>();
 
@@ -110,7 +130,7 @@ public class ConsumeQueueRecovery implements ConsumeQueueRegistry {
             }
 
             // remove all files after max offset
-            if (findMaxOffset) {
+            if (findMaxPosition) {
                 dirtyFiles.add(file);
                 continue;
             }
@@ -123,7 +143,7 @@ public class ConsumeQueueRecovery implements ConsumeQueueRegistry {
                 continue;
             }
 
-            findMaxOffset = true;
+            findMaxPosition = true;
         }
 
         if (null != lastValidFile && maxPosition > 0) {
