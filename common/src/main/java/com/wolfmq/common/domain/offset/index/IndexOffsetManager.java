@@ -7,14 +7,8 @@ import java.util.Arrays;
 import java.util.concurrent.atomic.AtomicLong;
 
 public class IndexOffsetManager implements Lifecycle {
-    private static final int DEFAULT_SHARD_NUMBER = 100;
-
     private final CheckpointStore checkpoint;
     private final IndexOffset indexOffset;
-
-    public IndexOffsetManager(CheckpointStore checkpoint) {
-        this(checkpoint, DEFAULT_SHARD_NUMBER);
-    }
 
     public IndexOffsetManager(CheckpointStore checkpoint, int shardNumber) {
         this.checkpoint = checkpoint;

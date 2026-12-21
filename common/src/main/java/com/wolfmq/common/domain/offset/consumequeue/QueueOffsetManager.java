@@ -11,15 +11,9 @@ import java.util.concurrent.ConcurrentMap;
 import java.util.concurrent.atomic.AtomicLong;
 
 public class QueueOffsetManager implements Lifecycle {
-    private static final int DEFAULT_SHARD_NUMBER = 100;
-
     private final int shardNumber;
     private final CheckpointStore checkpoint;
     private final ConcurrentMap<String, QueueOffset> queueMap;
-
-    public QueueOffsetManager(CheckpointStore checkpoint) {
-        this(checkpoint, DEFAULT_SHARD_NUMBER);
-    }
 
     public QueueOffsetManager(CheckpointStore checkpoint, int shardNumber) {
         this.shardNumber = shardNumber;
