@@ -1,6 +1,7 @@
 package com.wolfmq.broker.domain.transaction.check.service;
 
 import cn.coderule.common.util.lang.StringUtil;
+import cn.coderule.common.util.lang.number.NumberUtil;
 import com.wolfmq.broker.domain.transaction.check.context.CheckContext;
 import com.wolfmq.broker.domain.transaction.check.context.TransactionContext;
 import com.wolfmq.broker.domain.transaction.service.TransactionMessageService;
@@ -120,7 +121,7 @@ public class OperationMessageLoader {
 
         String[] offsetArr = body.split(TransactionUtil.OFFSET_SEPARATOR);
         for (String offsetString : offsetArr) {
-            Long prepareOffset = StringUtil.getLong(offsetString, -1);
+            Long prepareOffset = NumberUtil.toLong(offsetString, -1);
             if (prepareOffset < context.getPrepareOffset()) {
                 continue;
             }

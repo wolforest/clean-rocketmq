@@ -2,6 +2,7 @@ package com.wolfmq.broker.domain.transaction.check.service;
 
 import cn.coderule.common.util.concurrent.ThreadUtil;
 import cn.coderule.common.util.lang.StringUtil;
+import cn.coderule.common.util.lang.number.NumberUtil;
 import cn.coderule.common.util.lang.time.DateUtil;
 import com.wolfmq.broker.domain.transaction.check.context.CheckContext;
 import com.wolfmq.broker.domain.transaction.check.context.TransactionContext;
@@ -210,7 +211,7 @@ public class PrepareMessageChecker {
             return revivePrepareMessage(message).isSuccess();
         }
 
-        long prepareOffset = StringUtil.getLong(offsetString, -1);
+        long prepareOffset = NumberUtil.toLong(offsetString, -1);
         if (prepareOffset < 0) {
             return false;
         }

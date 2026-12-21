@@ -125,14 +125,17 @@ class MultiShardCommitLogIntegrationTest {
     }
 
     private QueueProgress createQueueProgress() {
-        FileCheckpointStore store = new FileCheckpointStore(
-            ConfigMock.createStoreConfig(tmpDir.resolve("queue-progress").toString())
-        );
+        // the checkpoint store must be sized like the outer one:
+        // the codec hands out shards up to getShardingNumber()
+        StoreConfig progressStoreConfig = ConfigMock.createStoreConfig(tmpDir.resolve("queue-progress").toString());
+        progressStoreConfig.setCommit(storeConfig.getCommit());
 
+        FileCheckpointStore store = new FileCheckpointStore(progressStoreConfig);
         OffsetCodec progressCodec = new OffsetCodec(storeConfig.getCommit().getMaxShardingNumber());
-        QueueOffsetManager assigner = new QueueOffsetManager(store);
+        QueueOffsetManager assigner = new QueueOffsetManager(store, storeConfig.getCommit().getShardingNumber());
 
-        return new DefaultQueueProgress(store, progressCodec, assigner, new IndexOffsetManager(store));
+        return new DefaultQueueProgress(store, progressCodec, assigner,
+            new IndexOffsetManager(store, storeConfig.getCommit().getShardingNumber()));
     }
 
     @Test

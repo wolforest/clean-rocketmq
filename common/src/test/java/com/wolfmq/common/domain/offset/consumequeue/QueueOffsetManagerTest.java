@@ -26,7 +26,7 @@ class QueueOffsetManagerTest {
     }
 
     @Test
-    void getMinCommitOffsetsReturnsMaxValueForMissingShards() {
+    void getMinCommitOffsetsReturnsNullForMissingShards() {
         CheckpointStore checkpoint = mock(CheckpointStore.class);
         when(checkpoint.getQueueSnapshotMap()).thenReturn(Map.of());
         QueueOffsetManager manager = new QueueOffsetManager(checkpoint, 3);
@@ -35,10 +35,10 @@ class QueueOffsetManagerTest {
         manager.updateCommitOffset("topicB", 0, 0, 80L);
         manager.updateCommitOffset("topicA", 0, 2, 200L);
 
-        long[] minimums = manager.getMinCommitOffsets();
+        Long[] minimums = manager.getMinCommitOffsets();
         assertEquals(3, minimums.length);
         assertEquals(80L, minimums[0]);
-        assertEquals(Long.MAX_VALUE, minimums[1]);
+        assertNull(minimums[1]);
         assertEquals(200L, minimums[2]);
     }
 }

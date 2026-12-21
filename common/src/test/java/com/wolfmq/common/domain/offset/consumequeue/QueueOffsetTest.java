@@ -17,10 +17,9 @@ class QueueOffsetTest {
         restored.restoreFrom(snapshot);
 
         assertEquals(42L, restored.getQueueOffset());
-        assertNull(restored.getCommitOffsets()[0]);
-        assertNotNull(restored.getCommitOffsets()[1]);
+        assertEquals(-1L, restored.getCommitOffsets()[0].get());
         assertEquals(100L, restored.getCommitOffsets()[1].get());
-        assertNull(restored.getCommitOffsets()[2]);
+        assertEquals(-1L, restored.getCommitOffsets()[2].get());
     }
 
     @Test

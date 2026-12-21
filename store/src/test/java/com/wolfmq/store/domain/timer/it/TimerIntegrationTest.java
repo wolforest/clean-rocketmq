@@ -136,9 +136,10 @@ class TimerIntegrationTest {
         );
 
         OffsetCodec offsetCodec = new OffsetCodec(storeConfig.getCommit().getMaxShardingNumber());
-        QueueOffsetManager assigner = new QueueOffsetManager(store);
+        QueueOffsetManager assigner = new QueueOffsetManager(store, storeConfig.getCommit().getShardingNumber());
 
-        return new DefaultQueueProgress(store, offsetCodec, assigner, new IndexOffsetManager(store));
+        return new DefaultQueueProgress(store, offsetCodec, assigner,
+            new IndexOffsetManager(store, storeConfig.getCommit().getShardingNumber()));
     }
 
     private void initConsumeQueue() {

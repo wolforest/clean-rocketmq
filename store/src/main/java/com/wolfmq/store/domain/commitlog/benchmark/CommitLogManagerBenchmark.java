@@ -453,7 +453,7 @@ public class CommitLogManagerBenchmark {
         commitConfig.setMaxShardingNumber(maxSharding);
         commitConfig.setShardingNumber(shardCount);
 
-        CommitLogFactory factory = createCommitLogFactory(baseDir, storeConfig, maxSharding);
+        CommitLogFactory factory = createCommitLogFactory(storeConfig);
         CommitLogManager manager = new CommitLogManager(commitConfig, factory);
         CommitLogFacade facade = new CommitLogFacade(manager);
 
@@ -467,21 +467,22 @@ public class CommitLogManagerBenchmark {
         return facade;
     }
 
-    private static QueueProgress createQueueProgress(String baseDir, int maxSharding) {
-        OffsetCodec offsetCodec = new OffsetCodec(maxSharding);
-        QueueOffsetManager assigner = new QueueOffsetManager(
-            new FileCheckpointStore(ConfigMock.createStoreConfig(baseDir + "/checkpoint"))
-        );
+    private static QueueProgress createQueueProgress(StoreConfig storeConfig) {
+        CommitConfig commitConfig = storeConfig.getCommit();
+        OffsetCodec offsetCodec = new OffsetCodec(commitConfig.getMaxShardingNumber());
+        FileCheckpointStore store = new FileCheckpointStore(storeConfig);
+        QueueOffsetManager assigner = new QueueOffsetManager(store, commitConfig.getShardingNumber());
+
         return new DefaultQueueProgress(
-            new FileCheckpointStore(ConfigMock.createStoreConfig(baseDir + "/checkpoint")),
+            store,
             offsetCodec,
             assigner,
-            new IndexOffsetManager(new FileCheckpointStore(ConfigMock.createStoreConfig(baseDir + "/checkpoint")), maxSharding)
+            new IndexOffsetManager(store, commitConfig.getShardingNumber())
         );
     }
 
-    private static CommitLogFactory createCommitLogFactory(String baseDir, StoreConfig storeConfig, int maxSharding) {
-        return new CommitLogFactory(storeConfig, createQueueProgress(baseDir, maxSharding), null);
+    private static CommitLogFactory createCommitLogFactory(StoreConfig storeConfig) {
+        return new CommitLogFactory(storeConfig, createQueueProgress(storeConfig), null);
     }
 
     private static StoreConfig createStoreConfig(String dir) {
