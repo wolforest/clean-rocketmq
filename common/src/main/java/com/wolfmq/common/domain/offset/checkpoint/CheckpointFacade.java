@@ -34,6 +34,11 @@ public class CheckpointFacade implements CheckpointService {
     }
 
     @Override
+    public void resetDispatchedOffset(int shardId, long commitOffset) {
+        store.resetDispatchedOffset(shardId, commitOffset);
+    }
+
+    @Override
     public void updateMasterOffset(int shardId, long commitOffset) {
         store.updateMasterOffset(shardId, commitOffset);
     }

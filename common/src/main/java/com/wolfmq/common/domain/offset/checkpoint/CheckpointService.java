@@ -8,6 +8,7 @@ public interface CheckpointService {
 
     void updateDispatchedOffset(int shardId, long commitOffset);
     Long getDispatchedOffset(int shardId);
+    void resetDispatchedOffset(int shardId, long commitOffset);
 
     void updateMasterOffset(int shardId, long commitOffset);
     Long getMasterOffset(int shardId);
