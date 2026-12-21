@@ -12,7 +12,7 @@ public class DefaultQueueProgress extends CheckpointFacade implements QueueProgr
     private final QueueOffsetManager queueOffsetManager;
     private final IndexOffsetManager indexOffsetManager;
     private final DispatchedOffsetRecovery dispatchedOffsetRecovery;
-    private boolean shutdownSuccessfully = false;
+    private volatile boolean shutdownSuccessfully = false;
 
     public DefaultQueueProgress(
         CheckpointStore store,
@@ -86,6 +86,7 @@ public class DefaultQueueProgress extends CheckpointFacade implements QueueProgr
         return queueOffsetManager.assign(topic, queueId, num);
     }
 
+    @Override
     public String getQueueSnapshot(String topic, int queueId) {
         return queueOffsetManager.getSnapshot(topic, queueId);
     }
