@@ -12,8 +12,9 @@ class IndexOffsetTest {
 
         assertEquals(0L, offset.assign());
         assertEquals(1L, offset.assign());
-        assertEquals(2L, offset.assign(2));
-        assertEquals(4L, offset.getIndexOffset());
+        // assign(num) hands out num offsets and returns the last one
+        assertEquals(3L, offset.assign(2));
+        assertEquals(3L, offset.getIndexOffset());
     }
 
     @Test
@@ -27,9 +28,8 @@ class IndexOffsetTest {
         restored.restoreFrom(snapshot);
 
         assertEquals(42L, restored.getIndexOffset());
-        assertNull(restored.getCommitOffsets()[0]);
-        assertNotNull(restored.getCommitOffsets()[1]);
+        assertEquals(-1L, restored.getCommitOffsets()[0].get());
         assertEquals(100L, restored.getCommitOffsets()[1].get());
-        assertNull(restored.getCommitOffsets()[2]);
+        assertEquals(-1L, restored.getCommitOffsets()[2].get());
     }
 }

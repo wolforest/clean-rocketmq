@@ -39,7 +39,8 @@ class QueueOffsetTest {
 
         assertEquals(0L, offset.assign());
         assertEquals(1L, offset.assign());
-        assertEquals(2L, offset.assign(2));
-        assertEquals(4L, offset.getQueueOffset());
+        // assign(num) hands out num offsets and returns the last one
+        assertEquals(3L, offset.assign(2));
+        assertEquals(3L, offset.getQueueOffset());
     }
 }
