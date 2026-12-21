@@ -1,7 +1,7 @@
 package com.wolfmq.store.domain.offset;
 
-import cn.coderule.common.convention.container.ApplicationContext;
-import cn.coderule.common.convention.service.Lifecycle;
+import cn.coderule.common.arch.container.ApplicationContext;
+import cn.coderule.common.arch.service.Lifecycle;
 import com.wolfmq.common.config.server.StoreConfig;
 import com.wolfmq.common.foundation.constant.ContextNamespace;
 import com.wolfmq.common.domain.offset.ConsumerOffsetService;
@@ -82,6 +82,7 @@ public class OffsetBootstrap implements Lifecycle {
             checkpointManager.getCheckpointStore(),
             storeConfig.getCommit().getShardingNumber()
         );
+        indexOffsetManager.initialize();
 
         DefaultQueueProgress queueProgress = new DefaultQueueProgress(
             checkpointManager.getCheckpointStore(),
