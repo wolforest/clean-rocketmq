@@ -22,12 +22,14 @@ public class DispatchedOffsetRecovery {
 
         for (int shardId = 0; shardId < queueMinimums.length; shardId++) {
             Long minimum = queueMinimums[shardId];
-            if (minimum == null) {
+            if (null != minimum) {
+                queueProgress.resetDispatchedOffset(shardId, minimum);
                 continue;
             }
 
-            long commitOffset = queueProgress.getCommitOffset(shardId);
-            queueProgress.updateDispatchedOffset(shardId, Math.min(minimum, commitOffset));
+            Long commitOffset = queueProgress.getCommitOffset(shardId);
+            long shardCommitOffset = null == commitOffset ? 0 : commitOffset;
+            queueProgress.resetDispatchedOffset(shardId, shardCommitOffset);
         }
     }
 }
