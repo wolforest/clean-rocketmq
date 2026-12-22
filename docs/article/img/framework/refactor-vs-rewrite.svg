@@ -1,0 +1,123 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 700" width="1280" height="700" data-generator="fireworks-tech-graph" data-schema-version="1" data-text-metrics="heuristic-v1" data-style-id="1" data-visual-theme="Flat Icon" data-diagram-type="architecture" data-motion-scene="" data-semantic-profile="generic" data-semantic-valid="true" data-quality-profile="standard" data-max-bends-per-edge="12" data-max-total-bends="100" data-max-route-stretch="5.0" data-max-bridged-crossings="8" data-min-node-gap="0.0" data-min-container-gutter="0.0" data-min-label-clearance="2.0" data-min-segment-length="0.0">
+  <defs>
+    <marker id="arrowA" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto">
+      <polygon points="0 0, 10 3.5, 0 7" fill="#7c3aed"/>
+    </marker>
+    <marker id="arrowB" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto">
+      <polygon points="0 0, 10 3.5, 0 7" fill="#10b981"/>
+    </marker>
+    <marker id="arrowC" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto">
+      <polygon points="0 0, 10 3.5, 0 7" fill="#2563eb"/>
+    </marker>
+    <marker id="arrowE" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto">
+      <polygon points="0 0, 10 3.5, 0 7" fill="#f97316"/>
+    </marker>
+    <marker id="arrowF" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto">
+      <polygon points="0 0, 10 3.5, 0 7" fill="#7c3aed"/>
+    </marker>
+    <marker id="arrowG" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto">
+      <polygon points="0 0, 10 3.5, 0 7" fill="#ef4444"/>
+    </marker>
+    <marker id="arrowH" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto">
+      <polygon points="0 0, 10 3.5, 0 7" fill="#6b7280"/>
+    </marker>
+    <filter id="shadowSoft" x="-20%" y="-20%" width="140%" height="160%">
+      <feDropShadow dx="0" dy="3" stdDeviation="6" flood-color="#0f172a" flood-opacity="0.12"/>
+    </filter>
+    <filter id="shadowGlass" x="-20%" y="-20%" width="140%" height="160%">
+      <feDropShadow dx="0" dy="10" stdDeviation="16" flood-color="#020617" flood-opacity="0.28"/>
+    </filter>
+    <style>
+    text { font-family: 'Helvetica Neue', Helvetica, Arial, 'PingFang SC', 'Noto Sans CJK SC', 'Microsoft YaHei', 'Microsoft JhengHei', 'SimHei', sans-serif; }
+    .title { font-size: 30px; font-weight: 700; fill: #111827; }
+    .subtitle { font-size: 14px; font-weight: 500; fill: #6b7280; }
+    .section { font-size: 13px; font-weight: 700; fill: #2563eb; letter-spacing: 1.4px; }
+    .section-sub { font-size: 12px; font-weight: 500; fill: #64748b; }
+    .node-title { font-weight: 700; fill: #111827; }
+    .node-sub { font-weight: 500; fill: #6b7280; }
+    .node-type { font-size: 12px; font-weight: 700; fill: #64748b; letter-spacing: 0.08em; }
+    .arrow-label { font-size: 12px; font-weight: 600; fill: #6b7280; }
+    .legend { font-size: 12px; font-weight: 500; fill: #6b7280; }
+    .footnote { font-size: 12px; font-weight: 500; fill: #64748b; }
+    .metric-label { font-size: 8.5px; font-weight: 700; fill: #64748b; text-transform: uppercase; }
+    .metric-value { font-size: 9.5px; font-weight: 700; fill: #111827; }
+    </style>
+  </defs>
+  <rect data-graph-role="background" width="1280.0" height="700.0" fill="#ffffff"/>
+  <text x="640.0" y="56" text-anchor="middle" class="title">重构解决可读，重写才解决结构</text>
+  <text x="640.0" y="82" text-anchor="middle" class="subtitle">rocketmq-wolf 做到的 · 重构的边界 · 重写换来的自由与代价</text>
+  <g id="refactor" data-graph-role="container" data-container-id="refactor" data-semantic-role="boundary" data-graph-bounds="40,110,600,590">
+  <rect data-graph-role="container" x="40.0" y="110.0" width="560.0" height="480.0" rx="16.0" fill="none" stroke="#dbe5f1" stroke-width="1.4" stroke-dasharray="6 5"/>
+  <text x="58.0" y="134.0" class="section">重构侧 · 可读性</text>
+    <rect id="refactor-header" data-graph-role="reserved" data-reserved-kind="container-header" x="48" y="116" width="124.9" height="30" fill="none" stroke="none"/>
+  </g>
+  <g id="rewrite" data-graph-role="container" data-container-id="rewrite" data-semantic-role="boundary" data-graph-bounds="680,110,1240,590">
+  <rect data-graph-role="container" x="680.0" y="110.0" width="560.0" height="480.0" rx="16.0" fill="none" stroke="#dbe5f1" stroke-width="1.4" stroke-dasharray="6 5"/>
+  <text x="698.0" y="134.0" class="section">重写侧 · 结构</text>
+    <rect id="rewrite-header" data-graph-role="reserved" data-reserved-kind="container-header" x="688" y="116" width="111.9" height="30" fill="none" stroke="none"/>
+  </g>
+  <path id="handoff" data-graph-role="edge" data-edge-id="handoff" data-source="boundary" data-target="cost" data-edge-kind="flow" data-topic-id="" data-flow="control" data-motion-role="" data-motion-stage="" data-motion-order="" data-protocol="" data-via="" data-critical-path-id="" data-critical-hop="" data-critical-hops="" data-critical="false" data-bends="0" data-route-stretch="1.0" data-bridges="" d="M 570,465 L 710,465" fill="none" stroke="#7c3aed" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arrowA)"/>
+  <g id="node-split" data-graph-role="node" data-node-id="split" data-semantic-role="rect" data-motion-role="" data-motion-stage="" data-motion-order="" data-parent="" data-deployment-id="" data-topic-id="" data-span-id="" data-station-order="" data-status="" data-start-ms="" data-duration-ms="" data-parent-span="" data-graph-bounds="70,170,320,254">
+  <rect x="70.0" y="170.0" width="250.0" height="84.0" rx="10.0" fill="#f9fafb" stroke="#9ca3af" stroke-width="1.8"/>
+  <text data-text-role="title" data-full-text="拆大类大方法" data-text-max-width="226.0" x="195.0" y="212.0" text-anchor="middle" class="node-title" font-size="18">拆大类大方法</text>
+  <text data-text-role="subtitle" data-full-text="BrokerController 3000 行 · 125 依赖" data-text-max-width="226.0" x="195.0" y="234.0" text-anchor="middle" class="node-sub" font-size="11.49">BrokerController 3000 行 · 125 依赖</text>
+  </g>
+  <g id="node-renamed" data-graph-role="node" data-node-id="renamed" data-semantic-role="rect" data-motion-role="" data-motion-stage="" data-motion-order="" data-parent="" data-deployment-id="" data-topic-id="" data-span-id="" data-station-order="" data-status="" data-start-ms="" data-duration-ms="" data-parent-span="" data-graph-bounds="320,170,570,254">
+  <rect x="320.0" y="170.0" width="250.0" height="84.0" rx="10.0" fill="#f9fafb" stroke="#9ca3af" stroke-width="1.8"/>
+  <text data-text-role="title" data-full-text="@renamed 留痕" data-text-max-width="226.0" x="445.0" y="212.0" text-anchor="middle" class="node-title" font-size="18">@renamed 留痕</text>
+  <text data-text-role="subtitle" data-full-text="42 个文件 · 改名可追溯" data-text-max-width="226.0" x="445.0" y="234.0" text-anchor="middle" class="node-sub" font-size="12">42 个文件 · 改名可追溯</text>
+  </g>
+  <g id="node-layers" data-graph-role="node" data-node-id="layers" data-semantic-role="double_rect" data-motion-role="" data-motion-stage="" data-motion-order="" data-parent="" data-deployment-id="" data-topic-id="" data-span-id="" data-station-order="" data-status="" data-start-ms="" data-duration-ms="" data-parent-span="" data-graph-bounds="70,280,320,364">
+  <rect x="70.0" y="280.0" width="250.0" height="84.0" rx="10.0" fill="#eff6ff" stroke="#2563eb" stroke-width="2.0"/>
+  <rect x="76.0" y="286.0" width="238.0" height="72.0" rx="7.0" fill="none" stroke="#2563eb" stroke-width="1.2" opacity="0.65"/>
+  <text data-text-role="title" data-full-text="四层结构" data-text-max-width="218.0" x="195.0" y="322.0" text-anchor="middle" class="node-title" font-size="18">四层结构</text>
+  <text data-text-role="subtitle" data-full-text="api · infra · domain · server" data-text-max-width="218.0" x="195.0" y="344.0" text-anchor="middle" class="node-sub" font-size="12">api · infra · domain · server</text>
+  </g>
+  <g id="node-diagrams" data-graph-role="node" data-node-id="diagrams" data-semantic-role="rect" data-motion-role="" data-motion-stage="" data-motion-order="" data-parent="" data-deployment-id="" data-topic-id="" data-span-id="" data-station-order="" data-status="" data-start-ms="" data-duration-ms="" data-parent-span="" data-graph-bounds="320,280,570,364">
+  <rect x="320.0" y="280.0" width="250.0" height="84.0" rx="10.0" fill="#f9fafb" stroke="#9ca3af" stroke-width="1.8"/>
+  <text data-text-role="title" data-full-text="200+ 张图" data-text-max-width="226.0" x="445.0" y="322.0" text-anchor="middle" class="node-title" font-size="18">200+ 张图</text>
+  <text data-text-role="subtitle" data-full-text="3 人 · 8 个月 · 生产 500 万+订单/天" data-text-max-width="226.0" x="445.0" y="344.0" text-anchor="middle" class="node-sub" font-size="12">3 人 · 8 个月 · 生产 500 万+订单/天</text>
+  </g>
+  <g id="node-boundary" data-graph-role="node" data-node-id="boundary" data-semantic-role="rect" data-motion-role="" data-motion-stage="" data-motion-order="" data-parent="" data-deployment-id="" data-topic-id="" data-span-id="" data-station-order="" data-status="" data-start-ms="" data-duration-ms="" data-parent-span="" data-graph-bounds="70,420,570,510">
+  <rect x="70.0" y="420.0" width="500.0" height="90.0" rx="10.0" fill="#fef2f2" stroke="#dc2626" stroke-width="1.8"/>
+  <text data-text-role="title" data-full-text="边界：包名与协议兼容押死结构" data-text-max-width="476.0" x="320.0" y="465.0" text-anchor="middle" class="node-title" font-size="18">边界：包名与协议兼容押死结构</text>
+  <text data-text-role="subtitle" data-full-text="依赖方向 · 磁盘格式 · 偏移模型 动不了" data-text-max-width="476.0" x="320.0" y="487.0" text-anchor="middle" class="node-sub" font-size="12">依赖方向 · 磁盘格式 · 偏移模型 动不了</text>
+  </g>
+  <g id="node-modules" data-graph-role="node" data-node-id="modules" data-semantic-role="double_rect" data-motion-role="" data-motion-stage="" data-motion-order="" data-parent="" data-deployment-id="" data-topic-id="" data-span-id="" data-station-order="" data-status="" data-start-ms="" data-duration-ms="" data-parent-span="" data-graph-bounds="710,170,960,254">
+  <rect x="710.0" y="170.0" width="250.0" height="84.0" rx="10.0" fill="#eff6ff" stroke="#2563eb" stroke-width="2.0"/>
+  <rect x="716.0" y="176.0" width="238.0" height="72.0" rx="7.0" fill="none" stroke="#2563eb" stroke-width="1.2" opacity="0.65"/>
+  <text data-text-role="title" data-full-text="模块依赖重定向" data-text-max-width="218.0" x="835.0" y="212.0" text-anchor="middle" class="node-title" font-size="18">模块依赖重定向</text>
+  <text data-text-role="subtitle" data-full-text="节点互不依赖 · broker 例外" data-text-max-width="218.0" x="835.0" y="234.0" text-anchor="middle" class="node-sub" font-size="12">节点互不依赖 · broker 例外</text>
+  </g>
+  <g id="node-sharding" data-graph-role="node" data-node-id="sharding" data-semantic-role="double_rect" data-motion-role="" data-motion-stage="" data-motion-order="" data-parent="" data-deployment-id="" data-topic-id="" data-span-id="" data-station-order="" data-status="" data-start-ms="" data-duration-ms="" data-parent-span="" data-graph-bounds="960,170,1210,254">
+  <rect x="960.0" y="170.0" width="250.0" height="84.0" rx="10.0" fill="#eff6ff" stroke="#2563eb" stroke-width="2.0"/>
+  <rect x="966.0" y="176.0" width="238.0" height="72.0" rx="7.0" fill="none" stroke="#2563eb" stroke-width="1.2" opacity="0.65"/>
+  <text data-text-role="title" data-full-text="CommitLog 分片" data-text-max-width="218.0" x="1085.0" y="212.0" text-anchor="middle" class="node-title" font-size="18">CommitLog 分片</text>
+  <text data-text-role="subtitle" data-full-text="分片内偏移编成全局偏移" data-text-max-width="218.0" x="1085.0" y="234.0" text-anchor="middle" class="node-sub" font-size="12">分片内偏移编成全局偏移</text>
+  </g>
+  <g id="node-layout" data-graph-role="node" data-node-id="layout" data-semantic-role="double_rect" data-motion-role="" data-motion-stage="" data-motion-order="" data-parent="" data-deployment-id="" data-topic-id="" data-span-id="" data-station-order="" data-status="" data-start-ms="" data-duration-ms="" data-parent-span="" data-graph-bounds="710,280,960,364">
+  <rect x="710.0" y="280.0" width="250.0" height="84.0" rx="10.0" fill="#eff6ff" stroke="#2563eb" stroke-width="2.0"/>
+  <rect x="716.0" y="286.0" width="238.0" height="72.0" rx="7.0" fill="none" stroke="#2563eb" stroke-width="1.2" opacity="0.65"/>
+  <text data-text-role="title" data-full-text="消息布局自定" data-text-max-width="218.0" x="835.0" y="322.0" text-anchor="middle" class="node-title" font-size="18">消息布局自定</text>
+  <text data-text-role="subtitle" data-full-text="18 字段定长 · 长度唯一来源" data-text-max-width="218.0" x="835.0" y="344.0" text-anchor="middle" class="node-sub" font-size="12">18 字段定长 · 长度唯一来源</text>
+  </g>
+  <g id="node-base" data-graph-role="node" data-node-id="base" data-semantic-role="double_rect" data-motion-role="" data-motion-stage="" data-motion-order="" data-parent="" data-deployment-id="" data-topic-id="" data-span-id="" data-station-order="" data-status="" data-start-ms="" data-duration-ms="" data-parent-span="" data-graph-bounds="960,280,1210,364">
+  <rect x="960.0" y="280.0" width="250.0" height="84.0" rx="10.0" fill="#eff6ff" stroke="#2563eb" stroke-width="2.0"/>
+  <rect x="966.0" y="286.0" width="238.0" height="72.0" rx="7.0" fill="none" stroke="#2563eb" stroke-width="1.2" opacity="0.65"/>
+  <text data-text-role="title" data-full-text="wolf 底座" data-text-max-width="218.0" x="1085.0" y="322.0" text-anchor="middle" class="node-title" font-size="18">wolf 底座</text>
+  <text data-text-role="subtitle" data-full-text="Lifecycle · ServiceThread 成框架能力" data-text-max-width="218.0" x="1085.0" y="344.0" text-anchor="middle" class="node-sub" font-size="10.82">Lifecycle · ServiceThread 成框架能力</text>
+  </g>
+  <g id="node-cost" data-graph-role="node" data-node-id="cost" data-semantic-role="rect" data-motion-role="" data-motion-stage="" data-motion-order="" data-parent="" data-deployment-id="" data-topic-id="" data-span-id="" data-station-order="" data-status="" data-start-ms="" data-duration-ms="" data-parent-span="" data-graph-bounds="710,420,1210,510">
+  <rect x="710.0" y="420.0" width="500.0" height="90.0" rx="10.0" fill="#fff7ed" stroke="#ea580c" stroke-width="1.8"/>
+  <text data-text-role="title" data-full-text="代价：测试与生态重建" data-text-max-width="476.0" x="960.0" y="465.0" text-anchor="middle" class="node-title" font-size="18">代价：测试与生态重建</text>
+  <text data-text-role="subtitle" data-full-text="两套协议栈过渡 · 放弃即插即用" data-text-max-width="476.0" x="960.0" y="487.0" text-anchor="middle" class="node-sub" font-size="12">两套协议栈过渡 · 放弃即插即用</text>
+  </g>
+  <g id="legend" data-graph-role="legend">
+    <rect id="legend-zone" data-graph-role="reserved" data-reserved-kind="legend" x="32" y="596" width="166" height="46" rx="10" fill="none" stroke="none"/>
+    <line data-graph-role="decoration" x1="42.0" y1="610.0" x2="72.0" y2="610.0" stroke="#7c3aed" stroke-width="2.4" marker-end="url(#arrowA)"/>
+    <text data-graph-role="decoration" x="82.0" y="614.0" class="legend">读懂之后，才重写</text>
+  </g>
+  <g id="footer" data-graph-role="reserved" data-graph-bounds="48,648,419,664">
+  <text x="48.0" y="660.0" class="footnote">WolfMQ 框架设计 · docs/article/framework/2 · 基线 afab80067</text>
+  </g>
+</svg>

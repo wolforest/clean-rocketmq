@@ -1,0 +1,470 @@
+{
+  "schema_version": 1,
+  "mode": "architecture",
+  "template_type": "architecture",
+  "style": 1,
+  "quality_profile": "standard",
+  "text_policy": "strict",
+  "width": 2000,
+  "height": 980,
+  "title": "Spring 容器：一条流水线，三级扩展点",
+  "subtitle": "refresh() 12 步压成 6 站 · 扩展点插在固定的站与站之间 · 代价付在装配期",
+  "containers": [
+    {
+      "id": "pipe",
+      "x": 60,
+      "y": 150,
+      "width": 1880,
+      "height": 260,
+      "label": "启动流水线"
+    },
+    {
+      "id": "init",
+      "x": 60,
+      "y": 440,
+      "width": 1300,
+      "height": 290,
+      "label": "初始化：实例级扩展点的站位"
+    },
+    {
+      "id": "close",
+      "x": 1380,
+      "y": 440,
+      "width": 560,
+      "height": 290,
+      "label": "关闭流水线"
+    },
+    {
+      "id": "thin",
+      "x": 60,
+      "y": 760,
+      "width": 1880,
+      "height": 150,
+      "label": "薄容器的对应物"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "lg1",
+      "kind": "rect",
+      "x": 80,
+      "y": 100,
+      "width": 250,
+      "height": 34,
+      "label": "橙：流水线的固定步骤",
+      "fill": "#fff7ed",
+      "stroke": "#ea580c",
+      "flat": true
+    },
+    {
+      "id": "lg2",
+      "kind": "rect",
+      "x": 360,
+      "y": 100,
+      "width": 230,
+      "height": 34,
+      "label": "紫：可插拔的扩展点",
+      "fill": "#faf5ff",
+      "stroke": "#9333ea",
+      "flat": true
+    },
+    {
+      "id": "lg3",
+      "kind": "rect",
+      "x": 620,
+      "y": 100,
+      "width": 260,
+      "height": 34,
+      "label": "灰：WolfMQ 的对应物",
+      "fill": "#f9fafb",
+      "stroke": "#9ca3af",
+      "flat": true
+    },
+    {
+      "id": "e1",
+      "kind": "rect",
+      "x": 710,
+      "y": 192,
+      "width": 270,
+      "height": 56,
+      "label": "元数据级扩展点",
+      "fill": "#faf5ff",
+      "stroke": "#9333ea",
+      "flat": true,
+      "sublabel": "BeanFactoryPostProcessor"
+    },
+    {
+      "id": "e2",
+      "kind": "rect",
+      "x": 1640,
+      "y": 192,
+      "width": 270,
+      "height": 56,
+      "label": "实例级扩展点",
+      "fill": "#faf5ff",
+      "stroke": "#9333ea",
+      "flat": true,
+      "sublabel": "BeanPostProcessor"
+    },
+    {
+      "id": "s1",
+      "kind": "double_rect",
+      "x": 90,
+      "y": 286,
+      "width": 270,
+      "height": 88,
+      "label": "准备",
+      "fill": "#fff7ed",
+      "stroke": "#ea580c",
+      "flat": true,
+      "sublabel": "prepareRefresh"
+    },
+    {
+      "id": "s2",
+      "kind": "double_rect",
+      "x": 400,
+      "y": 286,
+      "width": 270,
+      "height": 88,
+      "label": "取工厂",
+      "fill": "#fff7ed",
+      "stroke": "#ea580c",
+      "flat": true,
+      "sublabel": "obtainFreshBeanFactory 等三步"
+    },
+    {
+      "id": "s3",
+      "kind": "double_rect",
+      "x": 710,
+      "y": 286,
+      "width": 270,
+      "height": 88,
+      "label": "改定义",
+      "fill": "#fff7ed",
+      "stroke": "#ea580c",
+      "flat": true,
+      "sublabel": "invokeBeanFactoryPostProcessors"
+    },
+    {
+      "id": "s4",
+      "kind": "double_rect",
+      "x": 1020,
+      "y": 286,
+      "width": 270,
+      "height": 88,
+      "label": "登记后处理器",
+      "fill": "#fff7ed",
+      "stroke": "#ea580c",
+      "flat": true,
+      "sublabel": "registerBeanPostProcessors"
+    },
+    {
+      "id": "s5",
+      "kind": "double_rect",
+      "x": 1330,
+      "y": 286,
+      "width": 270,
+      "height": 88,
+      "label": "备基础件",
+      "fill": "#fff7ed",
+      "stroke": "#ea580c",
+      "flat": true,
+      "sublabel": "消息源 · 多播器 · 监听器，共四步"
+    },
+    {
+      "id": "s6",
+      "kind": "double_rect",
+      "x": 1640,
+      "y": 286,
+      "width": 270,
+      "height": 88,
+      "label": "造单例并启动",
+      "fill": "#fff7ed",
+      "stroke": "#ea580c",
+      "flat": true,
+      "sublabel": "单例一次造完，再启动生命周期"
+    },
+    {
+      "id": "b1",
+      "kind": "double_rect",
+      "x": 90,
+      "y": 510,
+      "width": 230,
+      "height": 88,
+      "label": "实例化与属性填充",
+      "fill": "#fff7ed",
+      "stroke": "#ea580c",
+      "flat": true,
+      "sublabel": "@Autowired 在这一站注入"
+    },
+    {
+      "id": "b2",
+      "kind": "double_rect",
+      "x": 350,
+      "y": 510,
+      "width": 230,
+      "height": 88,
+      "label": "Aware 回调",
+      "fill": "#fff7ed",
+      "stroke": "#ea580c",
+      "flat": true,
+      "sublabel": "BeanNameAware 等"
+    },
+    {
+      "id": "b3",
+      "kind": "rect",
+      "x": 610,
+      "y": 510,
+      "width": 230,
+      "height": 88,
+      "label": "初始化前处理",
+      "fill": "#faf5ff",
+      "stroke": "#9333ea",
+      "flat": true,
+      "sublabel": "@PostConstruct"
+    },
+    {
+      "id": "b4",
+      "kind": "double_rect",
+      "x": 870,
+      "y": 510,
+      "width": 230,
+      "height": 88,
+      "label": "初始化",
+      "fill": "#fff7ed",
+      "stroke": "#ea580c",
+      "flat": true,
+      "sublabel": "afterPropertiesSet 等"
+    },
+    {
+      "id": "b5",
+      "kind": "rect",
+      "x": 1130,
+      "y": 510,
+      "width": 230,
+      "height": 88,
+      "label": "初始化后处理",
+      "fill": "#faf5ff",
+      "stroke": "#9333ea",
+      "flat": true,
+      "sublabel": "AOP 代理在这一站换掉返回值"
+    },
+    {
+      "id": "n1",
+      "kind": "rect",
+      "x": 90,
+      "y": 640,
+      "width": 1270,
+      "height": 60,
+      "label": "initializeBean 只有 26 行：顺序固定，钩子可插",
+      "fill": "#f9fafb",
+      "stroke": "#9ca3af",
+      "flat": true
+    },
+    {
+      "id": "c1",
+      "kind": "rect",
+      "x": 1420,
+      "y": 546,
+      "width": 480,
+      "height": 40,
+      "label": "发布 ContextClosedEvent",
+      "fill": "#fff7ed",
+      "stroke": "#ea580c",
+      "flat": true
+    },
+    {
+      "id": "c2",
+      "kind": "rect",
+      "x": 1420,
+      "y": 606,
+      "width": 480,
+      "height": 40,
+      "label": "停生命周期：phase 降序，每组默认 10 秒",
+      "fill": "#fff7ed",
+      "stroke": "#ea580c",
+      "flat": true
+    },
+    {
+      "id": "c3",
+      "kind": "rect",
+      "x": 1420,
+      "y": 666,
+      "width": 480,
+      "height": 40,
+      "label": "销毁单例 destroyBeans",
+      "fill": "#fff7ed",
+      "stroke": "#ea580c",
+      "flat": true
+    },
+    {
+      "id": "c4",
+      "kind": "rect",
+      "x": 1420,
+      "y": 726,
+      "width": 480,
+      "height": 40,
+      "label": "关闭工厂 closeBeanFactory",
+      "fill": "#fff7ed",
+      "stroke": "#ea580c",
+      "flat": true
+    },
+    {
+      "id": "w1",
+      "kind": "double_rect",
+      "x": 90,
+      "y": 800,
+      "width": 560,
+      "height": 84,
+      "label": "ApplicationContext",
+      "fill": "#f9fafb",
+      "stroke": "#9ca3af",
+      "flat": true,
+      "sublabel": "登记与查找：对应取工厂那一段"
+    },
+    {
+      "id": "w2",
+      "kind": "double_rect",
+      "x": 720,
+      "y": 800,
+      "width": 560,
+      "height": 84,
+      "label": "ComponentRegister",
+      "fill": "#f9fafb",
+      "stroke": "#9ca3af",
+      "flat": true,
+      "sublabel": "装配是代码，不是 Bean 定义"
+    },
+    {
+      "id": "w3",
+      "kind": "double_rect",
+      "x": 1350,
+      "y": 800,
+      "width": 560,
+      "height": 84,
+      "label": "LifecycleManager",
+      "fill": "#f9fafb",
+      "stroke": "#9ca3af",
+      "flat": true,
+      "sublabel": "一个列表，正序启动逆序关闭，无分组无超时"
+    }
+  ],
+  "arrows": [
+    {
+      "id": "a-s1",
+      "source": "s1",
+      "target": "s2",
+      "source_port": "right",
+      "target_port": "left",
+      "flow": "control"
+    },
+    {
+      "id": "a-s2",
+      "source": "s2",
+      "target": "s3",
+      "source_port": "right",
+      "target_port": "left",
+      "flow": "control"
+    },
+    {
+      "id": "a-s3",
+      "source": "s3",
+      "target": "s4",
+      "source_port": "right",
+      "target_port": "left",
+      "flow": "control"
+    },
+    {
+      "id": "a-s4",
+      "source": "s4",
+      "target": "s5",
+      "source_port": "right",
+      "target_port": "left",
+      "flow": "control"
+    },
+    {
+      "id": "a-s5",
+      "source": "s5",
+      "target": "s6",
+      "source_port": "right",
+      "target_port": "left",
+      "flow": "control"
+    },
+    {
+      "id": "a-e1",
+      "source": "e1",
+      "target": "s3",
+      "source_port": "bottom",
+      "target_port": "top",
+      "flow": "control"
+    },
+    {
+      "id": "a-e2",
+      "source": "e2",
+      "target": "s6",
+      "source_port": "bottom",
+      "target_port": "top",
+      "flow": "control"
+    },
+    {
+      "id": "a-b1",
+      "source": "b1",
+      "target": "b2",
+      "source_port": "right",
+      "target_port": "left",
+      "flow": "control"
+    },
+    {
+      "id": "a-b2",
+      "source": "b2",
+      "target": "b3",
+      "source_port": "right",
+      "target_port": "left",
+      "flow": "control"
+    },
+    {
+      "id": "a-b3",
+      "source": "b3",
+      "target": "b4",
+      "source_port": "right",
+      "target_port": "left",
+      "flow": "control"
+    },
+    {
+      "id": "a-b4",
+      "source": "b4",
+      "target": "b5",
+      "source_port": "right",
+      "target_port": "left",
+      "flow": "control"
+    },
+    {
+      "id": "a-c1",
+      "source": "c1",
+      "target": "c2",
+      "source_port": "bottom",
+      "target_port": "top",
+      "flow": "control"
+    },
+    {
+      "id": "a-c2",
+      "source": "c2",
+      "target": "c3",
+      "source_port": "bottom",
+      "target_port": "top",
+      "flow": "control"
+    },
+    {
+      "id": "a-c3",
+      "source": "c3",
+      "target": "c4",
+      "source_port": "bottom",
+      "target_port": "top",
+      "flow": "control"
+    }
+  ],
+  "legend": [],
+  "footer": "容器化（上）· 基线 Spring Framework 7.0.11 · wolfmq 854d7c25e · 2026-12-19",
+  "footer_x": 80,
+  "footer_y": 950
+}

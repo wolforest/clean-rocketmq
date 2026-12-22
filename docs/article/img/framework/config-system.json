@@ -1,0 +1,31 @@
+{
+  "schema_version": 1, "mode": "architecture", "template_type": "architecture", "style": 1,
+  "quality_profile": "standard",
+  "width": 1280, "height": 740,
+  "title": "配置体系：按领域聚合",
+  "subtitle": "三份 yml · 三个配置类 · StoreConfig 聚合子配置 · 角色是类型不是标志位",
+  "nodes": [
+    { "id": "ystore", "kind": "rect", "x": 70, "y": 190, "width": 200, "height": 56, "label": "store.yml", "fill": "#f0fdfa", "stroke": "#14b8a6", "flat": true },
+    { "id": "ybroker", "kind": "rect", "x": 70, "y": 290, "width": 200, "height": 56, "label": "broker.yml", "fill": "#f0fdfa", "stroke": "#14b8a6", "flat": true },
+    { "id": "yreg", "kind": "rect", "x": 70, "y": 390, "width": 200, "height": 56, "label": "registry.yml", "fill": "#f0fdfa", "stroke": "#14b8a6", "flat": true },
+    { "id": "cstore", "kind": "rect", "x": 380, "y": 190, "width": 220, "height": 56, "label": "StoreConfig", "fill": "#eff6ff", "stroke": "#2563eb", "flat": true },
+    { "id": "cbroker", "kind": "rect", "x": 380, "y": 290, "width": 220, "height": 56, "label": "BrokerConfig", "fill": "#eff6ff", "stroke": "#2563eb", "flat": true },
+    { "id": "creg", "kind": "rect", "x": 380, "y": 390, "width": 220, "height": 56, "label": "RegistryConfig", "fill": "#eff6ff", "stroke": "#2563eb", "flat": true },
+    { "id": "g1", "kind": "rect", "x": 760, "y": 170, "width": 220, "height": 48, "label": "CommitConfig", "fill": "#f9fafb", "stroke": "#9ca3af", "flat": true },
+    { "id": "g2", "kind": "rect", "x": 990, "y": 170, "width": 220, "height": 48, "label": "ConsumeQueueConfig", "fill": "#f9fafb", "stroke": "#9ca3af", "flat": true },
+    { "id": "g3", "kind": "rect", "x": 760, "y": 228, "width": 220, "height": 48, "label": "IndexConfig", "fill": "#f9fafb", "stroke": "#9ca3af", "flat": true },
+    { "id": "g4", "kind": "rect", "x": 990, "y": 228, "width": 220, "height": 48, "label": "RetentionConfig", "fill": "#f9fafb", "stroke": "#9ca3af", "flat": true },
+    { "id": "g5", "kind": "rect", "x": 760, "y": 286, "width": 220, "height": 48, "label": "KVConfig · Checkpoint", "fill": "#f9fafb", "stroke": "#9ca3af", "flat": true },
+    { "id": "g6", "kind": "rect", "x": 990, "y": 286, "width": 220, "height": 48, "label": "MetaConfig · StorePath", "fill": "#f9fafb", "stroke": "#9ca3af", "flat": true },
+    { "id": "env", "kind": "rect", "x": 70, "y": 500, "width": 1140, "height": 70, "label": "角色与环境是类型", "sublabel": "ServerRole → Master / Slave · Environment → Develop / Production · 配置即注册身份的来源（StoreInfo）", "fill": "#fff7ed", "stroke": "#ea580c", "flat": true }
+  ],
+  "arrows": [
+    { "id": "cfg1", "source": "ystore", "target": "cstore", "source_port": "right", "target_port": "left", "flow": "control" },
+    { "id": "cfg2", "source": "ybroker", "target": "cbroker", "source_port": "right", "target_port": "left", "flow": "control" },
+    { "id": "cfg3", "source": "yreg", "target": "creg", "source_port": "right", "target_port": "left", "flow": "control" }
+  ],
+  "legend_orientation": "horizontal",
+  "legend": [ { "flow": "control", "label": "加载映射" } ],
+  "footer": "WolfMQ 框架设计 · docs/article/framework/17 · 基线 afab80067",
+  "footer_x": 48, "footer_y": 620
+}

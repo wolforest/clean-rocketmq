@@ -1,0 +1,107 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 780" width="1280" height="780" data-generator="fireworks-tech-graph" data-schema-version="1" data-text-metrics="heuristic-v1" data-style-id="1" data-visual-theme="Flat Icon" data-diagram-type="architecture" data-motion-scene="" data-semantic-profile="generic" data-semantic-valid="true" data-quality-profile="standard" data-max-bends-per-edge="12" data-max-total-bends="100" data-max-route-stretch="5.0" data-max-bridged-crossings="8" data-min-node-gap="0.0" data-min-container-gutter="0.0" data-min-label-clearance="2.0" data-min-segment-length="0.0">
+  <defs>
+    <marker id="arrowA" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto">
+      <polygon points="0 0, 10 3.5, 0 7" fill="#7c3aed"/>
+    </marker>
+    <marker id="arrowB" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto">
+      <polygon points="0 0, 10 3.5, 0 7" fill="#10b981"/>
+    </marker>
+    <marker id="arrowC" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto">
+      <polygon points="0 0, 10 3.5, 0 7" fill="#2563eb"/>
+    </marker>
+    <marker id="arrowE" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto">
+      <polygon points="0 0, 10 3.5, 0 7" fill="#f97316"/>
+    </marker>
+    <marker id="arrowF" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto">
+      <polygon points="0 0, 10 3.5, 0 7" fill="#7c3aed"/>
+    </marker>
+    <marker id="arrowG" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto">
+      <polygon points="0 0, 10 3.5, 0 7" fill="#ef4444"/>
+    </marker>
+    <marker id="arrowH" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto">
+      <polygon points="0 0, 10 3.5, 0 7" fill="#6b7280"/>
+    </marker>
+    <filter id="shadowSoft" x="-20%" y="-20%" width="140%" height="160%">
+      <feDropShadow dx="0" dy="3" stdDeviation="6" flood-color="#0f172a" flood-opacity="0.12"/>
+    </filter>
+    <filter id="shadowGlass" x="-20%" y="-20%" width="140%" height="160%">
+      <feDropShadow dx="0" dy="10" stdDeviation="16" flood-color="#020617" flood-opacity="0.28"/>
+    </filter>
+    <style>
+    text { font-family: 'Helvetica Neue', Helvetica, Arial, 'PingFang SC', 'Noto Sans CJK SC', 'Microsoft YaHei', 'Microsoft JhengHei', 'SimHei', sans-serif; }
+    .title { font-size: 30px; font-weight: 700; fill: #111827; }
+    .subtitle { font-size: 14px; font-weight: 500; fill: #6b7280; }
+    .section { font-size: 13px; font-weight: 700; fill: #2563eb; letter-spacing: 1.4px; }
+    .section-sub { font-size: 12px; font-weight: 500; fill: #64748b; }
+    .node-title { font-weight: 700; fill: #111827; }
+    .node-sub { font-weight: 500; fill: #6b7280; }
+    .node-type { font-size: 12px; font-weight: 700; fill: #64748b; letter-spacing: 0.08em; }
+    .arrow-label { font-size: 12px; font-weight: 600; fill: #6b7280; }
+    .legend { font-size: 12px; font-weight: 500; fill: #6b7280; }
+    .footnote { font-size: 12px; font-weight: 500; fill: #64748b; }
+    .metric-label { font-size: 8.5px; font-weight: 700; fill: #64748b; text-transform: uppercase; }
+    .metric-value { font-size: 9.5px; font-weight: 700; fill: #111827; }
+    </style>
+  </defs>
+  <rect data-graph-role="background" width="1280.0" height="780.0" fill="#ffffff"/>
+  <text x="640.0" y="56" text-anchor="middle" class="title">RocketMQ 的命名对照：一词多义靠加词消歧</text>
+  <text x="640.0" y="82" text-anchor="middle" class="subtitle">queueOffset 管逻辑 · commitLogOffset 管物理 · 文件内一律 position · phy 前缀兜底</text>
+  <g id="logic" data-graph-role="container" data-container-id="logic" data-semantic-role="boundary" data-graph-bounds="40,120,600,530">
+  <rect data-graph-role="container" x="40.0" y="120.0" width="560.0" height="410.0" rx="16.0" fill="none" stroke="#dbe5f1" stroke-width="1.4" stroke-dasharray="6 5"/>
+  <text x="58.0" y="144.0" class="section">逻辑侧 · 单元下标</text>
+    <rect id="logic-header" data-graph-role="reserved" data-reserved-kind="container-header" x="48" y="126" width="137.9" height="30" fill="none" stroke="none"/>
+  </g>
+  <g id="phys" data-graph-role="container" data-container-id="phys" data-semantic-role="boundary" data-graph-bounds="640,120,1240,530">
+  <rect data-graph-role="container" x="640.0" y="120.0" width="600.0" height="410.0" rx="16.0" fill="none" stroke="#dbe5f1" stroke-width="1.4" stroke-dasharray="6 5"/>
+  <text x="658.0" y="144.0" class="section">物理侧 · 字节</text>
+    <rect id="phys-header" data-graph-role="reserved" data-reserved-kind="container-header" x="648" y="126" width="111.9" height="30" fill="none" stroke="none"/>
+  </g>
+  <g id="node-l1" data-graph-role="node" data-node-id="l1" data-semantic-role="rect" data-motion-role="" data-motion-stage="" data-motion-order="" data-parent="" data-deployment-id="" data-topic-id="" data-span-id="" data-station-order="" data-status="" data-start-ms="" data-duration-ms="" data-parent-span="" data-graph-bounds="70,180,570,240">
+  <rect x="70.0" y="180.0" width="500.0" height="60.0" rx="10.0" fill="#eff6ff" stroke="#2563eb" stroke-width="1.8"/>
+  <text data-text-role="title" data-full-text="queueOffset" data-text-max-width="476.0" x="320.0" y="210.0" text-anchor="middle" class="node-title" font-size="18">queueOffset</text>
+  <text data-text-role="subtitle" data-full-text="MessageExt · 消息在队列里的第 N 个单元" data-text-max-width="476.0" x="320.0" y="232.0" text-anchor="middle" class="node-sub" font-size="12">MessageExt · 消息在队列里的第 N 个单元</text>
+  </g>
+  <g id="node-l2" data-graph-role="node" data-node-id="l2" data-semantic-role="rect" data-motion-role="" data-motion-stage="" data-motion-order="" data-parent="" data-deployment-id="" data-topic-id="" data-span-id="" data-station-order="" data-status="" data-start-ms="" data-duration-ms="" data-parent-span="" data-graph-bounds="70,268,570,328">
+  <rect x="70.0" y="268.0" width="500.0" height="60.0" rx="10.0" fill="#eff6ff" stroke="#2563eb" stroke-width="1.8"/>
+  <text data-text-role="title" data-full-text="getMaxOffsetInQueue()" data-text-max-width="476.0" x="320.0" y="298.0" text-anchor="middle" class="node-title" font-size="18">getMaxOffsetInQueue()</text>
+  <text data-text-role="subtitle" data-full-text="InQueue 后缀消歧 · min / max / getOffsetInQueueByTime" data-text-max-width="476.0" x="320.0" y="320.0" text-anchor="middle" class="node-sub" font-size="12">InQueue 后缀消歧 · min / max / getOffsetInQueueByTime</text>
+  </g>
+  <g id="node-l3" data-graph-role="node" data-node-id="l3" data-semantic-role="rect" data-motion-role="" data-motion-stage="" data-motion-order="" data-parent="" data-deployment-id="" data-topic-id="" data-span-id="" data-station-order="" data-status="" data-start-ms="" data-duration-ms="" data-parent-span="" data-graph-bounds="70,356,570,416">
+  <rect x="70.0" y="356.0" width="500.0" height="60.0" rx="10.0" fill="#f9fafb" stroke="#9ca3af" stroke-width="1.8"/>
+  <text data-text-role="title" data-full-text="ConsumeQueue.get(offset)" data-text-max-width="476.0" x="320.0" y="386.0" text-anchor="middle" class="node-title" font-size="18">ConsumeQueue.get(offset)</text>
+  <text data-text-role="subtitle" data-full-text="参数名 offset · 约定俗成是下标" data-text-max-width="476.0" x="320.0" y="408.0" text-anchor="middle" class="node-sub" font-size="12">参数名 offset · 约定俗成是下标</text>
+  </g>
+  <g id="node-p1" data-graph-role="node" data-node-id="p1" data-semantic-role="rect" data-motion-role="" data-motion-stage="" data-motion-order="" data-parent="" data-deployment-id="" data-topic-id="" data-span-id="" data-station-order="" data-status="" data-start-ms="" data-duration-ms="" data-parent-span="" data-graph-bounds="670,180,1210,240">
+  <rect x="670.0" y="180.0" width="540.0" height="60.0" rx="10.0" fill="#f0fdfa" stroke="#14b8a6" stroke-width="1.8"/>
+  <text data-text-role="title" data-full-text="wrotePosition · committedPosition · flushedPosition" data-text-max-width="516.0" x="940.0" y="210.0" text-anchor="middle" class="node-title" font-size="17.94">wrotePosition · committedPosition · flushedPosition</text>
+  <text data-text-role="subtitle" data-full-text="文件内字节位置（int）" data-text-max-width="516.0" x="940.0" y="232.0" text-anchor="middle" class="node-sub" font-size="12">文件内字节位置（int）</text>
+  </g>
+  <g id="node-p2" data-graph-role="node" data-node-id="p2" data-semantic-role="rect" data-motion-role="" data-motion-stage="" data-motion-order="" data-parent="" data-deployment-id="" data-topic-id="" data-span-id="" data-station-order="" data-status="" data-start-ms="" data-duration-ms="" data-parent-span="" data-graph-bounds="670,268,1210,328">
+  <rect x="670.0" y="268.0" width="540.0" height="60.0" rx="10.0" fill="#f0fdfa" stroke="#14b8a6" stroke-width="1.8"/>
+  <text data-text-role="title" data-full-text="fileFromOffset" data-text-max-width="516.0" x="940.0" y="298.0" text-anchor="middle" class="node-title" font-size="18">fileFromOffset</text>
+  <text data-text-role="subtitle" data-full-text="文件名解析出的全局字节 · 即 wolfmq 的 minOffset" data-text-max-width="516.0" x="940.0" y="320.0" text-anchor="middle" class="node-sub" font-size="12">文件名解析出的全局字节 · 即 wolfmq 的 minOffset</text>
+  </g>
+  <g id="node-p3" data-graph-role="node" data-node-id="p3" data-semantic-role="rect" data-motion-role="" data-motion-stage="" data-motion-order="" data-parent="" data-deployment-id="" data-topic-id="" data-span-id="" data-station-order="" data-status="" data-start-ms="" data-duration-ms="" data-parent-span="" data-graph-bounds="670,356,1210,416">
+  <rect x="670.0" y="356.0" width="540.0" height="60.0" rx="10.0" fill="#f0fdfa" stroke="#14b8a6" stroke-width="1.8"/>
+  <text data-text-role="title" data-full-text="commitLogOffset" data-text-max-width="516.0" x="940.0" y="386.0" text-anchor="middle" class="node-title" font-size="18">commitLogOffset</text>
+  <text data-text-role="subtitle" data-full-text="MessageExt · 消息上的全局字节位置" data-text-max-width="516.0" x="940.0" y="408.0" text-anchor="middle" class="node-sub" font-size="12">MessageExt · 消息上的全局字节位置</text>
+  </g>
+  <g id="node-p4" data-graph-role="node" data-node-id="p4" data-semantic-role="rect" data-motion-role="" data-motion-stage="" data-motion-order="" data-parent="" data-deployment-id="" data-topic-id="" data-span-id="" data-station-order="" data-status="" data-start-ms="" data-duration-ms="" data-parent-span="" data-graph-bounds="670,444,1210,504">
+  <rect x="670.0" y="444.0" width="540.0" height="60.0" rx="10.0" fill="#f0fdfa" stroke="#14b8a6" stroke-width="1.8"/>
+  <text data-text-role="title" data-full-text="maxPhysicOffset · phyOffset" data-text-max-width="516.0" x="940.0" y="474.0" text-anchor="middle" class="node-title" font-size="18">maxPhysicOffset · phyOffset</text>
+  <text data-text-role="subtitle" data-full-text="physic 前缀兜底 · putKey(key, phyOffset)" data-text-max-width="516.0" x="940.0" y="496.0" text-anchor="middle" class="node-sub" font-size="12">physic 前缀兜底 · putKey(key, phyOffset)</text>
+  </g>
+  <g id="node-align" data-graph-role="node" data-node-id="align" data-semantic-role="rect" data-motion-role="" data-motion-stage="" data-motion-order="" data-parent="" data-deployment-id="" data-topic-id="" data-span-id="" data-station-order="" data-status="" data-start-ms="" data-duration-ms="" data-parent-span="" data-graph-bounds="40,566,1240,630">
+  <rect x="40.0" y="566.0" width="1200.0" height="64.0" rx="10.0" fill="#f0fdfa" stroke="#14b8a6" stroke-width="1.8"/>
+  <text data-text-role="title" data-full-text="WolfMQ 对照：MessagePO.commitLogOffset 已对齐 · MessageBO.commitOffset 未对齐（它是编码值）" data-text-max-width="1176.0" x="640.0" y="598.0" text-anchor="middle" class="node-title" font-size="18">WolfMQ 对照：MessagePO.commitLogOffset 已对齐 · MessageBO.commitOffset 未对齐（它是编码值）</text>
+  <text data-text-role="subtitle" data-full-text="MessageBO 用短名，语义是「编码后的域身份」" data-text-max-width="1176.0" x="640.0" y="620.0" text-anchor="middle" class="node-sub" font-size="12">MessageBO 用短名，语义是「编码后的域身份」</text>
+  </g>
+  <g id="node-sum" data-graph-role="node" data-node-id="sum" data-semantic-role="rect" data-motion-role="" data-motion-stage="" data-motion-order="" data-parent="" data-deployment-id="" data-topic-id="" data-span-id="" data-station-order="" data-status="" data-start-ms="" data-duration-ms="" data-parent-span="" data-graph-bounds="40,650,1240,714">
+  <rect x="40.0" y="650.0" width="1200.0" height="64.0" rx="10.0" fill="#f9fafb" stroke="#9ca3af" stroke-width="1.8"/>
+  <text data-text-role="title" data-full-text="RocketMQ 靠四个词加前缀消歧 · offset / position 约定把词汇收敛成两个" data-text-max-width="1176.0" x="640.0" y="682.0" text-anchor="middle" class="node-title" font-size="18">RocketMQ 靠四个词加前缀消歧 · offset / position 约定把词汇收敛成两个</text>
+  <text data-text-role="subtitle" data-full-text="读 RocketMQ 源码时：commitLogOffset = 消息上的 position · queueOffset = 队列 offset" data-text-max-width="1176.0" x="640.0" y="704.0" text-anchor="middle" class="node-sub" font-size="12">读 RocketMQ 源码时：commitLogOffset = 消息上的 position · queueOffset = 队列 offset</text>
+  </g>
+  <g id="footer" data-graph-role="reserved" data-graph-bounds="48,734,496,750">
+  <text x="48.0" y="746.0" class="footnote">WolfMQ · docs/article/concept/offset-and-position.md · 命名约定（未实施）</text>
+  </g>
+</svg>

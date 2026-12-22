@@ -1,0 +1,921 @@
+{
+  "schema_version": 1,
+  "mode": "architecture",
+  "template_type": "architecture",
+  "style": 1,
+  "quality_profile": "standard",
+  "text_policy": "strict",
+  "width": 2200,
+  "height": 1500,
+  "title": "框架的元素",
+  "subtitle": "业务代码的起点 · 架：底座、工具、容器 · 框：热点、约定、守护",
+  "nodes": [
+    {
+      "id": "lg1",
+      "kind": "rect",
+      "x": 160,
+      "y": 116,
+      "width": 330,
+      "height": 36,
+      "label": "浅蓝：骨架的载体（底座 · 工具 · 容器）",
+      "fill": "#eff6ff",
+      "stroke": "#2563eb",
+      "flat": true
+    },
+    {
+      "id": "lg2",
+      "kind": "rect",
+      "x": 510,
+      "y": 116,
+      "width": 270,
+      "height": 36,
+      "label": "紫：可变与约束（热点 · 约定 · 守护）",
+      "fill": "#faf5ff",
+      "stroke": "#9333ea",
+      "flat": true
+    },
+    {
+      "id": "lg3",
+      "kind": "rect",
+      "x": 800,
+      "y": 116,
+      "width": 180,
+      "height": 36,
+      "label": "青：定义与层次",
+      "fill": "#f0fdfa",
+      "stroke": "#14b8a6",
+      "flat": true
+    },
+    {
+      "id": "lg4",
+      "kind": "rect",
+      "x": 1000,
+      "y": 116,
+      "width": 250,
+      "height": 36,
+      "label": "浅灰：wolfmq 里的样子",
+      "fill": "#f9fafb",
+      "stroke": "#9ca3af",
+      "flat": true
+    },
+    {
+      "id": "lg5",
+      "kind": "rect",
+      "x": 1270,
+      "y": 116,
+      "width": 200,
+      "height": 36,
+      "label": "浅红：进行中或未定",
+      "fill": "#fef2f2",
+      "stroke": "#dc2626",
+      "flat": true
+    },
+    {
+      "id": "center",
+      "kind": "double_rect",
+      "x": 980,
+      "y": 714,
+      "width": 240,
+      "height": 72,
+      "label": "框架",
+      "fill": "#fff7ed",
+      "stroke": "#ea580c",
+      "flat": true,
+      "sublabel": "业务代码的起点"
+    },
+    {
+      "id": "b1",
+      "kind": "double_rect",
+      "x": 680,
+      "y": 405,
+      "width": 220,
+      "height": 60,
+      "label": "定义",
+      "fill": "#f0fdfa",
+      "stroke": "#14b8a6",
+      "flat": true,
+      "sublabel": "三个问题"
+    },
+    {
+      "id": "b1-1",
+      "kind": "rect",
+      "x": 160,
+      "y": 273,
+      "width": 440,
+      "height": 44,
+      "label": "框架先于业务代码存在，是它的起点",
+      "fill": "#f0fdfa",
+      "stroke": "#14b8a6",
+      "flat": true
+    },
+    {
+      "id": "b1-2",
+      "kind": "rect",
+      "x": 160,
+      "y": 329,
+      "width": 440,
+      "height": 44,
+      "label": "成不成立：容器加热点，否则只是库",
+      "fill": "#f0fdfa",
+      "stroke": "#14b8a6",
+      "flat": true
+    },
+    {
+      "id": "b1-3",
+      "kind": "rect",
+      "x": 160,
+      "y": 385,
+      "width": 440,
+      "height": 44,
+      "label": "够不够用：底座加工具，否则算不上起点",
+      "fill": "#f0fdfa",
+      "stroke": "#14b8a6",
+      "flat": true
+    },
+    {
+      "id": "b1-4",
+      "kind": "rect",
+      "x": 160,
+      "y": 441,
+      "width": 440,
+      "height": 44,
+      "label": "守不守得住：约定加守护，否则随时间走样",
+      "fill": "#f0fdfa",
+      "stroke": "#14b8a6",
+      "flat": true
+    },
+    {
+      "id": "b1-5",
+      "kind": "rect",
+      "x": 160,
+      "y": 497,
+      "width": 440,
+      "height": 44,
+      "label": "经典定义：半成品应用，控制反转",
+      "fill": "#f0fdfa",
+      "stroke": "#14b8a6",
+      "flat": true
+    },
+    {
+      "id": "b1-6",
+      "kind": "rect",
+      "x": 160,
+      "y": 553,
+      "width": 440,
+      "height": 44,
+      "label": "章 13：依赖管理 + 运行容器 + utils",
+      "fill": "#f0fdfa",
+      "stroke": "#14b8a6",
+      "flat": true
+    },
+    {
+      "id": "b2",
+      "kind": "double_rect",
+      "x": 680,
+      "y": 705,
+      "width": 220,
+      "height": 60,
+      "label": "底座",
+      "fill": "#eff6ff",
+      "stroke": "#2563eb",
+      "flat": true,
+      "sublabel": "依赖管理 · 站在什么上面"
+    },
+    {
+      "id": "b2-1",
+      "kind": "rect",
+      "x": 160,
+      "y": 657,
+      "width": 440,
+      "height": 44,
+      "label": "靠构建系统裁决，违反会在冲突里暴露",
+      "fill": "#eff6ff",
+      "stroke": "#2563eb",
+      "flat": true
+    },
+    {
+      "id": "b2-2",
+      "kind": "rect",
+      "x": 160,
+      "y": 713,
+      "width": 440,
+      "height": 44,
+      "label": "wolfmq：BOM 管版本，模块 pom 不写版本号",
+      "fill": "#f9fafb",
+      "stroke": "#9ca3af",
+      "flat": true
+    },
+    {
+      "id": "b2-3",
+      "kind": "rect",
+      "x": 160,
+      "y": 769,
+      "width": 440,
+      "height": 44,
+      "label": "背后原则：一个冻结点只有一个版本",
+      "fill": "#eff6ff",
+      "stroke": "#2563eb",
+      "flat": true
+    },
+    {
+      "id": "b3",
+      "kind": "double_rect",
+      "x": 680,
+      "y": 949,
+      "width": 220,
+      "height": 60,
+      "label": "工具",
+      "fill": "#eff6ff",
+      "stroke": "#2563eb",
+      "flat": true,
+      "sublabel": "utils · 用什么写"
+    },
+    {
+      "id": "b3-1",
+      "kind": "rect",
+      "x": 160,
+      "y": 873,
+      "width": 440,
+      "height": 44,
+      "label": "只靠约定，绕过没有反馈，最需要守护",
+      "fill": "#eff6ff",
+      "stroke": "#2563eb",
+      "flat": true
+    },
+    {
+      "id": "b3-2",
+      "kind": "rect",
+      "x": 160,
+      "y": 929,
+      "width": 440,
+      "height": 44,
+      "label": "语言级：wolf 的 util",
+      "fill": "#f9fafb",
+      "stroke": "#9ca3af",
+      "flat": true
+    },
+    {
+      "id": "b3-3",
+      "kind": "rect",
+      "x": 160,
+      "y": 985,
+      "width": 440,
+      "height": 44,
+      "label": "领域级：common 里的业务工具",
+      "fill": "#f9fafb",
+      "stroke": "#9ca3af",
+      "flat": true
+    },
+    {
+      "id": "b3-4",
+      "kind": "rect",
+      "x": 160,
+      "y": 1041,
+      "width": 440,
+      "height": 44,
+      "label": "Buffer 零引用：绕过毫无反馈的例子",
+      "fill": "#fef2f2",
+      "stroke": "#dc2626",
+      "flat": true
+    },
+    {
+      "id": "b4",
+      "kind": "double_rect",
+      "x": 680,
+      "y": 1221,
+      "width": 220,
+      "height": 60,
+      "label": "容器",
+      "fill": "#eff6ff",
+      "stroke": "#2563eb",
+      "flat": true,
+      "sublabel": "运行容器 · 跑在什么里面"
+    },
+    {
+      "id": "b4-1",
+      "kind": "rect",
+      "x": 160,
+      "y": 1145,
+      "width": 440,
+      "height": 44,
+      "label": "靠控制流强制，绕不过",
+      "fill": "#eff6ff",
+      "stroke": "#2563eb",
+      "flat": true
+    },
+    {
+      "id": "b4-2",
+      "kind": "rect",
+      "x": 160,
+      "y": 1201,
+      "width": 440,
+      "height": 44,
+      "label": "语言级：Lifecycle · ServiceThread",
+      "fill": "#f9fafb",
+      "stroke": "#9ca3af",
+      "flat": true
+    },
+    {
+      "id": "b4-3",
+      "kind": "rect",
+      "x": 160,
+      "y": 1257,
+      "width": 440,
+      "height": 44,
+      "label": "领域级：ComponentRegister · 配置体系 · rpc 模块",
+      "fill": "#f9fafb",
+      "stroke": "#9ca3af",
+      "flat": true
+    },
+    {
+      "id": "b4-4",
+      "kind": "rect",
+      "x": 160,
+      "y": 1313,
+      "width": 440,
+      "height": 44,
+      "label": "六类容器：配置 · 对象 · 组件 · 事件 · 插件 · 线程",
+      "fill": "#f9fafb",
+      "stroke": "#9ca3af",
+      "flat": true
+    },
+    {
+      "id": "b5",
+      "kind": "double_rect",
+      "x": 1300,
+      "y": 377,
+      "width": 220,
+      "height": 60,
+      "label": "热点",
+      "fill": "#faf5ff",
+      "stroke": "#9333ea",
+      "flat": true,
+      "sublabel": "哪里可以不同"
+    },
+    {
+      "id": "b5-1",
+      "kind": "rect",
+      "x": 1600,
+      "y": 301,
+      "width": 440,
+      "height": 44,
+      "label": "靠接口声明，绕过要靠守护拦",
+      "fill": "#faf5ff",
+      "stroke": "#9333ea",
+      "flat": true
+    },
+    {
+      "id": "b5-2",
+      "kind": "rect",
+      "x": 1600,
+      "y": 357,
+      "width": 440,
+      "height": 44,
+      "label": "黑盒：CommitHandler · FlushManager · Exchange",
+      "fill": "#f9fafb",
+      "stroke": "#9ca3af",
+      "flat": true
+    },
+    {
+      "id": "b5-3",
+      "kind": "rect",
+      "x": 1600,
+      "y": 413,
+      "width": 440,
+      "height": 44,
+      "label": "白盒：ServiceThread 的 32 个子类",
+      "fill": "#f9fafb",
+      "stroke": "#9ca3af",
+      "flat": true
+    },
+    {
+      "id": "b5-4",
+      "kind": "rect",
+      "x": 1600,
+      "y": 469,
+      "width": 440,
+      "height": 44,
+      "label": "空热点：预留还是投机（DecodeService 等）",
+      "fill": "#fef2f2",
+      "stroke": "#dc2626",
+      "flat": true
+    },
+    {
+      "id": "b6",
+      "kind": "double_rect",
+      "x": 1300,
+      "y": 621,
+      "width": 220,
+      "height": 60,
+      "label": "约定",
+      "fill": "#faf5ff",
+      "stroke": "#9333ea",
+      "flat": true,
+      "sublabel": "放在哪里"
+    },
+    {
+      "id": "b6-1",
+      "kind": "rect",
+      "x": 1600,
+      "y": 573,
+      "width": 440,
+      "height": 44,
+      "label": "不执行代码，约束的是人",
+      "fill": "#faf5ff",
+      "stroke": "#9333ea",
+      "flat": true
+    },
+    {
+      "id": "b6-2",
+      "kind": "rect",
+      "x": 1600,
+      "y": 629,
+      "width": 440,
+      "height": 44,
+      "label": "后缀词表 · 改名留痕 · 包名即层次",
+      "fill": "#f9fafb",
+      "stroke": "#9ca3af",
+      "flat": true
+    },
+    {
+      "id": "b6-3",
+      "kind": "rect",
+      "x": 1600,
+      "y": 685,
+      "width": 440,
+      "height": 44,
+      "label": "作用：给看不见的控制流补路标",
+      "fill": "#faf5ff",
+      "stroke": "#9333ea",
+      "flat": true
+    },
+    {
+      "id": "b7",
+      "kind": "double_rect",
+      "x": 1300,
+      "y": 865,
+      "width": 220,
+      "height": 60,
+      "label": "守护",
+      "fill": "#faf5ff",
+      "stroke": "#9333ea",
+      "flat": true,
+      "sublabel": "怎么不烂"
+    },
+    {
+      "id": "b7-1",
+      "kind": "rect",
+      "x": 1600,
+      "y": 789,
+      "width": 440,
+      "height": 44,
+      "label": "让约定有牙，靠自动化执行",
+      "fill": "#faf5ff",
+      "stroke": "#9333ea",
+      "flat": true
+    },
+    {
+      "id": "b7-2",
+      "kind": "rect",
+      "x": 1600,
+      "y": 845,
+      "width": 440,
+      "height": 44,
+      "label": "形态：架构测试 · 静态检查",
+      "fill": "#faf5ff",
+      "stroke": "#9333ea",
+      "flat": true
+    },
+    {
+      "id": "b7-3",
+      "kind": "rect",
+      "x": 1600,
+      "y": 901,
+      "width": 440,
+      "height": 44,
+      "label": "理论落点：fitness function",
+      "fill": "#faf5ff",
+      "stroke": "#9333ea",
+      "flat": true
+    },
+    {
+      "id": "b7-4",
+      "kind": "rect",
+      "x": 1600,
+      "y": 957,
+      "width": 440,
+      "height": 44,
+      "label": "wolfmq：ArchUnit 规则（未提交，进行中）",
+      "fill": "#fef2f2",
+      "stroke": "#dc2626",
+      "flat": true
+    },
+    {
+      "id": "b8",
+      "kind": "double_rect",
+      "x": 1300,
+      "y": 1165,
+      "width": 220,
+      "height": 60,
+      "label": "层次与范围",
+      "fill": "#f0fdfa",
+      "stroke": "#14b8a6",
+      "flat": true,
+      "sublabel": "两级 · 金字塔 · 分层图"
+    },
+    {
+      "id": "b8-1",
+      "kind": "rect",
+      "x": 1600,
+      "y": 1061,
+      "width": 440,
+      "height": 44,
+      "label": "语言级（wolf）：任何后台服务都要的",
+      "fill": "#f0fdfa",
+      "stroke": "#14b8a6",
+      "flat": true
+    },
+    {
+      "id": "b8-2",
+      "kind": "rect",
+      "x": 1600,
+      "y": 1117,
+      "width": 440,
+      "height": 44,
+      "label": "领域级（wolfmq）：MQ 节点才要的",
+      "fill": "#f0fdfa",
+      "stroke": "#14b8a6",
+      "flat": true
+    },
+    {
+      "id": "b8-3",
+      "kind": "rect",
+      "x": 1600,
+      "y": 1173,
+      "width": 440,
+      "height": 44,
+      "label": "划分依据：问题族",
+      "fill": "#f0fdfa",
+      "stroke": "#14b8a6",
+      "flat": true
+    },
+    {
+      "id": "b8-4",
+      "kind": "rect",
+      "x": 1600,
+      "y": 1229,
+      "width": 440,
+      "height": 44,
+      "label": "金字塔：原则 → 框架层 → 业务层",
+      "fill": "#f0fdfa",
+      "stroke": "#14b8a6",
+      "flat": true
+    },
+    {
+      "id": "b8-5",
+      "kind": "rect",
+      "x": 1600,
+      "y": 1285,
+      "width": 440,
+      "height": 44,
+      "label": "分层图：虚线以下是框架支撑体系",
+      "fill": "#f0fdfa",
+      "stroke": "#14b8a6",
+      "flat": true
+    }
+  ],
+  "arrows": [
+    {
+      "id": "a-b1",
+      "source": "center",
+      "target": "b1",
+      "source_port": "left",
+      "target_port": "right",
+      "flow": "control"
+    },
+    {
+      "id": "a-b1-1",
+      "source": "b1",
+      "target": "b1-1",
+      "source_port": "left",
+      "target_port": "right",
+      "flow": "control"
+    },
+    {
+      "id": "a-b1-2",
+      "source": "b1",
+      "target": "b1-2",
+      "source_port": "left",
+      "target_port": "right",
+      "flow": "control"
+    },
+    {
+      "id": "a-b1-3",
+      "source": "b1",
+      "target": "b1-3",
+      "source_port": "left",
+      "target_port": "right",
+      "flow": "control"
+    },
+    {
+      "id": "a-b1-4",
+      "source": "b1",
+      "target": "b1-4",
+      "source_port": "left",
+      "target_port": "right",
+      "flow": "control"
+    },
+    {
+      "id": "a-b1-5",
+      "source": "b1",
+      "target": "b1-5",
+      "source_port": "left",
+      "target_port": "right",
+      "flow": "control"
+    },
+    {
+      "id": "a-b1-6",
+      "source": "b1",
+      "target": "b1-6",
+      "source_port": "left",
+      "target_port": "right",
+      "flow": "control"
+    },
+    {
+      "id": "a-b2",
+      "source": "center",
+      "target": "b2",
+      "source_port": "left",
+      "target_port": "right",
+      "flow": "control"
+    },
+    {
+      "id": "a-b2-1",
+      "source": "b2",
+      "target": "b2-1",
+      "source_port": "left",
+      "target_port": "right",
+      "flow": "control"
+    },
+    {
+      "id": "a-b2-2",
+      "source": "b2",
+      "target": "b2-2",
+      "source_port": "left",
+      "target_port": "right",
+      "flow": "control"
+    },
+    {
+      "id": "a-b2-3",
+      "source": "b2",
+      "target": "b2-3",
+      "source_port": "left",
+      "target_port": "right",
+      "flow": "control"
+    },
+    {
+      "id": "a-b3",
+      "source": "center",
+      "target": "b3",
+      "source_port": "left",
+      "target_port": "right",
+      "flow": "control"
+    },
+    {
+      "id": "a-b3-1",
+      "source": "b3",
+      "target": "b3-1",
+      "source_port": "left",
+      "target_port": "right",
+      "flow": "control"
+    },
+    {
+      "id": "a-b3-2",
+      "source": "b3",
+      "target": "b3-2",
+      "source_port": "left",
+      "target_port": "right",
+      "flow": "control"
+    },
+    {
+      "id": "a-b3-3",
+      "source": "b3",
+      "target": "b3-3",
+      "source_port": "left",
+      "target_port": "right",
+      "flow": "control"
+    },
+    {
+      "id": "a-b3-4",
+      "source": "b3",
+      "target": "b3-4",
+      "source_port": "left",
+      "target_port": "right",
+      "flow": "control"
+    },
+    {
+      "id": "a-b4",
+      "source": "center",
+      "target": "b4",
+      "source_port": "left",
+      "target_port": "right",
+      "flow": "control"
+    },
+    {
+      "id": "a-b4-1",
+      "source": "b4",
+      "target": "b4-1",
+      "source_port": "left",
+      "target_port": "right",
+      "flow": "control"
+    },
+    {
+      "id": "a-b4-2",
+      "source": "b4",
+      "target": "b4-2",
+      "source_port": "left",
+      "target_port": "right",
+      "flow": "control"
+    },
+    {
+      "id": "a-b4-3",
+      "source": "b4",
+      "target": "b4-3",
+      "source_port": "left",
+      "target_port": "right",
+      "flow": "control"
+    },
+    {
+      "id": "a-b4-4",
+      "source": "b4",
+      "target": "b4-4",
+      "source_port": "left",
+      "target_port": "right",
+      "flow": "control"
+    },
+    {
+      "id": "a-b5",
+      "source": "center",
+      "target": "b5",
+      "source_port": "right",
+      "target_port": "left",
+      "flow": "control"
+    },
+    {
+      "id": "a-b5-1",
+      "source": "b5",
+      "target": "b5-1",
+      "source_port": "right",
+      "target_port": "left",
+      "flow": "control"
+    },
+    {
+      "id": "a-b5-2",
+      "source": "b5",
+      "target": "b5-2",
+      "source_port": "right",
+      "target_port": "left",
+      "flow": "control"
+    },
+    {
+      "id": "a-b5-3",
+      "source": "b5",
+      "target": "b5-3",
+      "source_port": "right",
+      "target_port": "left",
+      "flow": "control"
+    },
+    {
+      "id": "a-b5-4",
+      "source": "b5",
+      "target": "b5-4",
+      "source_port": "right",
+      "target_port": "left",
+      "flow": "control"
+    },
+    {
+      "id": "a-b6",
+      "source": "center",
+      "target": "b6",
+      "source_port": "right",
+      "target_port": "left",
+      "flow": "control"
+    },
+    {
+      "id": "a-b6-1",
+      "source": "b6",
+      "target": "b6-1",
+      "source_port": "right",
+      "target_port": "left",
+      "flow": "control"
+    },
+    {
+      "id": "a-b6-2",
+      "source": "b6",
+      "target": "b6-2",
+      "source_port": "right",
+      "target_port": "left",
+      "flow": "control"
+    },
+    {
+      "id": "a-b6-3",
+      "source": "b6",
+      "target": "b6-3",
+      "source_port": "right",
+      "target_port": "left",
+      "flow": "control"
+    },
+    {
+      "id": "a-b7",
+      "source": "center",
+      "target": "b7",
+      "source_port": "right",
+      "target_port": "left",
+      "flow": "control"
+    },
+    {
+      "id": "a-b7-1",
+      "source": "b7",
+      "target": "b7-1",
+      "source_port": "right",
+      "target_port": "left",
+      "flow": "control"
+    },
+    {
+      "id": "a-b7-2",
+      "source": "b7",
+      "target": "b7-2",
+      "source_port": "right",
+      "target_port": "left",
+      "flow": "control"
+    },
+    {
+      "id": "a-b7-3",
+      "source": "b7",
+      "target": "b7-3",
+      "source_port": "right",
+      "target_port": "left",
+      "flow": "control"
+    },
+    {
+      "id": "a-b7-4",
+      "source": "b7",
+      "target": "b7-4",
+      "source_port": "right",
+      "target_port": "left",
+      "flow": "control"
+    },
+    {
+      "id": "a-b8",
+      "source": "center",
+      "target": "b8",
+      "source_port": "right",
+      "target_port": "left",
+      "flow": "control"
+    },
+    {
+      "id": "a-b8-1",
+      "source": "b8",
+      "target": "b8-1",
+      "source_port": "right",
+      "target_port": "left",
+      "flow": "control"
+    },
+    {
+      "id": "a-b8-2",
+      "source": "b8",
+      "target": "b8-2",
+      "source_port": "right",
+      "target_port": "left",
+      "flow": "control"
+    },
+    {
+      "id": "a-b8-3",
+      "source": "b8",
+      "target": "b8-3",
+      "source_port": "right",
+      "target_port": "left",
+      "flow": "control"
+    },
+    {
+      "id": "a-b8-4",
+      "source": "b8",
+      "target": "b8-4",
+      "source_port": "right",
+      "target_port": "left",
+      "flow": "control"
+    },
+    {
+      "id": "a-b8-5",
+      "source": "b8",
+      "target": "b8-5",
+      "source_port": "right",
+      "target_port": "left",
+      "flow": "control"
+    }
+  ],
+  "legend": [],
+  "footer": "框架的元素 · 框架设计系列 · 2026-12-18",
+  "footer_x": 160,
+  "footer_y": 1460
+}

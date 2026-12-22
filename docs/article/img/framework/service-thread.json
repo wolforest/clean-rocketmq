@@ -1,0 +1,290 @@
+{
+  "schema_version": 1,
+  "mode": "architecture",
+  "template_type": "architecture",
+  "style": 1,
+  "quality_profile": "standard",
+  "width": 1280,
+  "height": 760,
+  "title": "ServiceThread：可唤醒的循环",
+  "subtitle": "基类管启停与唤醒 · 子类只写循环体（CommitListener 示例）· 右侧为 32 个子类的职责分组",
+  "containers": [
+    {
+      "id": "loop",
+      "x": 40,
+      "y": 110,
+      "width": 640,
+      "height": 540,
+      "label": "循环体（每个分片一个线程）"
+    },
+    {
+      "id": "groups",
+      "x": 720,
+      "y": 110,
+      "width": 520,
+      "height": 540,
+      "label": "三十二个子类的职责分组"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "entry",
+      "kind": "rect",
+      "x": 70,
+      "y": 180,
+      "width": 140,
+      "height": 54,
+      "label": "run()",
+      "fill": "#f9fafb",
+      "stroke": "#9ca3af",
+      "flat": true
+    },
+    {
+      "id": "cond",
+      "kind": "rect",
+      "x": 260,
+      "y": 180,
+      "width": 170,
+      "height": 54,
+      "label": "hasNewEvent?",
+      "fill": "#fff7ed",
+      "stroke": "#ea580c",
+      "flat": true
+    },
+    {
+      "id": "dispatch",
+      "kind": "rect",
+      "x": 470,
+      "y": 180,
+      "width": 160,
+      "height": 54,
+      "label": "dispatch()",
+      "sublabel": "批量读 · 循环回判断",
+      "fill": "#eff6ff",
+      "stroke": "#2563eb",
+      "flat": true
+    },
+    {
+      "id": "awaitn",
+      "kind": "rect",
+      "x": 260,
+      "y": 330,
+      "width": 170,
+      "height": 54,
+      "label": "await(interval)",
+      "sublabel": "限时等待",
+      "fill": "#faf5ff",
+      "stroke": "#9333ea",
+      "flat": true
+    },
+    {
+      "id": "wakeup",
+      "kind": "rect",
+      "x": 70,
+      "y": 330,
+      "width": 150,
+      "height": 54,
+      "label": "wakeup()",
+      "sublabel": "外部线程唤醒",
+      "fill": "#faf5ff",
+      "stroke": "#9333ea",
+      "flat": true
+    },
+    {
+      "id": "stopped",
+      "kind": "rect",
+      "x": 70,
+      "y": 470,
+      "width": 170,
+      "height": 54,
+      "label": "stopped = true",
+      "fill": "#fef2f2",
+      "stroke": "#dc2626",
+      "flat": true
+    },
+    {
+      "id": "kick",
+      "kind": "rect",
+      "x": 280,
+      "y": 470,
+      "width": 150,
+      "height": 54,
+      "label": "wakeup() 踢出等待",
+      "fill": "#fef2f2",
+      "stroke": "#dc2626",
+      "flat": true
+    },
+    {
+      "id": "join",
+      "kind": "rect",
+      "x": 470,
+      "y": 470,
+      "width": 160,
+      "height": 54,
+      "label": "join(90s)",
+      "sublabel": "干净停机",
+      "fill": "#fef2f2",
+      "stroke": "#dc2626",
+      "flat": true
+    },
+    {
+      "id": "g1",
+      "kind": "rect",
+      "x": 750,
+      "y": 180,
+      "width": 230,
+      "height": 64,
+      "label": "分发 · 3",
+      "sublabel": "CommitListener 等",
+      "fill": "#eff6ff",
+      "stroke": "#2563eb",
+      "flat": true
+    },
+    {
+      "id": "g2",
+      "kind": "rect",
+      "x": 990,
+      "y": 180,
+      "width": 230,
+      "height": 64,
+      "label": "刷盘 · 5",
+      "sublabel": "Flusher · FlushWatcher 等",
+      "fill": "#eff6ff",
+      "stroke": "#2563eb",
+      "flat": true
+    },
+    {
+      "id": "g3",
+      "kind": "rect",
+      "x": 750,
+      "y": 280,
+      "width": 230,
+      "height": 64,
+      "label": "HA · 7",
+      "sublabel": "Synchronizer · HAClient 等",
+      "fill": "#eff6ff",
+      "stroke": "#2563eb",
+      "flat": true
+    },
+    {
+      "id": "g4",
+      "kind": "rect",
+      "x": 990,
+      "y": 280,
+      "width": 230,
+      "height": 64,
+      "label": "定时轮 · 7",
+      "sublabel": "transit 五件套等",
+      "fill": "#eff6ff",
+      "stroke": "#2563eb",
+      "flat": true
+    },
+    {
+      "id": "g5",
+      "kind": "rect",
+      "x": 750,
+      "y": 380,
+      "width": 230,
+      "height": 64,
+      "label": "事务与死信 · 4",
+      "sublabel": "Checker · ReviveThread 等",
+      "fill": "#eff6ff",
+      "stroke": "#2563eb",
+      "flat": true
+    },
+    {
+      "id": "g6",
+      "kind": "rect",
+      "x": 990,
+      "y": 380,
+      "width": 230,
+      "height": 64,
+      "label": "基础设施 · 6",
+      "sublabel": "文件预分配 · 锁 · 网络事件",
+      "fill": "#eff6ff",
+      "stroke": "#2563eb",
+      "flat": true
+    },
+    {
+      "id": "gsum",
+      "kind": "rect",
+      "x": 750,
+      "y": 490,
+      "width": 470,
+      "height": 64,
+      "label": "启动顺序由 ComponentRegister 决定",
+      "sublabel": "shutdown 先 wakeup 再 join · started CAS 可重启",
+      "fill": "#f9fafb",
+      "stroke": "#9ca3af",
+      "flat": true
+    }
+  ],
+  "arrows": [
+    {
+      "id": "e1",
+      "source": "entry",
+      "target": "cond",
+      "source_port": "right",
+      "target_port": "left",
+      "flow": "control"
+    },
+    {
+      "id": "e2",
+      "source": "cond",
+      "target": "dispatch",
+      "source_port": "right",
+      "target_port": "left",
+      "flow": "control"
+    },
+    {
+      "id": "e3",
+      "source": "cond",
+      "target": "awaitn",
+      "source_port": "bottom",
+      "target_port": "top",
+      "flow": "control"
+    },
+    {
+      "id": "e4",
+      "source": "wakeup",
+      "target": "awaitn",
+      "source_port": "right",
+      "target_port": "left",
+      "flow": "async"
+    },
+    {
+      "id": "e6",
+      "source": "stopped",
+      "target": "kick",
+      "source_port": "right",
+      "target_port": "left",
+      "flow": "feedback"
+    },
+    {
+      "id": "e7",
+      "source": "kick",
+      "target": "join",
+      "source_port": "right",
+      "target_port": "left",
+      "flow": "feedback"
+    }
+  ],
+  "legend_orientation": "horizontal",
+  "legend": [
+    {
+      "flow": "control",
+      "label": "循环推进"
+    },
+    {
+      "flow": "async",
+      "label": "外部唤醒"
+    },
+    {
+      "flow": "feedback",
+      "label": "回边 / 停机"
+    }
+  ],
+  "footer": "WolfMQ 框架设计 · docs/article/framework/5 · 基线 afab80067",
+  "footer_x": 48,
+  "footer_y": 730
+}

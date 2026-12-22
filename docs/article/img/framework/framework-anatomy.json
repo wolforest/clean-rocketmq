@@ -1,0 +1,247 @@
+{
+  "schema_version": 1,
+  "mode": "architecture",
+  "template_type": "architecture",
+  "style": 1,
+  "quality_profile": "standard",
+  "width": 1280,
+  "height": 760,
+  "title": "框架的解剖：四要素与成熟度四级",
+  "subtitle": "框架 = 冻结点 + 热点 + 约定 + 守护 · 不是一个名词，而是一种完成度",
+  "containers": [
+    {
+      "id": "elements",
+      "x": 40,
+      "y": 110,
+      "width": 620,
+      "height": 440,
+      "label": "框架的四要素"
+    },
+    {
+      "id": "levels",
+      "x": 690,
+      "y": 110,
+      "width": 550,
+      "height": 460,
+      "label": "成熟度四级"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "e1",
+      "kind": "double_rect",
+      "x": 70,
+      "y": 168,
+      "width": 560,
+      "height": 72,
+      "label": "骨架（冻结点）",
+      "sublabel": "每次都一样：生命周期协议 · 注册顺序 · 依赖方向",
+      "fill": "#fff7ed",
+      "stroke": "#ea580c",
+      "flat": true
+    },
+    {
+      "id": "e2",
+      "kind": "double_rect",
+      "x": 70,
+      "y": 262,
+      "width": 560,
+      "height": 72,
+      "label": "热点（可变性）",
+      "sublabel": "允许不同：分发处理器 · 刷盘策略 · 可插拔后端",
+      "fill": "#fff7ed",
+      "stroke": "#ea580c",
+      "flat": true
+    },
+    {
+      "id": "e3",
+      "kind": "rect",
+      "x": 70,
+      "y": 356,
+      "width": 560,
+      "height": 72,
+      "label": "约定（位置感）",
+      "sublabel": "不执行代码：后缀词表 · 改名留痕 · 包名即层次",
+      "fill": "#f0fdfa",
+      "stroke": "#14b8a6",
+      "flat": true
+    },
+    {
+      "id": "e4",
+      "kind": "rect",
+      "x": 70,
+      "y": 450,
+      "width": 560,
+      "height": 72,
+      "label": "守护（让约定有牙）",
+      "sublabel": "约定被执行：架构测试 · 静态检查",
+      "fill": "#f0fdfa",
+      "stroke": "#14b8a6",
+      "flat": true
+    },
+    {
+      "id": "l1",
+      "kind": "rect",
+      "x": 720,
+      "y": 172,
+      "width": 490,
+      "height": 72,
+      "label": "有件",
+      "sublabel": "零件在，骨架藏在实现里",
+      "fill": "#f9fafb",
+      "stroke": "#9ca3af",
+      "flat": true
+    },
+    {
+      "id": "l2",
+      "kind": "rect",
+      "x": 720,
+      "y": 264,
+      "width": 490,
+      "height": 72,
+      "label": "有形",
+      "sublabel": "分层与契约有了位置",
+      "fill": "#eff6ff",
+      "stroke": "#2563eb",
+      "flat": true
+    },
+    {
+      "id": "l3",
+      "kind": "rect",
+      "x": 720,
+      "y": 356,
+      "width": 490,
+      "height": 72,
+      "label": "有约",
+      "sublabel": "约定成文，位置可预测",
+      "fill": "#eff6ff",
+      "stroke": "#2563eb",
+      "flat": true
+    },
+    {
+      "id": "l4",
+      "kind": "rect",
+      "x": 720,
+      "y": 448,
+      "width": 490,
+      "height": 72,
+      "label": "有守",
+      "sublabel": "约定被执行，违规被拦住",
+      "fill": "#fef2f2",
+      "stroke": "#dc2626",
+      "flat": true
+    },
+    {
+      "id": "p1",
+      "kind": "rect",
+      "x": 70,
+      "y": 612,
+      "width": 270,
+      "height": 64,
+      "label": "上游 rocketmq：有件",
+      "fill": "#f9fafb",
+      "stroke": "#9ca3af",
+      "flat": true
+    },
+    {
+      "id": "p2",
+      "kind": "rect",
+      "x": 360,
+      "y": 612,
+      "width": 310,
+      "height": 64,
+      "label": "rocketmq-wolf：有形，留痕已有",
+      "fill": "#eff6ff",
+      "stroke": "#2563eb",
+      "flat": true
+    },
+    {
+      "id": "p3",
+      "kind": "rect",
+      "x": 690,
+      "y": 612,
+      "width": 270,
+      "height": 64,
+      "label": "wolf / wolfmq：有形 + 有约",
+      "fill": "#eff6ff",
+      "stroke": "#2563eb",
+      "flat": true
+    },
+    {
+      "id": "p4",
+      "kind": "rect",
+      "x": 980,
+      "y": 612,
+      "width": 260,
+      "height": 64,
+      "label": "下一步：有守",
+      "fill": "#fef2f2",
+      "stroke": "#dc2626",
+      "flat": true
+    }
+  ],
+  "arrows": [
+    {
+      "id": "a1",
+      "source": "l1",
+      "target": "l2",
+      "source_port": "bottom",
+      "target_port": "top",
+      "flow": "control"
+    },
+    {
+      "id": "a2",
+      "source": "l2",
+      "target": "l3",
+      "source_port": "bottom",
+      "target_port": "top",
+      "flow": "control"
+    },
+    {
+      "id": "a3",
+      "source": "l3",
+      "target": "l4",
+      "source_port": "bottom",
+      "target_port": "top",
+      "flow": "feedback"
+    },
+    {
+      "id": "a4",
+      "source": "p1",
+      "target": "p2",
+      "source_port": "right",
+      "target_port": "left",
+      "flow": "control"
+    },
+    {
+      "id": "a5",
+      "source": "p2",
+      "target": "p3",
+      "source_port": "right",
+      "target_port": "left",
+      "flow": "control"
+    },
+    {
+      "id": "a6",
+      "source": "p3",
+      "target": "p4",
+      "source_port": "right",
+      "target_port": "left",
+      "flow": "feedback"
+    }
+  ],
+  "legend_orientation": "horizontal",
+  "legend": [
+    {
+      "flow": "control",
+      "label": "已达到"
+    },
+    {
+      "flow": "feedback",
+      "label": "尚未达到"
+    }
+  ],
+  "footer": "框架是什么 · docs/article/framework/brainstorm · 基线 afab80067",
+  "footer_x": 48,
+  "footer_y": 722
+}

@@ -1,0 +1,188 @@
+{
+  "schema_version": 1,
+  "mode": "architecture",
+  "template_type": "architecture",
+  "style": 1,
+  "quality_profile": "standard",
+  "width": 1280,
+  "height": 780,
+  "title": "注册与主从：store 是集群主体",
+  "subtitle": "registry 无状态组件化 · 向 registry 注册的是 store 进程 · HA 原型部分完成",
+  "containers": [
+    {
+      "id": "reg",
+      "x": 40,
+      "y": 110,
+      "width": 620,
+      "height": 470,
+      "label": "注册（主体是 store）"
+    },
+    {
+      "id": "ha",
+      "x": 700,
+      "y": 110,
+      "width": 540,
+      "height": 470,
+      "label": "HA 原型（35 文件 · 部分完成）"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "storeproc",
+      "kind": "double_rect",
+      "x": 70,
+      "y": 180,
+      "width": 250,
+      "height": 80,
+      "label": "store 进程",
+      "sublabel": "StoreRegister · ClusterService",
+      "fill": "#fff7ed",
+      "stroke": "#ea580c",
+      "flat": true
+    },
+    {
+      "id": "regbox",
+      "kind": "double_rect",
+      "x": 380,
+      "y": 180,
+      "width": 250,
+      "height": 80,
+      "label": "registry",
+      "sublabel": "Route · IdleScanner 120s",
+      "fill": "#eff6ff",
+      "stroke": "#2563eb",
+      "flat": true
+    },
+    {
+      "id": "brokergrey",
+      "kind": "rect",
+      "x": 70,
+      "y": 310,
+      "width": 250,
+      "height": 80,
+      "label": "broker",
+      "sublabel": "BrokerRegister · register() 无调用点",
+      "fill": "#f9fafb",
+      "stroke": "#9ca3af",
+      "flat": true
+    },
+    {
+      "id": "reglock",
+      "kind": "rect",
+      "x": 70,
+      "y": 440,
+      "width": 560,
+      "height": 90,
+      "label": "注册细节",
+      "sublabel": "注册·注销·心跳共用 tryLock(3s) · 上报 StoreInfo 并回填 master / HA 地址",
+      "fill": "#f9fafb",
+      "stroke": "#9ca3af",
+      "flat": true
+    },
+    {
+      "id": "master",
+      "kind": "double_rect",
+      "x": 730,
+      "y": 180,
+      "width": 240,
+      "height": 90,
+      "label": "master",
+      "sublabel": "CommitLogSynchronizer · Transfer",
+      "fill": "#fff7ed",
+      "stroke": "#ea580c",
+      "flat": true
+    },
+    {
+      "id": "slave",
+      "kind": "double_rect",
+      "x": 980,
+      "y": 180,
+      "width": 240,
+      "height": 90,
+      "label": "slave",
+      "sublabel": "DefaultHAClient · Receiver",
+      "fill": "#eff6ff",
+      "stroke": "#2563eb",
+      "flat": true
+    },
+    {
+      "id": "socket",
+      "kind": "rect",
+      "x": 730,
+      "y": 310,
+      "width": 490,
+      "height": 90,
+      "label": "传输与监控",
+      "sublabel": "原生 socket HA 端口（不走 netty）· FlowMonitor / StateMonitor",
+      "fill": "#f9fafb",
+      "stroke": "#9ca3af",
+      "flat": true
+    },
+    {
+      "id": "hookup",
+      "kind": "rect",
+      "x": 730,
+      "y": 440,
+      "width": 490,
+      "height": 90,
+      "label": "写路径衔接",
+      "sublabel": "同步计数过 CommitLogSynchronizer — 等待唤醒原语的复用",
+      "fill": "#f0fdfa",
+      "stroke": "#14b8a6",
+      "flat": true
+    },
+    {
+      "id": "contrast",
+      "kind": "rect",
+      "x": 70,
+      "y": 620,
+      "width": 1140,
+      "height": 64,
+      "label": "对照：上游 broker 向 NameServer 注册；wolfmq 集群主体是 store",
+      "sublabel": "存算分离在集群层的表达",
+      "fill": "#f9fafb",
+      "stroke": "#9ca3af",
+      "flat": true
+    }
+  ],
+  "arrows": [
+    {
+      "id": "reg1",
+      "source": "storeproc",
+      "target": "regbox",
+      "source_port": "right",
+      "target_port": "left",
+      "flow": "control"
+    },
+    {
+      "id": "ha1",
+      "source": "master",
+      "target": "slave",
+      "source_port": "right",
+      "target_port": "left",
+      "flow": "control"
+    },
+    {
+      "id": "ha2",
+      "source": "slave",
+      "target": "master",
+      "source_port": "bottom",
+      "target_port": "bottom",
+      "flow": "feedback"
+    }
+  ],
+  "legend_orientation": "horizontal",
+  "legend": [
+    {
+      "flow": "control",
+      "label": "注册 / 同步"
+    },
+    {
+      "flow": "feedback",
+      "label": "偏移上报"
+    }
+  ],
+  "footer": "WolfMQ 框架设计 · docs/article/framework/20 · 基线 afab80067",
+  "footer_x": 48,
+  "footer_y": 730
+}

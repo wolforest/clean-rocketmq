@@ -1,0 +1,137 @@
+{
+  "schema_version": 1,
+  "mode": "architecture",
+  "template_type": "architecture",
+  "style": 1,
+  "quality_profile": "standard",
+  "width": 1280,
+  "height": 720,
+  "title": "store 的四层结构与依赖方向",
+  "subtitle": "包名即层次 · infra 不依赖上层 · domain→server 尚有 4 处反向",
+  "containers": [
+    {
+      "id": "pkg",
+      "x": 40,
+      "y": 110,
+      "width": 760,
+      "height": 470,
+      "label": "包结构四层"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "api",
+      "kind": "rect",
+      "x": 70,
+      "y": 180,
+      "width": 700,
+      "height": 62,
+      "label": "api — 7 个 *Impl 门面",
+      "sublabel": "契约接口本身在 common",
+      "fill": "#f0fdfa",
+      "stroke": "#14b8a6",
+      "flat": true
+    },
+    {
+      "id": "domain",
+      "kind": "double_rect",
+      "x": 70,
+      "y": 300,
+      "width": 700,
+      "height": 62,
+      "label": "domain — 9 个子域",
+      "sublabel": "commitlog · consumequeue · dispatcher · index · messagequeue · meta · offset · retention · timer",
+      "fill": "#fff7ed",
+      "stroke": "#ea580c",
+      "flat": true
+    },
+    {
+      "id": "infra",
+      "kind": "rect",
+      "x": 70,
+      "y": 420,
+      "width": 700,
+      "height": 62,
+      "label": "infra — 无业务语义的基础设施",
+      "sublabel": "file · memory · rocksdb · cloud",
+      "fill": "#f0fdfa",
+      "stroke": "#14b8a6",
+      "flat": true
+    },
+    {
+      "id": "serverbox",
+      "kind": "rect",
+      "x": 860,
+      "y": 300,
+      "width": 380,
+      "height": 62,
+      "label": "server — 运维装配",
+      "sublabel": "bootstrap · rpc · ha",
+      "fill": "#eff6ff",
+      "stroke": "#2563eb",
+      "flat": true
+    },
+    {
+      "id": "reverse",
+      "kind": "rect",
+      "x": 860,
+      "y": 420,
+      "width": 380,
+      "height": 110,
+      "label": "反向引用 4 处（违规）",
+      "sublabel": "MetaBootstrap · DefaultTopicService · EnqueueService · MQBootstrap 四文件",
+      "fill": "#fef2f2",
+      "stroke": "#dc2626",
+      "flat": true
+    },
+    {
+      "id": "stat1",
+      "kind": "rect",
+      "x": 860,
+      "y": 180,
+      "width": 380,
+      "height": 62,
+      "label": "infra → 上层：0 处",
+      "sublabel": "最硬的一条线",
+      "fill": "#f9fafb",
+      "stroke": "#9ca3af",
+      "flat": true
+    }
+  ],
+  "arrows": [
+    {
+      "id": "l1",
+      "source": "api",
+      "target": "domain",
+      "source_port": "bottom",
+      "target_port": "top",
+      "flow": "control"
+    },
+    {
+      "id": "l2",
+      "source": "domain",
+      "target": "infra",
+      "source_port": "bottom",
+      "target_port": "top",
+      "flow": "control"
+    },
+    {
+      "id": "l3",
+      "source": "serverbox",
+      "target": "domain",
+      "source_port": "left",
+      "target_port": "right",
+      "flow": "control"
+    }
+  ],
+  "legend_orientation": "horizontal",
+  "legend": [
+    {
+      "flow": "control",
+      "label": "合法依赖方向"
+    }
+  ],
+  "footer": "WolfMQ 框架设计 · docs/article/framework/7 · 基线 afab80067",
+  "footer_x": 48,
+  "footer_y": 680
+}

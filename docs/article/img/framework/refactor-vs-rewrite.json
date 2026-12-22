@@ -1,0 +1,181 @@
+{
+  "schema_version": 1,
+  "mode": "architecture",
+  "template_type": "architecture",
+  "style": 1,
+  "quality_profile": "standard",
+  "width": 1280,
+  "height": 700,
+  "title": "重构解决可读，重写才解决结构",
+  "subtitle": "rocketmq-wolf 做到的 · 重构的边界 · 重写换来的自由与代价",
+  "containers": [
+    {
+      "id": "refactor",
+      "x": 40,
+      "y": 110,
+      "width": 560,
+      "height": 480,
+      "label": "重构侧 · 可读性"
+    },
+    {
+      "id": "rewrite",
+      "x": 680,
+      "y": 110,
+      "width": 560,
+      "height": 480,
+      "label": "重写侧 · 结构"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "split",
+      "kind": "rect",
+      "x": 70,
+      "y": 170,
+      "width": 250,
+      "height": 84,
+      "label": "拆大类大方法",
+      "sublabel": "BrokerController 3000 行 · 125 依赖",
+      "fill": "#f9fafb",
+      "stroke": "#9ca3af",
+      "flat": true
+    },
+    {
+      "id": "renamed",
+      "kind": "rect",
+      "x": 320,
+      "y": 170,
+      "width": 250,
+      "height": 84,
+      "label": "@renamed 留痕",
+      "sublabel": "42 个文件 · 改名可追溯",
+      "fill": "#f9fafb",
+      "stroke": "#9ca3af",
+      "flat": true
+    },
+    {
+      "id": "layers",
+      "kind": "double_rect",
+      "x": 70,
+      "y": 280,
+      "width": 250,
+      "height": 84,
+      "label": "四层结构",
+      "sublabel": "api · infra · domain · server",
+      "fill": "#eff6ff",
+      "stroke": "#2563eb",
+      "flat": true
+    },
+    {
+      "id": "diagrams",
+      "kind": "rect",
+      "x": 320,
+      "y": 280,
+      "width": 250,
+      "height": 84,
+      "label": "200+ 张图",
+      "sublabel": "3 人 · 8 个月 · 生产 500 万+订单/天",
+      "fill": "#f9fafb",
+      "stroke": "#9ca3af",
+      "flat": true
+    },
+    {
+      "id": "boundary",
+      "kind": "rect",
+      "x": 70,
+      "y": 420,
+      "width": 500,
+      "height": 90,
+      "label": "边界：包名与协议兼容押死结构",
+      "sublabel": "依赖方向 · 磁盘格式 · 偏移模型 动不了",
+      "fill": "#fef2f2",
+      "stroke": "#dc2626",
+      "flat": true
+    },
+    {
+      "id": "modules",
+      "kind": "double_rect",
+      "x": 710,
+      "y": 170,
+      "width": 250,
+      "height": 84,
+      "label": "模块依赖重定向",
+      "sublabel": "节点互不依赖 · broker 例外",
+      "fill": "#eff6ff",
+      "stroke": "#2563eb",
+      "flat": true
+    },
+    {
+      "id": "sharding",
+      "kind": "double_rect",
+      "x": 960,
+      "y": 170,
+      "width": 250,
+      "height": 84,
+      "label": "CommitLog 分片",
+      "sublabel": "分片内偏移编成全局偏移",
+      "fill": "#eff6ff",
+      "stroke": "#2563eb",
+      "flat": true
+    },
+    {
+      "id": "layout",
+      "kind": "double_rect",
+      "x": 710,
+      "y": 280,
+      "width": 250,
+      "height": 84,
+      "label": "消息布局自定",
+      "sublabel": "18 字段定长 · 长度唯一来源",
+      "fill": "#eff6ff",
+      "stroke": "#2563eb",
+      "flat": true
+    },
+    {
+      "id": "base",
+      "kind": "double_rect",
+      "x": 960,
+      "y": 280,
+      "width": 250,
+      "height": 84,
+      "label": "wolf 底座",
+      "sublabel": "Lifecycle · ServiceThread 成框架能力",
+      "fill": "#eff6ff",
+      "stroke": "#2563eb",
+      "flat": true
+    },
+    {
+      "id": "cost",
+      "kind": "rect",
+      "x": 710,
+      "y": 420,
+      "width": 500,
+      "height": 90,
+      "label": "代价：测试与生态重建",
+      "sublabel": "两套协议栈过渡 · 放弃即插即用",
+      "fill": "#fff7ed",
+      "stroke": "#ea580c",
+      "flat": true
+    }
+  ],
+  "arrows": [
+    {
+      "id": "handoff",
+      "source": "boundary",
+      "target": "cost",
+      "source_port": "right",
+      "target_port": "left",
+      "flow": "control"
+    }
+  ],
+  "legend_orientation": "horizontal",
+  "legend": [
+    {
+      "flow": "control",
+      "label": "读懂之后，才重写"
+    }
+  ],
+  "footer": "WolfMQ 框架设计 · docs/article/framework/2 · 基线 afab80067",
+  "footer_x": 48,
+  "footer_y": 660
+}

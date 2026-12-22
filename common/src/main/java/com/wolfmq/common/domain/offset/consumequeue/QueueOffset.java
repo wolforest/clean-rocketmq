@@ -56,23 +56,20 @@ public class QueueOffset implements Serializable {
     }
 
     /**
-     * the snapshot's queue offset is the index behind the last handed-out one
-     * (exclusive): the in-memory counter keeps the last handed-out index
-     * (inclusive) and the persistence boundary translates by one.
+     * the snapshot's queue offset is the index of the last handed-out unit
+     * (inclusive), -1 when none was handed out
      */
     public String getSnapshot() {
         String offsets = Arrays.stream(commitOffsets)
             .map(o -> String.valueOf(o.get()))
             .collect(Collectors.joining(MQConstants.ARRAY_SEPARATOR));
 
-        long saved = queueOffset.get() < 0 ? -1 : queueOffset.get() + 1;
-        return saved + MQConstants.ARRAY_SEPARATOR + offsets;
+        return queueOffset.get() + MQConstants.ARRAY_SEPARATOR + offsets;
     }
 
     public void restoreFrom(String snapshot) {
         String[] offsets = snapshot.split(MQConstants.ARRAY_SEPARATOR, -1);
-        long saved = Long.parseLong(offsets[0]);
-        queueOffset.set(saved <= 0 ? -1 : saved - 1);
+        queueOffset.set(Long.parseLong(offsets[0]));
 
         for (int i = 0; i < commitOffsets.length && i + 1 < offsets.length; i++) {
             String value = offsets[i + 1];

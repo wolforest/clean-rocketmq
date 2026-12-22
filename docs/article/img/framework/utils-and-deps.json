@@ -1,0 +1,239 @@
+{
+  "schema_version": 1,
+  "mode": "architecture",
+  "template_type": "architecture",
+  "style": 1,
+  "quality_profile": "standard",
+  "width": 1280,
+  "height": 800,
+  "title": "工具层、Buffer 与依赖管理",
+  "subtitle": "版本收进 BOM 链 · 使用面 263 个文件 · Buffer 抽象先行而迁移未开始",
+  "containers": [
+    {
+      "id": "bom",
+      "x": 40,
+      "y": 110,
+      "width": 1200,
+      "height": 180,
+      "label": "BOM 继承链（版本唯一来源）"
+    },
+    {
+      "id": "usage",
+      "x": 40,
+      "y": 330,
+      "width": 1200,
+      "height": 360,
+      "label": "使用面（263 个文件）与缓冲案例"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "rootpom",
+      "kind": "rect",
+      "x": 70,
+      "y": 178,
+      "width": 210,
+      "height": 60,
+      "label": "wolfmq 根 pom",
+      "sublabel": "继承",
+      "fill": "#f9fafb",
+      "stroke": "#9ca3af",
+      "flat": true
+    },
+    {
+      "id": "bootparent",
+      "kind": "double_rect",
+      "x": 320,
+      "y": 178,
+      "width": 210,
+      "height": 60,
+      "label": "wolf-boot-parent",
+      "sublabel": "wolf 的 boot/ 模块",
+      "fill": "#fff7ed",
+      "stroke": "#ea580c",
+      "flat": true
+    },
+    {
+      "id": "boms",
+      "kind": "rect",
+      "x": 570,
+      "y": 178,
+      "width": 210,
+      "height": 60,
+      "label": "9 个 BOM 模块",
+      "sublabel": "统一三方依赖版本",
+      "fill": "#fff7ed",
+      "stroke": "#ea580c",
+      "flat": true
+    },
+    {
+      "id": "wolfcommon",
+      "kind": "rect",
+      "x": 820,
+      "y": 178,
+      "width": 210,
+      "height": 60,
+      "label": "wolf-common 0.1.1",
+      "sublabel": "版本由 BOM 给出",
+      "fill": "#f9fafb",
+      "stroke": "#9ca3af",
+      "flat": true
+    },
+    {
+      "id": "modpoms",
+      "kind": "rect",
+      "x": 1070,
+      "y": 178,
+      "width": 150,
+      "height": 60,
+      "label": "模块 pom",
+      "sublabel": "零版本号",
+      "fill": "#f9fafb",
+      "stroke": "#9ca3af",
+      "flat": true
+    },
+    {
+      "id": "u1",
+      "kind": "rect",
+      "x": 70,
+      "y": 400,
+      "width": 470,
+      "height": 44,
+      "label": "util.* — 155 文件",
+      "fill": "#f0fdfa",
+      "stroke": "#14b8a6",
+      "flat": true
+    },
+    {
+      "id": "u2",
+      "kind": "rect",
+      "x": 70,
+      "y": 452,
+      "width": 470,
+      "height": 44,
+      "label": "convention.service — 95 文件",
+      "fill": "#f0fdfa",
+      "stroke": "#14b8a6",
+      "flat": true
+    },
+    {
+      "id": "u3",
+      "kind": "rect",
+      "x": 70,
+      "y": 504,
+      "width": 470,
+      "height": 44,
+      "label": "lang.concurrent — 59 文件",
+      "fill": "#f0fdfa",
+      "stroke": "#14b8a6",
+      "flat": true
+    },
+    {
+      "id": "u4",
+      "kind": "rect",
+      "x": 70,
+      "y": 556,
+      "width": 470,
+      "height": 44,
+      "label": "convention.container — 41 文件",
+      "fill": "#f0fdfa",
+      "stroke": "#14b8a6",
+      "flat": true
+    },
+    {
+      "id": "u5",
+      "kind": "rect",
+      "x": 70,
+      "y": 608,
+      "width": 470,
+      "height": 44,
+      "label": "ability / worker / pattern / format — 5 文件",
+      "fill": "#f0fdfa",
+      "stroke": "#14b8a6",
+      "flat": true
+    },
+    {
+      "id": "bufapi",
+      "kind": "double_rect",
+      "x": 600,
+      "y": 400,
+      "width": 620,
+      "height": 54,
+      "label": "wolf Buffer / BufferPool 抽象",
+      "sublabel": "四个实现：HeapByteBuffer · DirectByteBuffer · SegmentBuffer · ByteBufBuffer",
+      "fill": "#eff6ff",
+      "stroke": "#2563eb",
+      "flat": true
+    },
+    {
+      "id": "inuse",
+      "kind": "rect",
+      "x": 600,
+      "y": 490,
+      "width": 300,
+      "height": 70,
+      "label": "实际在用",
+      "sublabel": "netty ByteBuf · ByteBuffer · TransientPool",
+      "fill": "#f9fafb",
+      "stroke": "#9ca3af",
+      "flat": true
+    },
+    {
+      "id": "zero",
+      "kind": "rect",
+      "x": 920,
+      "y": 490,
+      "width": 300,
+      "height": 70,
+      "label": "已提交代码引用 0",
+      "sublabel": "抽象先行 · 迁移未开始",
+      "fill": "#fef2f2",
+      "stroke": "#dc2626",
+      "flat": true
+    }
+  ],
+  "arrows": [
+    {
+      "id": "b1",
+      "source": "rootpom",
+      "target": "bootparent",
+      "source_port": "right",
+      "target_port": "left",
+      "flow": "control"
+    },
+    {
+      "id": "b2",
+      "source": "bootparent",
+      "target": "boms",
+      "source_port": "right",
+      "target_port": "left",
+      "flow": "control"
+    },
+    {
+      "id": "b3",
+      "source": "boms",
+      "target": "wolfcommon",
+      "source_port": "right",
+      "target_port": "left",
+      "flow": "control"
+    },
+    {
+      "id": "b4",
+      "source": "wolfcommon",
+      "target": "modpoms",
+      "source_port": "right",
+      "target_port": "left",
+      "flow": "control"
+    }
+  ],
+  "legend_orientation": "horizontal",
+  "legend": [
+    {
+      "flow": "control",
+      "label": "版本来源"
+    }
+  ],
+  "footer": "WolfMQ 框架设计 · docs/article/framework/6 · 基线 afab80067",
+  "footer_x": 48,
+  "footer_y": 770
+}

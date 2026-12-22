@@ -1,0 +1,34 @@
+{
+  "schema_version": 1, "mode": "architecture", "template_type": "architecture", "style": 1,
+  "quality_profile": "standard",
+  "width": 1280, "height": 760,
+  "title": "两种单位：逻辑 offset 与物理 position",
+  "subtitle": "ConsumeQueue 数单元 · CommitLog 数字节 · 一个数跨两层",
+  "containers": [
+    { "id": "cq", "x": 40, "y": 120, "width": 560, "height": 470, "label": "消息队列 · 两种单位" },
+    { "id": "cl", "x": 640, "y": 120, "width": 600, "height": 470, "label": "提交日志 · 只有字节" }
+  ],
+  "nodes": [
+    { "id": "f1", "kind": "rect", "x": 70, "y": 170, "width": 500, "height": 54, "label": "文件 00000000000000004000", "sublabel": "文件名 = 首字节的字节位置", "fill": "#f9fafb", "stroke": "#9ca3af", "flat": true },
+    { "id": "a1", "kind": "rect", "x": 70, "y": 260, "width": 180, "height": 64, "label": "offset = 3", "sublabel": "第 3 个单元 · 逻辑下标", "fill": "#eff6ff", "stroke": "#2563eb", "flat": true },
+    { "id": "a2", "kind": "rect", "x": 390, "y": 260, "width": 180, "height": 64, "label": "position = 60", "sublabel": "第 60 字节 · 物理位置", "fill": "#f0fdfa", "stroke": "#14b8a6", "flat": true },
+    { "id": "u1", "kind": "rect", "x": 70, "y": 380, "width": 500, "height": 56, "label": "单元内部 · 20 字节", "sublabel": "commitOffset 8B ｜ messageSize 4B ｜ tagsCode 8B", "fill": "#f9fafb", "stroke": "#9ca3af", "flat": true },
+    { "id": "n1", "kind": "rect", "x": 70, "y": 466, "width": 500, "height": 56, "label": "读第 N 个单元", "sublabel": "在字节位置 N × 20 处读 20 字节", "fill": "#f9fafb", "stroke": "#9ca3af", "flat": true },
+
+    { "id": "f2", "kind": "rect", "x": 670, "y": 170, "width": 540, "height": 54, "label": "文件 00000000000000004000", "sublabel": "全局第 4000 字节起 · 文件名即字节位置", "fill": "#f9fafb", "stroke": "#9ca3af", "flat": true },
+    { "id": "m1", "kind": "rect", "x": 670, "y": 260, "width": 220, "height": 64, "label": "消息 A · 192B", "sublabel": "字节 4000 – 4191", "fill": "#f9fafb", "stroke": "#9ca3af", "flat": true },
+    { "id": "m2", "kind": "rect", "x": 1010, "y": 260, "width": 200, "height": 64, "label": "消息 B · 176B", "sublabel": "字节 4192 – 4367 · 变长", "fill": "#f9fafb", "stroke": "#9ca3af", "flat": true },
+    { "id": "c1", "kind": "rect", "x": 670, "y": 380, "width": 540, "height": 56, "label": "commitOffset = encode(position, shardId)", "sublabel": "消息的域身份 · 消费位点与恢复定位都拿它", "fill": "#eff6ff", "stroke": "#2563eb", "flat": true },
+    { "id": "c2", "kind": "rect", "x": 670, "y": 466, "width": 540, "height": 56, "label": "同一个数跨两层", "sublabel": "存储层里是 position · 编码后是 offset", "fill": "#f0fdfa", "stroke": "#14b8a6", "flat": true },
+
+    { "id": "bug", "kind": "rect", "x": 40, "y": 620, "width": 1200, "height": 72, "label": "真实案例：getMinOffset() 返回字节 4000，get(index) 拿下标 200 比较 —— 200 < 4000，整队列不可读", "sublabel": "两个名字都没带单位，一次比较把两种单位接到了一起", "fill": "#fef2f2", "stroke": "#dc2626", "flat": true }
+  ],
+  "arrows": [
+    { "id": "e1", "source": "a1", "target": "a2", "source_port": "right", "target_port": "left", "flow": "control", "label": "× 20" },
+    { "id": "e2", "source": "m1", "target": "m2", "source_port": "right", "target_port": "left", "flow": "control" }
+  ],
+  "legend_orientation": "horizontal",
+  "legend": [ { "flow": "control", "label": "换算 / 顺序" } ],
+  "footer": "WolfMQ · docs/article/concept/offset-and-position.md · 命名约定（未实施）",
+  "footer_x": 48, "footer_y": 724
+}

@@ -1,0 +1,85 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 720" width="1280" height="720" data-generator="fireworks-tech-graph" data-schema-version="1" data-text-metrics="heuristic-v1" data-style-id="1" data-visual-theme="Flat Icon" data-diagram-type="architecture" data-motion-scene="" data-semantic-profile="generic" data-semantic-valid="true" data-quality-profile="standard" data-max-bends-per-edge="12" data-max-total-bends="100" data-max-route-stretch="5.0" data-max-bridged-crossings="8" data-min-node-gap="0.0" data-min-container-gutter="0.0" data-min-label-clearance="2.0" data-min-segment-length="0.0">
+  <defs>
+    <marker id="arrowA" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto">
+      <polygon points="0 0, 10 3.5, 0 7" fill="#7c3aed"/>
+    </marker>
+    <marker id="arrowB" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto">
+      <polygon points="0 0, 10 3.5, 0 7" fill="#10b981"/>
+    </marker>
+    <marker id="arrowC" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto">
+      <polygon points="0 0, 10 3.5, 0 7" fill="#2563eb"/>
+    </marker>
+    <marker id="arrowE" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto">
+      <polygon points="0 0, 10 3.5, 0 7" fill="#f97316"/>
+    </marker>
+    <marker id="arrowF" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto">
+      <polygon points="0 0, 10 3.5, 0 7" fill="#7c3aed"/>
+    </marker>
+    <marker id="arrowG" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto">
+      <polygon points="0 0, 10 3.5, 0 7" fill="#ef4444"/>
+    </marker>
+    <marker id="arrowH" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto">
+      <polygon points="0 0, 10 3.5, 0 7" fill="#6b7280"/>
+    </marker>
+    <filter id="shadowSoft" x="-20%" y="-20%" width="140%" height="160%">
+      <feDropShadow dx="0" dy="3" stdDeviation="6" flood-color="#0f172a" flood-opacity="0.12"/>
+    </filter>
+    <filter id="shadowGlass" x="-20%" y="-20%" width="140%" height="160%">
+      <feDropShadow dx="0" dy="10" stdDeviation="16" flood-color="#020617" flood-opacity="0.28"/>
+    </filter>
+    <style>
+    text { font-family: 'Helvetica Neue', Helvetica, Arial, 'PingFang SC', 'Noto Sans CJK SC', 'Microsoft YaHei', 'Microsoft JhengHei', 'SimHei', sans-serif; }
+    .title { font-size: 30px; font-weight: 700; fill: #111827; }
+    .subtitle { font-size: 14px; font-weight: 500; fill: #6b7280; }
+    .section { font-size: 13px; font-weight: 700; fill: #2563eb; letter-spacing: 1.4px; }
+    .section-sub { font-size: 12px; font-weight: 500; fill: #64748b; }
+    .node-title { font-weight: 700; fill: #111827; }
+    .node-sub { font-weight: 500; fill: #6b7280; }
+    .node-type { font-size: 12px; font-weight: 700; fill: #64748b; letter-spacing: 0.08em; }
+    .arrow-label { font-size: 12px; font-weight: 600; fill: #6b7280; }
+    .legend { font-size: 12px; font-weight: 500; fill: #6b7280; }
+    .footnote { font-size: 12px; font-weight: 500; fill: #64748b; }
+    .metric-label { font-size: 8.5px; font-weight: 700; fill: #64748b; text-transform: uppercase; }
+    .metric-value { font-size: 9.5px; font-weight: 700; fill: #111827; }
+    </style>
+  </defs>
+  <rect data-graph-role="background" width="1280.0" height="720.0" fill="#ffffff"/>
+  <text x="640.0" y="56" text-anchor="middle" class="title">三层基准：性能选型的数据闭环</text>
+  <text x="640.0" y="82" text-anchor="middle" class="subtitle">微基准 → 引擎基准 → 集群负载 · 每份基准配归档</text>
+  <g id="layers" data-graph-role="container" data-container-id="layers" data-semantic-role="boundary" data-graph-bounds="40,110,1240,370">
+  <rect data-graph-role="container" x="40.0" y="110.0" width="1200.0" height="260.0" rx="16.0" fill="none" stroke="#dbe5f1" stroke-width="1.4" stroke-dasharray="6 5"/>
+  <text x="58.0" y="134.0" class="section">三层基准</text>
+    <rect id="layers-header" data-graph-role="reserved" data-reserved-kind="container-header" x="48" y="116" width="82" height="30" fill="none" stroke="none"/>
+  </g>
+  <g id="node-jmh" data-graph-role="node" data-node-id="jmh" data-semantic-role="double_rect" data-motion-role="" data-motion-stage="" data-motion-order="" data-parent="" data-deployment-id="" data-topic-id="" data-span-id="" data-station-order="" data-status="" data-start-ms="" data-duration-ms="" data-parent-span="" data-graph-bounds="70,180,440,310">
+  <rect x="70.0" y="180.0" width="370.0" height="130.0" rx="10.0" fill="#fff7ed" stroke="#ea580c" stroke-width="2.0"/>
+  <rect x="76.0" y="186.0" width="358.0" height="118.0" rx="7.0" fill="none" stroke="#ea580c" stroke-width="1.2" opacity="0.65"/>
+  <text data-text-role="title" data-full-text="JMH 微基准 · 11 个类" data-text-max-width="338.0" x="255.0" y="245.0" text-anchor="middle" class="node-title" font-size="18">JMH 微基准 · 11 个类</text>
+  <text data-text-role="subtitle" data-full-text="锁 · 计数器 · 并发 Map · 队列 · Buffer · mmap（1 提交 · 10 工作区）" data-text-max-width="338.0" x="255.0" y="267.0" text-anchor="middle" class="node-sub" font-size="10.5">锁 · 计数器 · 并发 Map · 队列 · Buffer · mmap（1 提交 · 10…</text>
+  </g>
+  <g id="node-engine" data-graph-role="node" data-node-id="engine" data-semantic-role="double_rect" data-motion-role="" data-motion-stage="" data-motion-order="" data-parent="" data-deployment-id="" data-topic-id="" data-span-id="" data-station-order="" data-status="" data-start-ms="" data-duration-ms="" data-parent-span="" data-graph-bounds="455,180,825,310">
+  <rect x="455.0" y="180.0" width="370.0" height="130.0" rx="10.0" fill="#eff6ff" stroke="#2563eb" stroke-width="2.0"/>
+  <rect x="461.0" y="186.0" width="358.0" height="118.0" rx="7.0" fill="none" stroke="#2563eb" stroke-width="1.2" opacity="0.65"/>
+  <text data-text-role="title" data-full-text="store 内基准 · 2 个（已提交）" data-text-max-width="338.0" x="640.0" y="245.0" text-anchor="middle" class="node-title" font-size="18">store 内基准 · 2 个（已提交）</text>
+  <text data-text-role="subtitle" data-full-text="InsertBenchmark · CommitLogManagerBenchmark" data-text-max-width="338.0" x="640.0" y="267.0" text-anchor="middle" class="node-sub" font-size="12">InsertBenchmark · CommitLogManagerBenchmark</text>
+  </g>
+  <g id="node-e2e" data-graph-role="node" data-node-id="e2e" data-semantic-role="double_rect" data-motion-role="" data-motion-stage="" data-motion-order="" data-parent="" data-deployment-id="" data-topic-id="" data-span-id="" data-station-order="" data-status="" data-start-ms="" data-duration-ms="" data-parent-span="" data-graph-bounds="840,180,1210,310">
+  <rect x="840.0" y="180.0" width="370.0" height="130.0" rx="10.0" fill="#eff6ff" stroke="#2563eb" stroke-width="2.0"/>
+  <rect x="846.0" y="186.0" width="358.0" height="118.0" rx="7.0" fill="none" stroke="#2563eb" stroke-width="1.2" opacity="0.65"/>
+  <text data-text-role="title" data-full-text="e2e 负载工具" data-text-max-width="338.0" x="1025.0" y="245.0" text-anchor="middle" class="node-title" font-size="18">e2e 负载工具</text>
+  <text data-text-role="subtitle" data-full-text="BenchmarkSuit 对真实集群 · 报告归档" data-text-max-width="338.0" x="1025.0" y="267.0" text-anchor="middle" class="node-sub" font-size="12">BenchmarkSuit 对真实集群 · 报告归档</text>
+  </g>
+  <g id="node-archive" data-graph-role="node" data-node-id="archive" data-semantic-role="rect" data-motion-role="" data-motion-stage="" data-motion-order="" data-parent="" data-deployment-id="" data-topic-id="" data-span-id="" data-station-order="" data-status="" data-start-ms="" data-duration-ms="" data-parent-span="" data-graph-bounds="70,430,1210,494">
+  <rect x="70.0" y="430.0" width="1140.0" height="64.0" rx="10.0" fill="#f0fdfa" stroke="#14b8a6" stroke-width="1.8"/>
+  <text data-text-role="title" data-full-text="归档习惯：每份基准配同名 .md" data-text-max-width="1116.0" x="640.0" y="462.0" text-anchor="middle" class="node-title" font-size="18">归档习惯：每份基准配同名 .md</text>
+  <text data-text-role="subtitle" data-full-text="数据带测试条件（线程数 · 临界区长度 · 机器状态）一起留 — 数字脱离条件就是误导" data-text-max-width="1116.0" x="640.0" y="484.0" text-anchor="middle" class="node-sub" font-size="12">数据带测试条件（线程数 · 临界区长度 · 机器状态）一起留 — 数字脱离条件就是误导</text>
+  </g>
+  <g id="node-loop" data-graph-role="node" data-node-id="loop" data-semantic-role="rect" data-motion-role="" data-motion-stage="" data-motion-order="" data-parent="" data-deployment-id="" data-topic-id="" data-span-id="" data-station-order="" data-status="" data-start-ms="" data-duration-ms="" data-parent-span="" data-graph-bounds="70,520,1210,584">
+  <rect x="70.0" y="520.0" width="1140.0" height="64.0" rx="10.0" fill="#f9fafb" stroke="#9ca3af" stroke-width="1.8"/>
+  <text data-text-role="title" data-full-text="闭环案例：CommitLogLockBenchmark 参数化 → FileCommitLog.insert 默认 reentrant" data-text-max-width="1116.0" x="640.0" y="552.0" text-anchor="middle" class="node-title" font-size="18">闭环案例：CommitLogLockBenchmark 参数化 → FileCommitLog.insert 默认 reentrant</text>
+  <text data-text-role="subtitle" data-full-text="选型由基准说话，不由直觉说话" data-text-max-width="1116.0" x="640.0" y="574.0" text-anchor="middle" class="node-sub" font-size="12">选型由基准说话，不由直觉说话</text>
+  </g>
+  <g id="footer" data-graph-role="reserved" data-graph-bounds="48,618,426,634">
+  <text x="48.0" y="630.0" class="footnote">WolfMQ 框架设计 · docs/article/framework/19 · 基线 afab80067</text>
+  </g>
+</svg>

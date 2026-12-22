@@ -1,0 +1,443 @@
+{
+  "schema_version": 1,
+  "mode": "architecture",
+  "template_type": "architecture",
+  "style": 1,
+  "quality_profile": "standard",
+  "text_policy": "strict",
+  "width": 2000,
+  "height": 990,
+  "title": "容器化：RocketMQ——手写的容器与双模解耦",
+  "subtitle": "登记 · 装配 · 生命周期都在 BrokerController 手上 · proxy 用 ServiceManager 解耦本地与集群",
+  "containers": [
+    {
+      "id": "ca",
+      "x": 60,
+      "y": 150,
+      "width": 780,
+      "height": 780,
+      "label": "手写的容器"
+    },
+    {
+      "id": "cb",
+      "x": 880,
+      "y": 150,
+      "width": 1080,
+      "height": 780,
+      "label": "双模切换"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "lg1",
+      "kind": "rect",
+      "x": 80,
+      "y": 100,
+      "width": 250,
+      "height": 34,
+      "label": "橙：编排者",
+      "fill": "#fff7ed",
+      "stroke": "#ea580c",
+      "flat": true
+    },
+    {
+      "id": "lg2",
+      "kind": "rect",
+      "x": 360,
+      "y": 100,
+      "width": 260,
+      "height": 34,
+      "label": "紫：两种模式实现",
+      "fill": "#faf5ff",
+      "stroke": "#9333ea",
+      "flat": true
+    },
+    {
+      "id": "lg3",
+      "kind": "rect",
+      "x": 650,
+      "y": 100,
+      "width": 220,
+      "height": 34,
+      "label": "青：模式配置",
+      "fill": "#f0fdfa",
+      "stroke": "#14b8a6",
+      "flat": true
+    },
+    {
+      "id": "lg4",
+      "kind": "rect",
+      "x": 900,
+      "y": 100,
+      "width": 240,
+      "height": 34,
+      "label": "灰：组件与数据",
+      "fill": "#f9fafb",
+      "stroke": "#9ca3af",
+      "flat": true
+    },
+    {
+      "id": "d1",
+      "kind": "rect",
+      "x": 80,
+      "y": 210,
+      "width": 300,
+      "height": 52,
+      "label": "登记与查找",
+      "fill": "#f9fafb",
+      "stroke": "#9ca3af",
+      "flat": true,
+      "sublabel": "字段就是登记表"
+    },
+    {
+      "id": "d2",
+      "kind": "rect",
+      "x": 80,
+      "y": 282,
+      "width": 300,
+      "height": 52,
+      "label": "装配",
+      "fill": "#f9fafb",
+      "stroke": "#9ca3af",
+      "flat": true,
+      "sublabel": "initialize() 手工编排"
+    },
+    {
+      "id": "d3",
+      "kind": "rect",
+      "x": 80,
+      "y": 354,
+      "width": 300,
+      "height": 52,
+      "label": "生命周期",
+      "fill": "#f9fafb",
+      "stroke": "#9ca3af",
+      "flat": true,
+      "sublabel": "shutdownBasicService() 281 行"
+    },
+    {
+      "id": "d4",
+      "kind": "rect",
+      "x": 80,
+      "y": 426,
+      "width": 300,
+      "height": 52,
+      "label": "插件与线程容器",
+      "fill": "#f9fafb",
+      "stroke": "#9ca3af",
+      "flat": true,
+      "sublabel": "64 处注册 · 3 个调度池"
+    },
+    {
+      "id": "d5",
+      "kind": "rect",
+      "x": 80,
+      "y": 498,
+      "width": 300,
+      "height": 52,
+      "label": "控制反转之实",
+      "fill": "#f9fafb",
+      "stroke": "#9ca3af",
+      "flat": true,
+      "sublabel": "处理器回调它拿依赖"
+    },
+    {
+      "id": "bc",
+      "kind": "double_rect",
+      "x": 440,
+      "y": 570,
+      "width": 300,
+      "height": 84,
+      "label": "BrokerController",
+      "fill": "#fff7ed",
+      "stroke": "#ea580c",
+      "flat": true,
+      "sublabel": "2997 行的编排者"
+    },
+    {
+      "id": "red",
+      "kind": "rect",
+      "x": 440,
+      "y": 710,
+      "width": 300,
+      "height": 52,
+      "label": "24 / 25 个处理器引用它",
+      "fill": "#fef2f2",
+      "stroke": "#dc2626",
+      "flat": true
+    },
+    {
+      "id": "dms",
+      "kind": "rect",
+      "x": 80,
+      "y": 810,
+      "width": 660,
+      "height": 60,
+      "label": "二级容器：DefaultMessageStore",
+      "fill": "#f9fafb",
+      "stroke": "#9ca3af",
+      "flat": true,
+      "sublabel": "CommitLog · IndexService · HAService · TransientStorePool"
+    },
+    {
+      "id": "ps",
+      "kind": "double_rect",
+      "x": 940,
+      "y": 210,
+      "width": 380,
+      "height": 60,
+      "label": "ProxyStartAndShutdown",
+      "fill": "#fff7ed",
+      "stroke": "#ea580c",
+      "flat": true,
+      "sublabel": "继承 AbstractStartAndShutdown · 统一启停"
+    },
+    {
+      "id": "mode",
+      "kind": "rect",
+      "x": 940,
+      "y": 414,
+      "width": 240,
+      "height": 56,
+      "label": "proxyMode 配置",
+      "fill": "#f0fdfa",
+      "stroke": "#14b8a6",
+      "flat": true,
+      "sublabel": "LOCAL / CLUSTER"
+    },
+    {
+      "id": "dmp",
+      "kind": "double_rect",
+      "x": 1270,
+      "y": 410,
+      "width": 360,
+      "height": 64,
+      "label": "DefaultMessagingProcessor",
+      "fill": "#fff7ed",
+      "stroke": "#ea580c",
+      "flat": true,
+      "sublabel": "六个处理器 · 各带线程池"
+    },
+    {
+      "id": "csm",
+      "kind": "double_rect",
+      "x": 1700,
+      "y": 210,
+      "width": 220,
+      "height": 60,
+      "label": "ClusterServiceManager",
+      "fill": "#faf5ff",
+      "stroke": "#9333ea",
+      "flat": true,
+      "sublabel": "集群模式"
+    },
+    {
+      "id": "fac",
+      "kind": "rect",
+      "x": 1700,
+      "y": 320,
+      "width": 220,
+      "height": 56,
+      "label": "MQClientAPIFactory",
+      "fill": "#f9fafb",
+      "stroke": "#9ca3af",
+      "flat": true,
+      "sublabel": "client 模块 · 4 个工厂"
+    },
+    {
+      "id": "ext",
+      "kind": "rect",
+      "x": 1700,
+      "y": 420,
+      "width": 220,
+      "height": 56,
+      "label": "MQClientAPIExt",
+      "fill": "#f9fafb",
+      "stroke": "#9ca3af",
+      "flat": true,
+      "sublabel": "远程客户端"
+    },
+    {
+      "id": "lsm",
+      "kind": "double_rect",
+      "x": 1700,
+      "y": 550,
+      "width": 220,
+      "height": 60,
+      "label": "LocalServiceManager",
+      "fill": "#faf5ff",
+      "stroke": "#9333ea",
+      "flat": true,
+      "sublabel": "本地模式"
+    },
+    {
+      "id": "bc2",
+      "kind": "rect",
+      "x": 1700,
+      "y": 660,
+      "width": 220,
+      "height": 56,
+      "label": "BrokerController",
+      "fill": "#f9fafb",
+      "stroke": "#9ca3af",
+      "flat": true,
+      "sublabel": "嵌入同进程"
+    },
+    {
+      "id": "dms2",
+      "kind": "rect",
+      "x": 1700,
+      "y": 770,
+      "width": 220,
+      "height": 56,
+      "label": "DefaultMessageStore",
+      "fill": "#f9fafb",
+      "stroke": "#9ca3af",
+      "flat": true,
+      "sublabel": "本地存储"
+    }
+  ],
+  "arrows": [
+    {
+      "id": "a-d1",
+      "source": "d1",
+      "target": "bc",
+      "source_port": "right",
+      "target_port": "left",
+      "flow": "control",
+      "corridor_x": [
+        436
+      ]
+    },
+    {
+      "id": "a-d2",
+      "source": "d2",
+      "target": "bc",
+      "source_port": "right",
+      "target_port": "left",
+      "flow": "control",
+      "corridor_x": [
+        428
+      ]
+    },
+    {
+      "id": "a-d3",
+      "source": "d3",
+      "target": "bc",
+      "source_port": "right",
+      "target_port": "left",
+      "flow": "control",
+      "corridor_x": [
+        420
+      ]
+    },
+    {
+      "id": "a-d4",
+      "source": "d4",
+      "target": "bc",
+      "source_port": "right",
+      "target_port": "left",
+      "flow": "control",
+      "corridor_x": [
+        412
+      ]
+    },
+    {
+      "id": "a-d5",
+      "source": "d5",
+      "target": "bc",
+      "source_port": "right",
+      "target_port": "left",
+      "flow": "control",
+      "corridor_x": [
+        404
+      ]
+    },
+    {
+      "id": "a-red",
+      "source": "red",
+      "target": "bc",
+      "source_port": "top",
+      "target_port": "bottom",
+      "flow": "control"
+    },
+    {
+      "id": "a-bc-dms",
+      "source": "bc",
+      "target": "dms",
+      "source_port": "bottom",
+      "target_port": "top",
+      "flow": "control",
+      "corridor_x": [
+        400
+      ]
+    },
+    {
+      "id": "a-ps",
+      "source": "ps",
+      "target": "dmp",
+      "source_port": "bottom",
+      "target_port": "top",
+      "flow": "control"
+    },
+    {
+      "id": "a-mode",
+      "source": "mode",
+      "target": "dmp",
+      "source_port": "right",
+      "target_port": "left",
+      "flow": "control"
+    },
+    {
+      "id": "a-csm",
+      "source": "dmp",
+      "target": "csm",
+      "source_port": "right",
+      "target_port": "left",
+      "flow": "control"
+    },
+    {
+      "id": "a-fac",
+      "source": "csm",
+      "target": "fac",
+      "source_port": "bottom",
+      "target_port": "top",
+      "flow": "control"
+    },
+    {
+      "id": "a-ext",
+      "source": "fac",
+      "target": "ext",
+      "source_port": "bottom",
+      "target_port": "top",
+      "flow": "control"
+    },
+    {
+      "id": "a-lsm",
+      "source": "dmp",
+      "target": "lsm",
+      "source_port": "right",
+      "target_port": "left",
+      "flow": "control"
+    },
+    {
+      "id": "a-bc2",
+      "source": "lsm",
+      "target": "bc2",
+      "source_port": "bottom",
+      "target_port": "top",
+      "flow": "control"
+    },
+    {
+      "id": "a-dms2",
+      "source": "bc2",
+      "target": "dms2",
+      "source_port": "bottom",
+      "target_port": "top",
+      "flow": "control"
+    }
+  ],
+  "footer": "容器化（中）· 基线 rocketmq-comment 29802331a · 2026-12-18",
+  "footer_x": 80,
+  "footer_y": 955
+}

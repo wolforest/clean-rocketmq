@@ -14,8 +14,7 @@ class QueueOffsetManagerTest {
     void initializeRestoresSnapshotsWithoutPreRegisteredQueues() throws Exception {
         CheckpointStore checkpoint = mock(CheckpointStore.class);
         String key = KeyUtils.buildQueueKey("topic", 0);
-        // the snapshot holds the exclusive offset, the counter is restored to 7
-        when(checkpoint.getQueueSnapshotMap()).thenReturn(Map.of(key, "8,100,"));
+        when(checkpoint.getQueueSnapshotMap()).thenReturn(Map.of(key, "7,100,"));
 
         QueueOffsetManager manager = new QueueOffsetManager(checkpoint, 2);
         manager.initialize();

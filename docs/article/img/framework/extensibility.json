@@ -1,0 +1,25 @@
+{
+  "schema_version": 1, "mode": "architecture", "template_type": "architecture", "style": 1,
+  "quality_profile": "standard",
+  "width": 1280, "height": 800,
+  "title": "扩展接缝地图",
+  "subtitle": "接缝的数量 × 接缝的清晰度 = 扩展性",
+  "containers": [
+    { "id": "seams", "x": 40, "y": 110, "width": 1200, "height": 480, "label": "八个接缝（契约 · 默认实现 · 替换入口）" }
+  ],
+  "nodes": [
+    { "id": "e1", "kind": "double_rect", "x": 70, "y": 180, "width": 570, "height": 80, "label": "分发扩展 · CommitHandler", "sublabel": "ConsumeQueue · Index · Filter · Compaction · Transfer 五个", "fill": "#fff7ed", "stroke": "#ea580c", "flat": true },
+    { "id": "e2", "kind": "double_rect", "x": 650, "y": 180, "width": 570, "height": 80, "label": "刷盘策略 · FlushManager", "sublabel": "构造注入 · Default / Empty / Sync + 测试自定义", "fill": "#fff7ed", "stroke": "#ea580c", "flat": true },
+    { "id": "e3", "kind": "double_rect", "x": 70, "y": 280, "width": 570, "height": 80, "label": "存储后端 · 四族 Factory", "sublabel": "ConsumeQueue / Checkpoint / Index / Timer 各多实现", "fill": "#fff7ed", "stroke": "#ea580c", "flat": true },
+    { "id": "e4", "kind": "double_rect", "x": 650, "y": 280, "width": 570, "height": 80, "label": "锁策略 · CommitLogLock", "sublabel": "Reentrant / Spin 构造注入", "fill": "#fff7ed", "stroke": "#ea580c", "flat": true },
+    { "id": "e5", "kind": "rect", "x": 70, "y": 380, "width": 570, "height": 80, "label": "路由交换 · strategy/", "sublabel": "Direct / Fanout / Header / Topic", "fill": "#f0fdfa", "stroke": "#14b8a6", "flat": true },
+    { "id": "e6", "kind": "rect", "x": 650, "y": 380, "width": 570, "height": 80, "label": "链路追踪 · Tracer", "sublabel": "noop / open / wolf 三实现", "fill": "#f0fdfa", "stroke": "#14b8a6", "flat": true },
+    { "id": "e7", "kind": "rect", "x": 70, "y": 480, "width": 570, "height": 80, "label": "网络扩展 · RpcProcessor / Hook / Listener", "sublabel": "三节点各自的处理器集合", "fill": "#f0fdfa", "stroke": "#14b8a6", "flat": true },
+    { "id": "e8", "kind": "rect", "x": 650, "y": 480, "width": 570, "height": 80, "label": "部署形态 · Embed / Remote", "sublabel": "broker 双实现（存算分离的接口落点）", "fill": "#f0fdfa", "stroke": "#14b8a6", "flat": true },
+    { "id": "warn", "kind": "rect", "x": 70, "y": 630, "width": 1140, "height": 64, "label": "尚未打开的门", "sublabel": "ConsumeQueueFactory 固定返回 FileConsumeQueue · DecodeService / DispatchService 空壳", "fill": "#fef2f2", "stroke": "#dc2626", "flat": true }
+  ],
+  "legend_orientation": "horizontal",
+  "legend": [ ],
+  "footer": "WolfMQ 框架设计 · docs/article/framework/16 · 基线 afab80067",
+  "footer_x": 48, "footer_y": 740
+}

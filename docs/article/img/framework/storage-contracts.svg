@@ -1,0 +1,116 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 780" width="1280" height="780" data-generator="fireworks-tech-graph" data-schema-version="1" data-text-metrics="heuristic-v1" data-style-id="1" data-visual-theme="Flat Icon" data-diagram-type="architecture" data-motion-scene="" data-semantic-profile="generic" data-semantic-valid="true" data-quality-profile="standard" data-max-bends-per-edge="12" data-max-total-bends="100" data-max-route-stretch="5.0" data-max-bridged-crossings="8" data-min-node-gap="0.0" data-min-container-gutter="0.0" data-min-label-clearance="2.0" data-min-segment-length="0.0">
+  <defs>
+    <marker id="arrowA" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto">
+      <polygon points="0 0, 10 3.5, 0 7" fill="#7c3aed"/>
+    </marker>
+    <marker id="arrowB" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto">
+      <polygon points="0 0, 10 3.5, 0 7" fill="#10b981"/>
+    </marker>
+    <marker id="arrowC" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto">
+      <polygon points="0 0, 10 3.5, 0 7" fill="#2563eb"/>
+    </marker>
+    <marker id="arrowE" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto">
+      <polygon points="0 0, 10 3.5, 0 7" fill="#f97316"/>
+    </marker>
+    <marker id="arrowF" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto">
+      <polygon points="0 0, 10 3.5, 0 7" fill="#7c3aed"/>
+    </marker>
+    <marker id="arrowG" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto">
+      <polygon points="0 0, 10 3.5, 0 7" fill="#ef4444"/>
+    </marker>
+    <marker id="arrowH" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto">
+      <polygon points="0 0, 10 3.5, 0 7" fill="#6b7280"/>
+    </marker>
+    <filter id="shadowSoft" x="-20%" y="-20%" width="140%" height="160%">
+      <feDropShadow dx="0" dy="3" stdDeviation="6" flood-color="#0f172a" flood-opacity="0.12"/>
+    </filter>
+    <filter id="shadowGlass" x="-20%" y="-20%" width="140%" height="160%">
+      <feDropShadow dx="0" dy="10" stdDeviation="16" flood-color="#020617" flood-opacity="0.28"/>
+    </filter>
+    <style>
+    text { font-family: 'Helvetica Neue', Helvetica, Arial, 'PingFang SC', 'Noto Sans CJK SC', 'Microsoft YaHei', 'Microsoft JhengHei', 'SimHei', sans-serif; }
+    .title { font-size: 30px; font-weight: 700; fill: #111827; }
+    .subtitle { font-size: 14px; font-weight: 500; fill: #6b7280; }
+    .section { font-size: 13px; font-weight: 700; fill: #2563eb; letter-spacing: 1.4px; }
+    .section-sub { font-size: 12px; font-weight: 500; fill: #64748b; }
+    .node-title { font-weight: 700; fill: #111827; }
+    .node-sub { font-weight: 500; fill: #6b7280; }
+    .node-type { font-size: 12px; font-weight: 700; fill: #64748b; letter-spacing: 0.08em; }
+    .arrow-label { font-size: 12px; font-weight: 600; fill: #6b7280; }
+    .legend { font-size: 12px; font-weight: 500; fill: #6b7280; }
+    .footnote { font-size: 12px; font-weight: 500; fill: #64748b; }
+    .metric-label { font-size: 8.5px; font-weight: 700; fill: #64748b; text-transform: uppercase; }
+    .metric-value { font-size: 9.5px; font-weight: 700; fill: #111827; }
+    </style>
+  </defs>
+  <rect data-graph-role="background" width="1280.0" height="780.0" fill="#ffffff"/>
+  <text x="640.0" y="56" text-anchor="middle" class="title">四个存储契约与四类可插拔后端</text>
+  <text x="640.0" y="82" text-anchor="middle" class="subtitle">写入 · 文件 · 刷盘 · 分发各有契约；后端可替换，测试可注入</text>
+  <g id="contracts" data-graph-role="container" data-container-id="contracts" data-semantic-role="boundary" data-graph-bounds="40,110,600,610">
+  <rect data-graph-role="container" x="40.0" y="110.0" width="560.0" height="500.0" rx="16.0" fill="none" stroke="#dbe5f1" stroke-width="1.4" stroke-dasharray="6 5"/>
+  <text x="58.0" y="134.0" class="section">四个契约</text>
+    <rect id="contracts-header" data-graph-role="reserved" data-reserved-kind="container-header" x="48" y="116" width="82" height="30" fill="none" stroke="none"/>
+  </g>
+  <g id="backends" data-graph-role="container" data-container-id="backends" data-semantic-role="boundary" data-graph-bounds="680,110,1240,610">
+  <rect data-graph-role="container" x="680.0" y="110.0" width="560.0" height="500.0" rx="16.0" fill="none" stroke="#dbe5f1" stroke-width="1.4" stroke-dasharray="6 5"/>
+  <text x="698.0" y="134.0" class="section">四类可插拔后端</text>
+    <rect id="backends-header" data-graph-role="reserved" data-reserved-kind="container-header" x="688" y="116" width="121" height="30" fill="none" stroke="none"/>
+  </g>
+  <g id="node-commitlog" data-graph-role="node" data-node-id="commitlog" data-semantic-role="double_rect" data-motion-role="" data-motion-stage="" data-motion-order="" data-parent="" data-deployment-id="" data-topic-id="" data-span-id="" data-station-order="" data-status="" data-start-ms="" data-duration-ms="" data-parent-span="" data-graph-bounds="70,180,570,254">
+  <rect x="70.0" y="180.0" width="500.0" height="74.0" rx="10.0" fill="#fff7ed" stroke="#ea580c" stroke-width="2.0"/>
+  <rect x="76.0" y="186.0" width="488.0" height="62.0" rx="7.0" fill="none" stroke="#ea580c" stroke-width="1.2" opacity="0.65"/>
+  <text data-text-role="title" data-full-text="CommitLog" data-text-max-width="468.0" x="320.0" y="217.0" text-anchor="middle" class="node-title" font-size="18">CommitLog</text>
+  <text data-text-role="subtitle" data-full-text="insert · select · 水位 — 每分片一个 FileCommitLog" data-text-max-width="468.0" x="320.0" y="239.0" text-anchor="middle" class="node-sub" font-size="12">insert · select · 水位 — 每分片一个 FileCommitLog</text>
+  </g>
+  <g id="node-mappedfile" data-graph-role="node" data-node-id="mappedfile" data-semantic-role="double_rect" data-motion-role="" data-motion-stage="" data-motion-order="" data-parent="" data-deployment-id="" data-topic-id="" data-span-id="" data-station-order="" data-status="" data-start-ms="" data-duration-ms="" data-parent-span="" data-graph-bounds="70,294,570,368">
+  <rect x="70.0" y="294.0" width="500.0" height="74.0" rx="10.0" fill="#fff7ed" stroke="#ea580c" stroke-width="2.0"/>
+  <rect x="76.0" y="300.0" width="488.0" height="62.0" rx="7.0" fill="none" stroke="#ea580c" stroke-width="1.2" opacity="0.65"/>
+  <text data-text-role="title" data-full-text="MappedFile" data-text-max-width="468.0" x="320.0" y="331.0" text-anchor="middle" class="node-title" font-size="18">MappedFile</text>
+  <text data-text-role="subtitle" data-full-text="write / commit / flush 三水位 · 8 字节文件尾标记" data-text-max-width="468.0" x="320.0" y="353.0" text-anchor="middle" class="node-sub" font-size="12">write / commit / flush 三水位 · 8 字节文件尾标记</text>
+  </g>
+  <g id="node-flushmgr" data-graph-role="node" data-node-id="flushmgr" data-semantic-role="double_rect" data-motion-role="" data-motion-stage="" data-motion-order="" data-parent="" data-deployment-id="" data-topic-id="" data-span-id="" data-station-order="" data-status="" data-start-ms="" data-duration-ms="" data-parent-span="" data-graph-bounds="70,408,570,482">
+  <rect x="70.0" y="408.0" width="500.0" height="74.0" rx="10.0" fill="#fff7ed" stroke="#ea580c" stroke-width="2.0"/>
+  <rect x="76.0" y="414.0" width="488.0" height="62.0" rx="7.0" fill="none" stroke="#ea580c" stroke-width="1.2" opacity="0.65"/>
+  <text data-text-role="title" data-full-text="FlushManager（可注入）" data-text-max-width="468.0" x="320.0" y="445.0" text-anchor="middle" class="node-title" font-size="18">FlushManager（可注入）</text>
+  <text data-text-role="subtitle" data-full-text="SYNC 组提交 · ASYNC 定时 · 测试自定义" data-text-max-width="468.0" x="320.0" y="467.0" text-anchor="middle" class="node-sub" font-size="12">SYNC 组提交 · ASYNC 定时 · 测试自定义</text>
+  </g>
+  <g id="node-handler" data-graph-role="node" data-node-id="handler" data-semantic-role="double_rect" data-motion-role="" data-motion-stage="" data-motion-order="" data-parent="" data-deployment-id="" data-topic-id="" data-span-id="" data-station-order="" data-status="" data-start-ms="" data-duration-ms="" data-parent-span="" data-graph-bounds="70,522,570,596">
+  <rect x="70.0" y="522.0" width="500.0" height="74.0" rx="10.0" fill="#fff7ed" stroke="#ea580c" stroke-width="2.0"/>
+  <rect x="76.0" y="528.0" width="488.0" height="62.0" rx="7.0" fill="none" stroke="#ea580c" stroke-width="1.2" opacity="0.65"/>
+  <text data-text-role="title" data-full-text="CommitHandler（分发扩展点）" data-text-max-width="468.0" x="320.0" y="559.0" text-anchor="middle" class="node-title" font-size="18">CommitHandler（分发扩展点）</text>
+  <text data-text-role="subtitle" data-full-text="ConsumeQueue · Index · Filter · Compaction · Transfer" data-text-max-width="468.0" x="320.0" y="581.0" text-anchor="middle" class="node-sub" font-size="12">ConsumeQueue · Index · Filter · Compaction · Transfer</text>
+  </g>
+  <g id="node-cq" data-graph-role="node" data-node-id="cq" data-semantic-role="rect" data-motion-role="" data-motion-stage="" data-motion-order="" data-parent="" data-deployment-id="" data-topic-id="" data-span-id="" data-station-order="" data-status="" data-start-ms="" data-duration-ms="" data-parent-span="" data-graph-bounds="710,180,960,254">
+  <rect x="710.0" y="180.0" width="250.0" height="74.0" rx="10.0" fill="#f0fdfa" stroke="#14b8a6" stroke-width="1.8"/>
+  <text data-text-role="title" data-full-text="ConsumeQueue" data-text-max-width="226.0" x="835.0" y="217.0" text-anchor="middle" class="node-title" font-size="18">ConsumeQueue</text>
+  <text data-text-role="subtitle" data-full-text="file · rocksdb · cloud · error" data-text-max-width="226.0" x="835.0" y="239.0" text-anchor="middle" class="node-sub" font-size="12">file · rocksdb · cloud · error</text>
+  </g>
+  <g id="node-ckpt" data-graph-role="node" data-node-id="ckpt" data-semantic-role="rect" data-motion-role="" data-motion-stage="" data-motion-order="" data-parent="" data-deployment-id="" data-topic-id="" data-span-id="" data-station-order="" data-status="" data-start-ms="" data-duration-ms="" data-parent-span="" data-graph-bounds="970,180,1220,254">
+  <rect x="970.0" y="180.0" width="250.0" height="74.0" rx="10.0" fill="#f0fdfa" stroke="#14b8a6" stroke-width="1.8"/>
+  <text data-text-role="title" data-full-text="Checkpoint" data-text-max-width="226.0" x="1095.0" y="217.0" text-anchor="middle" class="node-title" font-size="18">Checkpoint</text>
+  <text data-text-role="subtitle" data-full-text="file · mmap · rocksdb · memory" data-text-max-width="226.0" x="1095.0" y="239.0" text-anchor="middle" class="node-sub" font-size="12">file · mmap · rocksdb · memory</text>
+  </g>
+  <g id="node-index" data-graph-role="node" data-node-id="index" data-semantic-role="rect" data-motion-role="" data-motion-stage="" data-motion-order="" data-parent="" data-deployment-id="" data-topic-id="" data-span-id="" data-station-order="" data-status="" data-start-ms="" data-duration-ms="" data-parent-span="" data-graph-bounds="710,294,960,368">
+  <rect x="710.0" y="294.0" width="250.0" height="74.0" rx="10.0" fill="#f0fdfa" stroke="#14b8a6" stroke-width="1.8"/>
+  <text data-text-role="title" data-full-text="Index" data-text-max-width="226.0" x="835.0" y="331.0" text-anchor="middle" class="node-title" font-size="18">Index</text>
+  <text data-text-role="subtitle" data-full-text="file · rocksdb · memory · cloud" data-text-max-width="226.0" x="835.0" y="353.0" text-anchor="middle" class="node-sub" font-size="12">file · rocksdb · memory · cloud</text>
+  </g>
+  <g id="node-timer" data-graph-role="node" data-node-id="timer" data-semantic-role="rect" data-motion-role="" data-motion-stage="" data-motion-order="" data-parent="" data-deployment-id="" data-topic-id="" data-span-id="" data-station-order="" data-status="" data-start-ms="" data-duration-ms="" data-parent-span="" data-graph-bounds="970,294,1220,368">
+  <rect x="970.0" y="294.0" width="250.0" height="74.0" rx="10.0" fill="#f0fdfa" stroke="#14b8a6" stroke-width="1.8"/>
+  <text data-text-role="title" data-full-text="Timer" data-text-max-width="226.0" x="1095.0" y="331.0" text-anchor="middle" class="node-title" font-size="18">Timer</text>
+  <text data-text-role="subtitle" data-full-text="wheel · rocksdb · blackhole" data-text-max-width="226.0" x="1095.0" y="353.0" text-anchor="middle" class="node-sub" font-size="12">wheel · rocksdb · blackhole</text>
+  </g>
+  <g id="node-status" data-graph-role="node" data-node-id="status" data-semantic-role="rect" data-motion-role="" data-motion-stage="" data-motion-order="" data-parent="" data-deployment-id="" data-topic-id="" data-span-id="" data-station-order="" data-status="" data-start-ms="" data-duration-ms="" data-parent-span="" data-graph-bounds="710,408,1220,482">
+  <rect x="710.0" y="408.0" width="510.0" height="74.0" rx="10.0" fill="#fef2f2" stroke="#dc2626" stroke-width="1.8"/>
+  <text data-text-role="title" data-full-text="尚未接线" data-text-max-width="486.0" x="965.0" y="445.0" text-anchor="middle" class="node-title" font-size="18">尚未接线</text>
+  <text data-text-role="subtitle" data-full-text="ConsumeQueueFactory 固定 FileConsumeQueue · Decode / Dispatch 空壳" data-text-max-width="486.0" x="965.0" y="467.0" text-anchor="middle" class="node-sub" font-size="12">ConsumeQueueFactory 固定 FileConsumeQueue · Decode / Dispatch 空壳</text>
+  </g>
+  <g id="node-benefit" data-graph-role="node" data-node-id="benefit" data-semantic-role="rect" data-motion-role="" data-motion-stage="" data-motion-order="" data-parent="" data-deployment-id="" data-topic-id="" data-span-id="" data-station-order="" data-status="" data-start-ms="" data-duration-ms="" data-parent-span="" data-graph-bounds="710,522,1220,596">
+  <rect x="710.0" y="522.0" width="510.0" height="74.0" rx="10.0" fill="#f9fafb" stroke="#9ca3af" stroke-width="1.8"/>
+  <text data-text-role="title" data-full-text="当下收益在测试" data-text-max-width="486.0" x="965.0" y="559.0" text-anchor="middle" class="node-title" font-size="18">当下收益在测试</text>
+  <text data-text-role="subtitle" data-full-text="FlushManager 注入 · MemoryCheckpoint — 不落盘跑核心路径" data-text-max-width="486.0" x="965.0" y="581.0" text-anchor="middle" class="node-sub" font-size="12">FlushManager 注入 · MemoryCheckpoint — 不落盘跑核心路径</text>
+  </g>
+  <g id="footer" data-graph-role="reserved" data-graph-bounds="48,688,419,704">
+  <text x="48.0" y="700.0" class="footnote">WolfMQ 框架设计 · docs/article/framework/9 · 基线 afab80067</text>
+  </g>
+</svg>

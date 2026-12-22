@@ -1,0 +1,96 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 720" width="1280" height="720" data-generator="fireworks-tech-graph" data-schema-version="1" data-text-metrics="heuristic-v1" data-style-id="1" data-visual-theme="Flat Icon" data-diagram-type="architecture" data-motion-scene="" data-semantic-profile="generic" data-semantic-valid="true" data-quality-profile="standard" data-max-bends-per-edge="12" data-max-total-bends="100" data-max-route-stretch="5.0" data-max-bridged-crossings="8" data-min-node-gap="0.0" data-min-container-gutter="0.0" data-min-label-clearance="2.0" data-min-segment-length="0.0">
+  <defs>
+    <marker id="arrowA" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto">
+      <polygon points="0 0, 10 3.5, 0 7" fill="#7c3aed"/>
+    </marker>
+    <marker id="arrowB" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto">
+      <polygon points="0 0, 10 3.5, 0 7" fill="#10b981"/>
+    </marker>
+    <marker id="arrowC" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto">
+      <polygon points="0 0, 10 3.5, 0 7" fill="#2563eb"/>
+    </marker>
+    <marker id="arrowE" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto">
+      <polygon points="0 0, 10 3.5, 0 7" fill="#f97316"/>
+    </marker>
+    <marker id="arrowF" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto">
+      <polygon points="0 0, 10 3.5, 0 7" fill="#7c3aed"/>
+    </marker>
+    <marker id="arrowG" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto">
+      <polygon points="0 0, 10 3.5, 0 7" fill="#ef4444"/>
+    </marker>
+    <marker id="arrowH" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto">
+      <polygon points="0 0, 10 3.5, 0 7" fill="#6b7280"/>
+    </marker>
+    <filter id="shadowSoft" x="-20%" y="-20%" width="140%" height="160%">
+      <feDropShadow dx="0" dy="3" stdDeviation="6" flood-color="#0f172a" flood-opacity="0.12"/>
+    </filter>
+    <filter id="shadowGlass" x="-20%" y="-20%" width="140%" height="160%">
+      <feDropShadow dx="0" dy="10" stdDeviation="16" flood-color="#020617" flood-opacity="0.28"/>
+    </filter>
+    <style>
+    text { font-family: 'Helvetica Neue', Helvetica, Arial, 'PingFang SC', 'Noto Sans CJK SC', 'Microsoft YaHei', 'Microsoft JhengHei', 'SimHei', sans-serif; }
+    .title { font-size: 30px; font-weight: 700; fill: #111827; }
+    .subtitle { font-size: 14px; font-weight: 500; fill: #6b7280; }
+    .section { font-size: 13px; font-weight: 700; fill: #2563eb; letter-spacing: 1.4px; }
+    .section-sub { font-size: 12px; font-weight: 500; fill: #64748b; }
+    .node-title { font-weight: 700; fill: #111827; }
+    .node-sub { font-weight: 500; fill: #6b7280; }
+    .node-type { font-size: 12px; font-weight: 700; fill: #64748b; letter-spacing: 0.08em; }
+    .arrow-label { font-size: 12px; font-weight: 600; fill: #6b7280; }
+    .legend { font-size: 12px; font-weight: 500; fill: #6b7280; }
+    .footnote { font-size: 12px; font-weight: 500; fill: #64748b; }
+    .metric-label { font-size: 8.5px; font-weight: 700; fill: #64748b; text-transform: uppercase; }
+    .metric-value { font-size: 9.5px; font-weight: 700; fill: #111827; }
+    </style>
+  </defs>
+  <rect data-graph-role="background" width="1280.0" height="720.0" fill="#ffffff"/>
+  <text x="640.0" y="56" text-anchor="middle" class="title">store 的四层结构与依赖方向</text>
+  <text x="640.0" y="82" text-anchor="middle" class="subtitle">包名即层次 · infra 不依赖上层 · domain→server 尚有 4 处反向</text>
+  <g id="pkg" data-graph-role="container" data-container-id="pkg" data-semantic-role="boundary" data-graph-bounds="40,110,800,580">
+  <rect data-graph-role="container" x="40.0" y="110.0" width="760.0" height="470.0" rx="16.0" fill="none" stroke="#dbe5f1" stroke-width="1.4" stroke-dasharray="6 5"/>
+  <text x="58.0" y="134.0" class="section">包结构四层</text>
+    <rect id="pkg-header" data-graph-role="reserved" data-reserved-kind="container-header" x="48" y="116" width="95" height="30" fill="none" stroke="none"/>
+  </g>
+  <path id="l1" data-graph-role="edge" data-edge-id="l1" data-source="api" data-target="domain" data-edge-kind="flow" data-topic-id="" data-flow="control" data-motion-role="" data-motion-stage="" data-motion-order="" data-protocol="" data-via="" data-critical-path-id="" data-critical-hop="" data-critical-hops="" data-critical="false" data-bends="0" data-route-stretch="1.0" data-bridges="" d="M 420,242 L 420,300" fill="none" stroke="#7c3aed" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arrowA)"/>
+  <path id="l2" data-graph-role="edge" data-edge-id="l2" data-source="domain" data-target="infra" data-edge-kind="flow" data-topic-id="" data-flow="control" data-motion-role="" data-motion-stage="" data-motion-order="" data-protocol="" data-via="" data-critical-path-id="" data-critical-hop="" data-critical-hops="" data-critical="false" data-bends="0" data-route-stretch="1.0" data-bridges="" d="M 420,362 L 420,420" fill="none" stroke="#7c3aed" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arrowA)"/>
+  <path id="l3" data-graph-role="edge" data-edge-id="l3" data-source="serverbox" data-target="domain" data-edge-kind="flow" data-topic-id="" data-flow="control" data-motion-role="" data-motion-stage="" data-motion-order="" data-protocol="" data-via="" data-critical-path-id="" data-critical-hop="" data-critical-hops="" data-critical="false" data-bends="0" data-route-stretch="1.0" data-bridges="" d="M 860,331 L 770,331" fill="none" stroke="#7c3aed" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arrowA)"/>
+  <g id="node-api" data-graph-role="node" data-node-id="api" data-semantic-role="rect" data-motion-role="" data-motion-stage="" data-motion-order="" data-parent="" data-deployment-id="" data-topic-id="" data-span-id="" data-station-order="" data-status="" data-start-ms="" data-duration-ms="" data-parent-span="" data-graph-bounds="70,180,770,242">
+  <rect x="70.0" y="180.0" width="700.0" height="62.0" rx="10.0" fill="#f0fdfa" stroke="#14b8a6" stroke-width="1.8"/>
+  <text data-text-role="title" data-full-text="api — 7 个 *Impl 门面" data-text-max-width="676.0" x="420.0" y="211.0" text-anchor="middle" class="node-title" font-size="18">api — 7 个 *Impl 门面</text>
+  <text data-text-role="subtitle" data-full-text="契约接口本身在 common" data-text-max-width="676.0" x="420.0" y="233.0" text-anchor="middle" class="node-sub" font-size="12">契约接口本身在 common</text>
+  </g>
+  <g id="node-domain" data-graph-role="node" data-node-id="domain" data-semantic-role="double_rect" data-motion-role="" data-motion-stage="" data-motion-order="" data-parent="" data-deployment-id="" data-topic-id="" data-span-id="" data-station-order="" data-status="" data-start-ms="" data-duration-ms="" data-parent-span="" data-graph-bounds="70,300,770,362">
+  <rect x="70.0" y="300.0" width="700.0" height="62.0" rx="10.0" fill="#fff7ed" stroke="#ea580c" stroke-width="2.0"/>
+  <rect x="76.0" y="306.0" width="688.0" height="50.0" rx="7.0" fill="none" stroke="#ea580c" stroke-width="1.2" opacity="0.65"/>
+  <text data-text-role="title" data-full-text="domain — 9 个子域" data-text-max-width="668.0" x="420.0" y="331.0" text-anchor="middle" class="node-title" font-size="18">domain — 9 个子域</text>
+  <text data-text-role="subtitle" data-full-text="commitlog · consumequeue · dispatcher · index · messagequeue · meta · offset · retention · timer" data-text-max-width="668.0" x="420.0" y="353.0" text-anchor="middle" class="node-sub" font-size="12">commitlog · consumequeue · dispatcher · index · messagequeue · meta · offset · retention · timer</text>
+  </g>
+  <g id="node-infra" data-graph-role="node" data-node-id="infra" data-semantic-role="rect" data-motion-role="" data-motion-stage="" data-motion-order="" data-parent="" data-deployment-id="" data-topic-id="" data-span-id="" data-station-order="" data-status="" data-start-ms="" data-duration-ms="" data-parent-span="" data-graph-bounds="70,420,770,482">
+  <rect x="70.0" y="420.0" width="700.0" height="62.0" rx="10.0" fill="#f0fdfa" stroke="#14b8a6" stroke-width="1.8"/>
+  <text data-text-role="title" data-full-text="infra — 无业务语义的基础设施" data-text-max-width="676.0" x="420.0" y="451.0" text-anchor="middle" class="node-title" font-size="18">infra — 无业务语义的基础设施</text>
+  <text data-text-role="subtitle" data-full-text="file · memory · rocksdb · cloud" data-text-max-width="676.0" x="420.0" y="473.0" text-anchor="middle" class="node-sub" font-size="12">file · memory · rocksdb · cloud</text>
+  </g>
+  <g id="node-serverbox" data-graph-role="node" data-node-id="serverbox" data-semantic-role="rect" data-motion-role="" data-motion-stage="" data-motion-order="" data-parent="" data-deployment-id="" data-topic-id="" data-span-id="" data-station-order="" data-status="" data-start-ms="" data-duration-ms="" data-parent-span="" data-graph-bounds="860,300,1240,362">
+  <rect x="860.0" y="300.0" width="380.0" height="62.0" rx="10.0" fill="#eff6ff" stroke="#2563eb" stroke-width="1.8"/>
+  <text data-text-role="title" data-full-text="server — 运维装配" data-text-max-width="356.0" x="1050.0" y="331.0" text-anchor="middle" class="node-title" font-size="18">server — 运维装配</text>
+  <text data-text-role="subtitle" data-full-text="bootstrap · rpc · ha" data-text-max-width="356.0" x="1050.0" y="353.0" text-anchor="middle" class="node-sub" font-size="12">bootstrap · rpc · ha</text>
+  </g>
+  <g id="node-reverse" data-graph-role="node" data-node-id="reverse" data-semantic-role="rect" data-motion-role="" data-motion-stage="" data-motion-order="" data-parent="" data-deployment-id="" data-topic-id="" data-span-id="" data-station-order="" data-status="" data-start-ms="" data-duration-ms="" data-parent-span="" data-graph-bounds="860,420,1240,530">
+  <rect x="860.0" y="420.0" width="380.0" height="110.0" rx="10.0" fill="#fef2f2" stroke="#dc2626" stroke-width="1.8"/>
+  <text data-text-role="title" data-full-text="反向引用 4 处（违规）" data-text-max-width="356.0" x="1050.0" y="475.0" text-anchor="middle" class="node-title" font-size="18">反向引用 4 处（违规）</text>
+  <text data-text-role="subtitle" data-full-text="MetaBootstrap · DefaultTopicService · EnqueueService · MQBootstrap 四文件" data-text-max-width="356.0" x="1050.0" y="497.0" text-anchor="middle" class="node-sub" font-size="10.5">MetaBootstrap · DefaultTopicService · EnqueueService · M…</text>
+  </g>
+  <g id="node-stat1" data-graph-role="node" data-node-id="stat1" data-semantic-role="rect" data-motion-role="" data-motion-stage="" data-motion-order="" data-parent="" data-deployment-id="" data-topic-id="" data-span-id="" data-station-order="" data-status="" data-start-ms="" data-duration-ms="" data-parent-span="" data-graph-bounds="860,180,1240,242">
+  <rect x="860.0" y="180.0" width="380.0" height="62.0" rx="10.0" fill="#f9fafb" stroke="#9ca3af" stroke-width="1.8"/>
+  <text data-text-role="title" data-full-text="infra → 上层：0 处" data-text-max-width="356.0" x="1050.0" y="211.0" text-anchor="middle" class="node-title" font-size="18">infra → 上层：0 处</text>
+  <text data-text-role="subtitle" data-full-text="最硬的一条线" data-text-max-width="356.0" x="1050.0" y="233.0" text-anchor="middle" class="node-sub" font-size="12">最硬的一条线</text>
+  </g>
+  <g id="legend" data-graph-role="legend">
+    <rect id="legend-zone" data-graph-role="reserved" data-reserved-kind="legend" x="32" y="612" width="142" height="46" rx="10" fill="none" stroke="none"/>
+    <line data-graph-role="decoration" x1="42.0" y1="626.0" x2="72.0" y2="626.0" stroke="#7c3aed" stroke-width="2.4" marker-end="url(#arrowA)"/>
+    <text data-graph-role="decoration" x="82.0" y="630.0" class="legend">合法依赖方向</text>
+  </g>
+  <g id="footer" data-graph-role="reserved" data-graph-bounds="48,668,419,684">
+  <text x="48.0" y="680.0" class="footnote">WolfMQ 框架设计 · docs/article/framework/7 · 基线 afab80067</text>
+  </g>
+</svg>

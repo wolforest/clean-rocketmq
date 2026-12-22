@@ -1,0 +1,212 @@
+{
+  "schema_version": 1,
+  "mode": "architecture",
+  "template_type": "architecture",
+  "style": 1,
+  "quality_profile": "standard",
+  "width": 1280,
+  "height": 820,
+  "title": "生命周期与组件装配",
+  "subtitle": "Lifecycle 四钩子七状态 · ComponentRegister 注册顺序即启停顺序",
+  "containers": [
+    {
+      "id": "states",
+      "x": 40,
+      "y": 110,
+      "width": 1200,
+      "height": 180,
+      "label": "Lifecycle 四个钩子（初始化 · 启动 · 清理 · 关闭）"
+    },
+    {
+      "id": "order",
+      "x": 40,
+      "y": 330,
+      "width": 1200,
+      "height": 380,
+      "label": "注册顺序 = 启动顺序（关闭逆序）"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "init",
+      "kind": "rect",
+      "x": 60,
+      "y": 178,
+      "width": 190,
+      "height": 64,
+      "label": "INITIALIZING",
+      "sublabel": "initialize()",
+      "fill": "#f9fafb",
+      "stroke": "#9ca3af",
+      "flat": true
+    },
+    {
+      "id": "starting",
+      "kind": "rect",
+      "x": 300,
+      "y": 178,
+      "width": 190,
+      "height": 64,
+      "label": "STARTING",
+      "sublabel": "start()",
+      "fill": "#f9fafb",
+      "stroke": "#9ca3af",
+      "flat": true
+    },
+    {
+      "id": "running",
+      "kind": "double_rect",
+      "x": 540,
+      "y": 178,
+      "width": 190,
+      "height": 64,
+      "label": "RUNNING",
+      "sublabel": "wolfmq 75 个实现类",
+      "fill": "#eff6ff",
+      "stroke": "#2563eb",
+      "flat": true
+    },
+    {
+      "id": "shutting",
+      "kind": "rect",
+      "x": 780,
+      "y": 178,
+      "width": 210,
+      "height": 64,
+      "label": "SHUTTING_DOWN",
+      "sublabel": "cleanup() · shutdown() 逆序",
+      "fill": "#f9fafb",
+      "stroke": "#9ca3af",
+      "flat": true
+    },
+    {
+      "id": "terminated",
+      "kind": "rect",
+      "x": 1030,
+      "y": 178,
+      "width": 180,
+      "height": 64,
+      "label": "TERMINATED",
+      "sublabel": "记录停机是否干净",
+      "fill": "#f9fafb",
+      "stroke": "#9ca3af",
+      "flat": true
+    },
+    {
+      "id": "lib",
+      "kind": "rect",
+      "x": 70,
+      "y": 396,
+      "width": 1140,
+      "height": 44,
+      "label": "lib — EventBus",
+      "fill": "#f0fdfa",
+      "stroke": "#14b8a6",
+      "flat": true
+    },
+    {
+      "id": "infra",
+      "kind": "rect",
+      "x": 70,
+      "y": 470,
+      "width": 1140,
+      "height": 44,
+      "label": "infra — NettyClient · StoreScheduler · AllocateMappedFileService · TransientPool(可选) · StoreRegister",
+      "fill": "#f0fdfa",
+      "stroke": "#14b8a6",
+      "flat": true
+    },
+    {
+      "id": "domainrow",
+      "kind": "rect",
+      "x": 70,
+      "y": 544,
+      "width": 1140,
+      "height": 44,
+      "label": "domain — Offset · Meta · CommitLog · Dispatcher · ConsumeQueue · Index · MQ · Timer",
+      "fill": "#fff7ed",
+      "stroke": "#ea580c",
+      "flat": true
+    },
+    {
+      "id": "server",
+      "kind": "rect",
+      "x": 70,
+      "y": 618,
+      "width": 1140,
+      "height": 44,
+      "label": "server — Rpc · HA（最后：对外服务的门）",
+      "fill": "#f0fdfa",
+      "stroke": "#14b8a6",
+      "flat": true
+    }
+  ],
+  "arrows": [
+    {
+      "id": "s1",
+      "source": "init",
+      "target": "starting",
+      "source_port": "right",
+      "target_port": "left",
+      "flow": "control"
+    },
+    {
+      "id": "s2",
+      "source": "starting",
+      "target": "running",
+      "source_port": "right",
+      "target_port": "left",
+      "flow": "control"
+    },
+    {
+      "id": "s3",
+      "source": "running",
+      "target": "shutting",
+      "source_port": "right",
+      "target_port": "left",
+      "flow": "control"
+    },
+    {
+      "id": "s4",
+      "source": "shutting",
+      "target": "terminated",
+      "source_port": "right",
+      "target_port": "left",
+      "flow": "control"
+    },
+    {
+      "id": "o1",
+      "source": "lib",
+      "target": "infra",
+      "source_port": "bottom",
+      "target_port": "top",
+      "flow": "control"
+    },
+    {
+      "id": "o2",
+      "source": "infra",
+      "target": "domainrow",
+      "source_port": "bottom",
+      "target_port": "top",
+      "flow": "control"
+    },
+    {
+      "id": "o3",
+      "source": "domainrow",
+      "target": "server",
+      "source_port": "bottom",
+      "target_port": "top",
+      "flow": "control"
+    }
+  ],
+  "legend_orientation": "horizontal",
+  "legend": [
+    {
+      "flow": "control",
+      "label": "顺序推进"
+    }
+  ],
+  "footer": "WolfMQ 框架设计 · docs/article/framework/4 · 基线 afab80067",
+  "footer_x": 48,
+  "footer_y": 790
+}

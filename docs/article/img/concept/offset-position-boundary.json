@@ -1,0 +1,41 @@
+{
+  "schema_version": 1, "mode": "architecture", "template_type": "architecture", "style": 1,
+  "quality_profile": "standard",
+  "width": 1280, "height": 760,
+  "title": "一条规则：position 管字节 · offset 管逻辑",
+  "subtitle": "判据只有一个 —— 值会不会被编码进消息 / checkpoint / 对外 API",
+  "containers": [
+    { "id": "store", "x": 40, "y": 120, "width": 380, "height": 400, "label": "存储层 · 字节世界" },
+    { "id": "codec", "x": 460, "y": 120, "width": 360, "height": 400, "label": "编码边界" },
+    { "id": "domain", "x": 860, "y": 120, "width": 380, "height": 400, "label": "域层 · 逻辑世界" }
+  ],
+  "nodes": [
+    { "id": "s1", "kind": "rect", "x": 70, "y": 180, "width": 320, "height": 54, "label": "select(pos, size)", "sublabel": "文件内读取", "fill": "#f9fafb", "stroke": "#9ca3af", "flat": true },
+    { "id": "s2", "kind": "rect", "x": 70, "y": 252, "width": 320, "height": 54, "label": "getMinPosition()", "sublabel": "文件队列全局字节（现 getMinOffset）", "fill": "#f9fafb", "stroke": "#9ca3af", "flat": true },
+    { "id": "s3", "kind": "rect", "x": 70, "y": 324, "width": 320, "height": 54, "label": "writePosition · flushPosition", "sublabel": "写入与刷盘的水位（字节）", "fill": "#f9fafb", "stroke": "#9ca3af", "flat": true },
+    { "id": "s4", "kind": "rect", "x": 70, "y": 396, "width": 320, "height": 54, "label": "minPosition + insertPosition", "sublabel": "本文件队列的全局字节位置", "fill": "#f0fdfa", "stroke": "#14b8a6", "flat": true },
+
+    { "id": "k1", "kind": "double_rect", "x": 490, "y": 200, "width": 300, "height": 72, "label": "encode(value, shardId)", "sublabel": "value × maxSharding + shardId", "fill": "#eff6ff", "stroke": "#2563eb", "flat": true },
+    { "id": "k2", "kind": "rect", "x": 490, "y": 330, "width": 300, "height": 60, "label": "decode(commitOffset)", "sublabel": "commitOffset ÷ maxSharding", "fill": "#f9fafb", "stroke": "#9ca3af", "flat": true },
+
+    { "id": "d1", "kind": "rect", "x": 890, "y": 180, "width": 320, "height": 54, "label": "MessageBO.commitOffset", "sublabel": "消息的域身份", "fill": "#eff6ff", "stroke": "#2563eb", "flat": true },
+    { "id": "d2", "kind": "rect", "x": 890, "y": 252, "width": 320, "height": 54, "label": "queueOffset", "sublabel": "单元下标 · 逻辑", "fill": "#eff6ff", "stroke": "#2563eb", "flat": true },
+    { "id": "d3", "kind": "rect", "x": 890, "y": 324, "width": 320, "height": 54, "label": "checkpoint · dispatchedOffset", "sublabel": "分发水位（编码值）", "fill": "#eff6ff", "stroke": "#2563eb", "flat": true },
+    { "id": "d4", "kind": "rect", "x": 890, "y": 396, "width": 320, "height": 54, "label": "消费位点 / 恢复定位", "sublabel": "对外 API 的 offset", "fill": "#eff6ff", "stroke": "#2563eb", "flat": true },
+
+    { "id": "rule", "kind": "rect", "x": 40, "y": 570, "width": 1200, "height": 84, "label": "判据：这个值会被编码进消息 / checkpoint / 对外 API 吗？", "sublabel": "会 → 叫 offset（编码前后都叫）｜ 不会 · 纯文件或内存字节游标 → 叫 position", "fill": "#f0fdfa", "stroke": "#14b8a6", "flat": true }
+  ],
+  "arrows": [
+    { "id": "e1", "source": "s4", "target": "k1", "source_port": "right", "target_port": "left", "flow": "control", "label": "字节位置" },
+    { "id": "e2", "source": "k1", "target": "d1", "source_port": "right", "target_port": "left", "flow": "control", "label": "编码" },
+    { "id": "e3", "source": "d3", "target": "k2", "source_port": "left", "target_port": "right", "flow": "dashed", "label": "取回" },
+    { "id": "e4", "source": "k2", "target": "s3", "source_port": "left", "target_port": "right", "flow": "dashed", "label": "刷盘 / 恢复" }
+  ],
+  "legend_orientation": "horizontal",
+  "legend": [
+    { "flow": "control", "label": "编码方向" },
+    { "flow": "dashed", "label": "解码方向" }
+  ],
+  "footer": "WolfMQ · docs/article/concept/offset-and-position.md · 命名约定（未实施）",
+  "footer_x": 48, "footer_y": 724
+}

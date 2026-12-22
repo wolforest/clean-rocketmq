@@ -1,0 +1,33 @@
+{
+  "schema_version": 1, "mode": "architecture", "template_type": "architecture", "style": 1,
+  "quality_profile": "standard",
+  "width": 1280, "height": 740,
+  "title": "wolfmq 的双形态：契约先行",
+  "subtitle": "同一份业务代码 · 内嵌直调或远程调用 · 部署形态是装配的选择",
+  "containers": [
+    { "id": "biz", "x": 40, "y": 110, "width": 360, "height": 400, "label": "broker 业务域（不感知形态）" }
+  ],
+  "nodes": [
+    { "id": "producer", "kind": "rect", "x": 70, "y": 180, "width": 280, "height": 60, "label": "producer", "fill": "#fff7ed", "stroke": "#ea580c", "flat": true },
+    { "id": "consumer", "kind": "rect", "x": 70, "y": 270, "width": 280, "height": 60, "label": "consumer · pop", "fill": "#fff7ed", "stroke": "#ea580c", "flat": true },
+    { "id": "tx", "kind": "rect", "x": 70, "y": 360, "width": 280, "height": 60, "label": "transaction · timer", "fill": "#fff7ed", "stroke": "#ea580c", "flat": true },
+    { "id": "bootnode", "kind": "double_rect", "x": 460, "y": 260, "width": 190, "height": 70, "label": "StoreBootstrap", "sublabel": "契约接口", "fill": "#eff6ff", "stroke": "#2563eb", "flat": true },
+    { "id": "embed", "kind": "double_rect", "x": 710, "y": 160, "width": 280, "height": 70, "label": "Embed", "sublabel": "内嵌：进程内直调 *Impl", "fill": "#eff6ff", "stroke": "#2563eb", "flat": true },
+    { "id": "remote", "kind": "double_rect", "x": 710, "y": 360, "width": 280, "height": 70, "label": "Remote", "sublabel": "远程：RPC 到 store 进程", "fill": "#eff6ff", "stroke": "#2563eb", "flat": true },
+    { "id": "storeproc", "kind": "double_rect", "x": 1050, "y": 260, "width": 190, "height": 80, "label": "store 进程", "sublabel": "独立 main · RPC · 注册", "fill": "#fff7ed", "stroke": "#ea580c", "flat": true },
+    { "id": "assembly", "kind": "rect", "x": 70, "y": 560, "width": 1140, "height": 64, "label": "三节点同一装配：Lifecycle + ComponentRegister", "sublabel": "store 独立成进程或内嵌进 broker，都是注册一份组件表的选择", "fill": "#f0fdfa", "stroke": "#14b8a6", "flat": true }
+  ],
+  "arrows": [
+    { "id": "p1", "source": "producer", "target": "bootnode", "source_port": "right", "target_port": "left", "flow": "control" },
+    { "id": "p2", "source": "consumer", "target": "bootnode", "source_port": "right", "target_port": "left", "flow": "control" },
+    { "id": "p3", "source": "tx", "target": "bootnode", "source_port": "right", "target_port": "left", "flow": "control" },
+    { "id": "p4", "source": "bootnode", "target": "embed", "source_port": "top", "target_port": "left", "flow": "control" },
+    { "id": "p5", "source": "bootnode", "target": "remote", "source_port": "bottom", "target_port": "left", "flow": "control" },
+    { "id": "p6", "source": "embed", "target": "storeproc", "source_port": "right", "target_port": "top", "flow": "control" },
+    { "id": "p7", "source": "remote", "target": "storeproc", "source_port": "right", "target_port": "bottom", "flow": "control" }
+  ],
+  "legend_orientation": "horizontal",
+  "legend": [ { "flow": "control", "label": "调用" } ],
+  "footer": "WolfMQ 框架设计 · docs/article/framework/14 · 基线 afab80067",
+  "footer_x": 48, "footer_y": 690
+}

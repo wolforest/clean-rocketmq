@@ -1,0 +1,33 @@
+{
+  "schema_version": 1, "mode": "architecture", "template_type": "architecture", "style": 1,
+  "quality_profile": "standard",
+  "width": 1280, "height": 780,
+  "title": "RPC 抽象：一个模块，三个处理器集合",
+  "subtitle": "remoting 与 gRPC 并存的过渡态 · 业务节点只注册处理器",
+  "containers": [
+    { "id": "rpcmod", "x": 40, "y": 110, "width": 1200, "height": 190, "label": "rpc 模块收编" },
+    { "id": "nodes", "x": 40, "y": 380, "width": 1200, "height": 290, "label": "三个节点各用哪套" }
+  ],
+  "nodes": [
+    { "id": "conn", "kind": "rect", "x": 70, "y": 190, "width": 280, "height": 64, "label": "连接与编解码", "sublabel": "NettyServer/Client · TLS · 空闲检测", "fill": "#f0fdfa", "stroke": "#14b8a6", "flat": true },
+    { "id": "res", "kind": "rect", "x": 370, "y": 190, "width": 280, "height": 64, "label": "资源治理", "sublabel": "信号量 · 写水位 · 线程池工厂", "fill": "#f0fdfa", "stroke": "#14b8a6", "flat": true },
+    { "id": "proto", "kind": "rect", "x": 670, "y": 190, "width": 280, "height": 64, "label": "两套协议栈", "sublabel": "remoting 线协议 + gRPC v2", "fill": "#f0fdfa", "stroke": "#14b8a6", "flat": true },
+    { "id": "ext", "kind": "double_rect", "x": 970, "y": 190, "width": 240, "height": 64, "label": "三个扩展点", "sublabel": "Processor · Hook · Listener", "fill": "#fff7ed", "stroke": "#ea580c", "flat": true },
+
+    { "id": "registry", "kind": "rect", "x": 70, "y": 440, "width": 360, "height": 70, "label": "registry", "sublabel": "自有 RPC · 完整", "fill": "#eff6ff", "stroke": "#2563eb", "flat": true },
+    { "id": "store", "kind": "rect", "x": 460, "y": 440, "width": 360, "height": 70, "label": "store", "sublabel": "自有 RPC · 4 个 processor", "fill": "#eff6ff", "stroke": "#2563eb", "flat": true },
+    { "id": "broker", "kind": "double_rect", "x": 850, "y": 440, "width": 360, "height": 70, "label": "broker", "sublabel": "gRPC 主前端 · netty 版空壳", "fill": "#eff6ff", "stroke": "#2563eb", "flat": true },
+    { "id": "ic1", "kind": "rect", "x": 850, "y": 550, "width": 110, "height": 54, "label": "全局异常", "fill": "#f9fafb", "stroke": "#9ca3af", "flat": true },
+    { "id": "ic2", "kind": "rect", "x": 975, "y": 550, "width": 110, "height": 54, "label": "上下文", "fill": "#f9fafb", "stroke": "#9ca3af", "flat": true },
+    { "id": "ic3", "kind": "rect", "x": 1100, "y": 550, "width": 110, "height": 54, "label": "头信息", "fill": "#f9fafb", "stroke": "#9ca3af", "flat": true },
+    { "id": "note", "kind": "rect", "x": 70, "y": 550, "width": 700, "height": 54, "label": "拦截器链在 rpc 模块：GlobalExceptionInterceptor → ContextInterceptor → HeaderInterceptor", "fill": "#f9fafb", "stroke": "#9ca3af", "flat": true }
+  ],
+  "arrows": [
+    { "id": "r1", "source": "ic1", "target": "ic2", "source_port": "right", "target_port": "left", "flow": "control" },
+    { "id": "r2", "source": "ic2", "target": "ic3", "source_port": "right", "target_port": "left", "flow": "control" }
+  ],
+  "legend_orientation": "horizontal",
+  "legend": [ ],
+  "footer": "WolfMQ 框架设计 · docs/article/framework/12 · 基线 afab80067",
+  "footer_x": 48, "footer_y": 720
+}

@@ -1,0 +1,36 @@
+{
+  "schema_version": 1, "mode": "architecture", "template_type": "architecture", "style": 1,
+  "quality_profile": "standard",
+  "width": 1280, "height": 780,
+  "title": "测试支撑：契约、Mock 与可注入接缝",
+  "subtitle": "测试只依赖契约 · 可测试性是设计出来的",
+  "containers": [
+    { "id": "mods", "x": 40, "y": 110, "width": 1200, "height": 180, "label": "test 七个子模块（有源码 5 · 空壳 2）" },
+    { "id": "mocks", "x": 40, "y": 340, "width": 560, "height": 300, "label": "common/testing 公共 Mock" },
+    { "id": "seams", "x": 640, "y": 340, "width": 600, "height": 300, "label": "可注入接缝与教学副本" }
+  ],
+  "nodes": [
+    { "id": "m1", "kind": "rect", "x": 70, "y": 178, "width": 155, "height": 64, "label": "api", "sublabel": "契约", "fill": "#eff6ff", "stroke": "#2563eb", "flat": true },
+    { "id": "m2", "kind": "rect", "x": 235, "y": 178, "width": 155, "height": 64, "label": "integration", "sublabel": "集成", "fill": "#eff6ff", "stroke": "#2563eb", "flat": true },
+    { "id": "m3", "kind": "double_rect", "x": 400, "y": 178, "width": 155, "height": 64, "label": "e2e", "sublabel": "13 个测试类", "fill": "#eff6ff", "stroke": "#2563eb", "flat": true },
+    { "id": "m4", "kind": "rect", "x": 565, "y": 178, "width": 155, "height": 64, "label": "performance", "sublabel": "1 个已提交", "fill": "#eff6ff", "stroke": "#2563eb", "flat": true },
+    { "id": "m5", "kind": "rect", "x": 730, "y": 178, "width": 155, "height": 64, "label": "quality", "sublabel": "度量", "fill": "#eff6ff", "stroke": "#2563eb", "flat": true },
+    { "id": "m6", "kind": "rect", "x": 895, "y": 178, "width": 155, "height": 64, "label": "stability", "sublabel": "空壳", "fill": "#f9fafb", "stroke": "#9ca3af", "flat": true },
+    { "id": "m7", "kind": "rect", "x": 1060, "y": 178, "width": 155, "height": 64, "label": "architecture", "sublabel": "空壳 · 分层守护", "fill": "#f9fafb", "stroke": "#9ca3af", "flat": true },
+
+    { "id": "k1", "kind": "rect", "x": 70, "y": 400, "width": 250, "height": 56, "label": "MessageMock", "fill": "#f0fdfa", "stroke": "#14b8a6", "flat": true },
+    { "id": "k2", "kind": "rect", "x": 330, "y": 400, "width": 250, "height": 56, "label": "QueueMock", "fill": "#f0fdfa", "stroke": "#14b8a6", "flat": true },
+    { "id": "k3", "kind": "rect", "x": 70, "y": 470, "width": 250, "height": 56, "label": "ConfigMock", "fill": "#f0fdfa", "stroke": "#14b8a6", "flat": true },
+    { "id": "k4", "kind": "rect", "x": 330, "y": 470, "width": 250, "height": 56, "label": "ConsumeQueueMock", "fill": "#f0fdfa", "stroke": "#14b8a6", "flat": true },
+    { "id": "k5", "kind": "rect", "x": 70, "y": 540, "width": 250, "height": 56, "label": "BlockMock", "sublabel": "定时轮", "fill": "#f0fdfa", "stroke": "#14b8a6", "flat": true },
+    { "id": "k6", "kind": "rect", "x": 330, "y": 540, "width": 250, "height": 56, "label": "SlotMock", "sublabel": "定时轮", "fill": "#f0fdfa", "stroke": "#14b8a6", "flat": true },
+
+    { "id": "j1", "kind": "double_rect", "x": 670, "y": 400, "width": 270, "height": 64, "label": "FlushManager 注入", "sublabel": "刷盘策略可替换", "fill": "#eff6ff", "stroke": "#2563eb", "flat": true },
+    { "id": "j2", "kind": "double_rect", "x": 950, "y": 400, "width": 270, "height": 64, "label": "MemoryCheckpoint", "sublabel": "位点不落盘", "fill": "#eff6ff", "stroke": "#2563eb", "flat": true },
+    { "id": "j3", "kind": "rect", "x": 670, "y": 510, "width": 550, "height": 88, "label": "learn 六个迷你实现", "sublabel": "hello · minimq · minikv · minirpc · miniregistry · raftkv — 教学副本即框架最小用例", "fill": "#f9fafb", "stroke": "#9ca3af", "flat": true }
+  ],
+  "legend_orientation": "horizontal",
+  "legend": [ ],
+  "footer": "WolfMQ 框架设计 · docs/article/framework/11 · 基线 afab80067",
+  "footer_x": 48, "footer_y": 700
+}

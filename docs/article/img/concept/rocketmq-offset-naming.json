@@ -1,0 +1,29 @@
+{
+  "schema_version": 1, "mode": "architecture", "template_type": "architecture", "style": 1,
+  "quality_profile": "standard",
+  "width": 1280, "height": 780,
+  "title": "RocketMQ 的命名对照：一词多义靠加词消歧",
+  "subtitle": "queueOffset 管逻辑 · commitLogOffset 管物理 · 文件内一律 position · phy 前缀兜底",
+  "containers": [
+    { "id": "logic", "x": 40, "y": 120, "width": 560, "height": 410, "label": "逻辑侧 · 单元下标" },
+    { "id": "phys", "x": 640, "y": 120, "width": 600, "height": 410, "label": "物理侧 · 字节" }
+  ],
+  "nodes": [
+    { "id": "l1", "kind": "rect", "x": 70, "y": 180, "width": 500, "height": 60, "label": "queueOffset", "sublabel": "MessageExt · 消息在队列里的第 N 个单元", "fill": "#eff6ff", "stroke": "#2563eb", "flat": true },
+    { "id": "l2", "kind": "rect", "x": 70, "y": 268, "width": 500, "height": 60, "label": "getMaxOffsetInQueue()", "sublabel": "InQueue 后缀消歧 · min / max / getOffsetInQueueByTime", "fill": "#eff6ff", "stroke": "#2563eb", "flat": true },
+    { "id": "l3", "kind": "rect", "x": 70, "y": 356, "width": 500, "height": 60, "label": "ConsumeQueue.get(offset)", "sublabel": "参数名 offset · 约定俗成是下标", "fill": "#f9fafb", "stroke": "#9ca3af", "flat": true },
+
+    { "id": "p1", "kind": "rect", "x": 670, "y": 180, "width": 540, "height": 60, "label": "wrotePosition · committedPosition · flushedPosition", "sublabel": "文件内字节位置（int）", "fill": "#f0fdfa", "stroke": "#14b8a6", "flat": true },
+    { "id": "p2", "kind": "rect", "x": 670, "y": 268, "width": 540, "height": 60, "label": "fileFromOffset", "sublabel": "文件名解析出的全局字节 · 即 wolfmq 的 minOffset", "fill": "#f0fdfa", "stroke": "#14b8a6", "flat": true },
+    { "id": "p3", "kind": "rect", "x": 670, "y": 356, "width": 540, "height": 60, "label": "commitLogOffset", "sublabel": "MessageExt · 消息上的全局字节位置", "fill": "#f0fdfa", "stroke": "#14b8a6", "flat": true },
+    { "id": "p4", "kind": "rect", "x": 670, "y": 444, "width": 540, "height": 60, "label": "maxPhysicOffset · phyOffset", "sublabel": "physic 前缀兜底 · putKey(key, phyOffset)", "fill": "#f0fdfa", "stroke": "#14b8a6", "flat": true },
+
+    { "id": "align", "kind": "rect", "x": 40, "y": 566, "width": 1200, "height": 64, "label": "WolfMQ 对照：MessagePO.commitLogOffset 已对齐 · MessageBO.commitOffset 未对齐（它是编码值）", "sublabel": "MessageBO 用短名，语义是「编码后的域身份」", "fill": "#f0fdfa", "stroke": "#14b8a6", "flat": true },
+    { "id": "sum", "kind": "rect", "x": 40, "y": 650, "width": 1200, "height": 64, "label": "RocketMQ 靠四个词加前缀消歧 · offset / position 约定把词汇收敛成两个", "sublabel": "读 RocketMQ 源码时：commitLogOffset = 消息上的 position · queueOffset = 队列 offset", "fill": "#f9fafb", "stroke": "#9ca3af", "flat": true }
+  ],
+  "arrows": [],
+  "legend_orientation": "horizontal",
+  "legend": [],
+  "footer": "WolfMQ · docs/article/concept/offset-and-position.md · 命名约定（未实施）",
+  "footer_x": 48, "footer_y": 746
+}

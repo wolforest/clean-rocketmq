@@ -1,0 +1,28 @@
+{
+  "schema_version": 1, "mode": "architecture", "template_type": "architecture", "style": 1,
+  "quality_profile": "standard",
+  "width": 1280, "height": 720,
+  "title": "可观测性六件套与 Tracer 三实现",
+  "subtitle": "接口 + Noop 默认 · common/monitor 32 个文件 · 成熟度不一",
+  "containers": [
+    { "id": "six", "x": 40, "y": 110, "width": 600, "height": 420, "label": "六个子域" },
+    { "id": "tracers", "x": 680, "y": 110, "width": 560, "height": 300, "label": "Tracer 三实现（演进中）" }
+  ],
+  "nodes": [
+    { "id": "t1", "kind": "double_rect", "x": 70, "y": 180, "width": 270, "height": 64, "label": "trace", "sublabel": "Tracer · Span · Factory", "fill": "#eff6ff", "stroke": "#2563eb", "flat": true },
+    { "id": "t2", "kind": "double_rect", "x": 350, "y": 180, "width": 270, "height": 64, "label": "metrics", "sublabel": "Recorder + Noop · 三层", "fill": "#eff6ff", "stroke": "#2563eb", "flat": true },
+    { "id": "t3", "kind": "rect", "x": 70, "y": 280, "width": 270, "height": 64, "label": "telemetry", "sublabel": "Telemetry · Factory", "fill": "#f0fdfa", "stroke": "#14b8a6", "flat": true },
+    { "id": "t4", "kind": "rect", "x": 350, "y": 280, "width": 270, "height": 64, "label": "alert", "sublabel": "告警接口", "fill": "#f0fdfa", "stroke": "#14b8a6", "flat": true },
+    { "id": "t5", "kind": "rect", "x": 70, "y": 380, "width": 270, "height": 64, "label": "logs", "sublabel": "日志桥接", "fill": "#f0fdfa", "stroke": "#14b8a6", "flat": true },
+    { "id": "t6", "kind": "rect", "x": 350, "y": 380, "width": 270, "height": 64, "label": "context", "sublabel": "跨边界上下文 · Labels", "fill": "#f0fdfa", "stroke": "#14b8a6", "flat": true },
+
+    { "id": "noopen", "kind": "rect", "x": 710, "y": 180, "width": 500, "height": 64, "label": "noop", "sublabel": "默认在场 · 埋点零成本", "fill": "#f0fdfa", "stroke": "#14b8a6", "flat": true },
+    { "id": "openp", "kind": "rect", "x": 710, "y": 260, "width": 500, "height": 64, "label": "open", "sublabel": "OTel 风格", "fill": "#eff6ff", "stroke": "#2563eb", "flat": true },
+    { "id": "wolfp", "kind": "rect", "x": 710, "y": 340, "width": 500, "height": 64, "label": "wolf", "sublabel": "自研 · FileAppender 本地导出", "fill": "#eff6ff", "stroke": "#2563eb", "flat": true },
+    { "id": "principle", "kind": "rect", "x": 70, "y": 580, "width": 1140, "height": 60, "label": "Noop 优先：接入实现零改动，关闭也零改动 — 导出协议尚未收敛，动笔前按 HEAD 复核", "fill": "#f9fafb", "stroke": "#9ca3af", "flat": true }
+  ],
+  "legend_orientation": "horizontal",
+  "legend": [ ],
+  "footer": "WolfMQ 框架设计 · docs/article/framework/18 · 基线 afab80067",
+  "footer_x": 48, "footer_y": 670
+}

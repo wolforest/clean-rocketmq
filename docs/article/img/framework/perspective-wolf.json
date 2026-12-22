@@ -1,0 +1,29 @@
+{
+  "schema_version": 1, "mode": "architecture", "template_type": "architecture", "style": 1,
+  "quality_profile": "standard",
+  "width": 1280, "height": 780,
+  "title": "wolf 的模块地图：只放每个项目都需要的",
+  "subtitle": "依赖全部汇到 common · MQ 语义一件不带",
+  "nodes": [
+    { "id": "boot", "kind": "double_rect", "x": 490, "y": 130, "width": 300, "height": 64, "label": "boot — wolf-boot-parent", "sublabel": "9 个 BOM · 版本中枢", "fill": "#fff7ed", "stroke": "#ea580c", "flat": true },
+    { "id": "common", "kind": "double_rect", "x": 470, "y": 300, "width": 340, "height": 84, "label": "common — 工具箱", "sublabel": "convention · lang · util · sm · test", "fill": "#fff7ed", "stroke": "#ea580c", "flat": true },
+    { "id": "framework", "kind": "rect", "x": 70, "y": 220, "width": 270, "height": 64, "label": "framework", "sublabel": "Spring 场景的应用骨架", "fill": "#eff6ff", "stroke": "#2563eb", "flat": true },
+    { "id": "mqclient", "kind": "rect", "x": 70, "y": 310, "width": 270, "height": 64, "label": "mqclient", "sublabel": "统一客户端 · kafka / rocketmq", "fill": "#eff6ff", "stroke": "#2563eb", "flat": true },
+    { "id": "clients", "kind": "rect", "x": 70, "y": 400, "width": 270, "height": 64, "label": "wolfid · httpclient", "sublabel": "分布式 ID · HTTP 客户端", "fill": "#eff6ff", "stroke": "#2563eb", "flat": true },
+    { "id": "starters", "kind": "rect", "x": 940, "y": 220, "width": 270, "height": 64, "label": "starter × 8", "sublabel": "pom-only 启动器", "fill": "#eff6ff", "stroke": "#2563eb", "flat": true },
+    { "id": "ddd", "kind": "rect", "x": 940, "y": 310, "width": 270, "height": 64, "label": "ddd · dts", "sublabel": "教学示例 · 占位", "fill": "#f9fafb", "stroke": "#9ca3af", "flat": true },
+    { "id": "usage", "kind": "rect", "x": 70, "y": 540, "width": 1140, "height": 70, "label": "wolfmq 使用面：263 个文件引用 common", "sublabel": "util 155 · service 95 · concurrent 59 · container 41 · ability 等 5", "fill": "#f0fdfa", "stroke": "#14b8a6", "flat": true }
+  ],
+  "arrows": [
+    { "id": "w1", "source": "boot", "target": "common", "source_port": "bottom", "target_port": "top", "flow": "control" },
+    { "id": "w2", "source": "framework", "target": "common", "source_port": "right", "target_port": "left", "flow": "control" },
+    { "id": "w3", "source": "mqclient", "target": "common", "source_port": "right", "target_port": "left", "flow": "control" },
+    { "id": "w4", "source": "clients", "target": "common", "source_port": "right", "target_port": "left", "flow": "control" },
+    { "id": "w5", "source": "starters", "target": "common", "source_port": "left", "target_port": "right", "flow": "control" },
+    { "id": "w6", "source": "ddd", "target": "common", "source_port": "left", "target_port": "right", "flow": "control" }
+  ],
+  "legend_orientation": "horizontal",
+  "legend": [ { "flow": "control", "label": "依赖汇入 common" } ],
+  "footer": "WolfMQ 框架设计 · docs/article/framework/13 · 基线 afab80067",
+  "footer_x": 48, "footer_y": 700
+}

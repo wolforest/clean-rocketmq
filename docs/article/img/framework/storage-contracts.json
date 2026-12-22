@@ -1,0 +1,28 @@
+{
+  "schema_version": 1, "mode": "architecture", "template_type": "architecture", "style": 1,
+  "quality_profile": "standard",
+  "width": 1280, "height": 780,
+  "title": "四个存储契约与四类可插拔后端",
+  "subtitle": "写入 · 文件 · 刷盘 · 分发各有契约；后端可替换，测试可注入",
+  "containers": [
+    { "id": "contracts", "x": 40, "y": 110, "width": 560, "height": 500, "label": "四个契约" },
+    { "id": "backends", "x": 680, "y": 110, "width": 560, "height": 500, "label": "四类可插拔后端" }
+  ],
+  "nodes": [
+    { "id": "commitlog", "kind": "double_rect", "x": 70, "y": 180, "width": 500, "height": 74, "label": "CommitLog", "sublabel": "insert · select · 水位 — 每分片一个 FileCommitLog", "fill": "#fff7ed", "stroke": "#ea580c", "flat": true },
+    { "id": "mappedfile", "kind": "double_rect", "x": 70, "y": 294, "width": 500, "height": 74, "label": "MappedFile", "sublabel": "write / commit / flush 三水位 · 8 字节文件尾标记", "fill": "#fff7ed", "stroke": "#ea580c", "flat": true },
+    { "id": "flushmgr", "kind": "double_rect", "x": 70, "y": 408, "width": 500, "height": 74, "label": "FlushManager（可注入）", "sublabel": "SYNC 组提交 · ASYNC 定时 · 测试自定义", "fill": "#fff7ed", "stroke": "#ea580c", "flat": true },
+    { "id": "handler", "kind": "double_rect", "x": 70, "y": 522, "width": 500, "height": 74, "label": "CommitHandler（分发扩展点）", "sublabel": "ConsumeQueue · Index · Filter · Compaction · Transfer", "fill": "#fff7ed", "stroke": "#ea580c", "flat": true },
+
+    { "id": "cq", "kind": "rect", "x": 710, "y": 180, "width": 250, "height": 74, "label": "ConsumeQueue", "sublabel": "file · rocksdb · cloud · error", "fill": "#f0fdfa", "stroke": "#14b8a6", "flat": true },
+    { "id": "ckpt", "kind": "rect", "x": 970, "y": 180, "width": 250, "height": 74, "label": "Checkpoint", "sublabel": "file · mmap · rocksdb · memory", "fill": "#f0fdfa", "stroke": "#14b8a6", "flat": true },
+    { "id": "index", "kind": "rect", "x": 710, "y": 294, "width": 250, "height": 74, "label": "Index", "sublabel": "file · rocksdb · memory · cloud", "fill": "#f0fdfa", "stroke": "#14b8a6", "flat": true },
+    { "id": "timer", "kind": "rect", "x": 970, "y": 294, "width": 250, "height": 74, "label": "Timer", "sublabel": "wheel · rocksdb · blackhole", "fill": "#f0fdfa", "stroke": "#14b8a6", "flat": true },
+    { "id": "status", "kind": "rect", "x": 710, "y": 408, "width": 510, "height": 74, "label": "尚未接线", "sublabel": "ConsumeQueueFactory 固定 FileConsumeQueue · Decode / Dispatch 空壳", "fill": "#fef2f2", "stroke": "#dc2626", "flat": true },
+    { "id": "benefit", "kind": "rect", "x": 710, "y": 522, "width": 510, "height": 74, "label": "当下收益在测试", "sublabel": "FlushManager 注入 · MemoryCheckpoint — 不落盘跑核心路径", "fill": "#f9fafb", "stroke": "#9ca3af", "flat": true }
+  ],
+  "legend_orientation": "horizontal",
+  "legend": [ ],
+  "footer": "WolfMQ 框架设计 · docs/article/framework/9 · 基线 afab80067",
+  "footer_x": 48, "footer_y": 700
+}

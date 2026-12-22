@@ -1,0 +1,222 @@
+{
+  "schema_version": 1,
+  "mode": "architecture",
+  "template_type": "architecture",
+  "style": 1,
+  "quality_profile": "standard",
+  "width": 1280,
+  "height": 780,
+  "title": "WolfMQ 模块依赖",
+  "subtitle": "一个微框架 · 一个共享内核 · 三个节点（箭头指向被依赖者）",
+  "nodes": [
+    {
+      "id": "distribution",
+      "kind": "rect",
+      "x": 540,
+      "y": 120,
+      "width": 220,
+      "height": 58,
+      "label": "distribution",
+      "sublabel": "打包 bin + conf",
+      "fill": "#f0fdfa",
+      "stroke": "#14b8a6",
+      "flat": true
+    },
+    {
+      "id": "broker",
+      "kind": "double_rect",
+      "x": 340,
+      "y": 232,
+      "width": 200,
+      "height": 58,
+      "label": "broker",
+      "sublabel": "业务层 · gRPC 前端",
+      "fill": "#eff6ff",
+      "stroke": "#2563eb",
+      "flat": true
+    },
+    {
+      "id": "registry",
+      "kind": "rect",
+      "x": 860,
+      "y": 232,
+      "width": 200,
+      "height": 58,
+      "label": "registry",
+      "sublabel": "注册中心 · 无状态",
+      "fill": "#eff6ff",
+      "stroke": "#2563eb",
+      "flat": true
+    },
+    {
+      "id": "store",
+      "kind": "double_rect",
+      "x": 340,
+      "y": 344,
+      "width": 200,
+      "height": 58,
+      "label": "store",
+      "sublabel": "存储引擎 · 可独立进程",
+      "fill": "#eff6ff",
+      "stroke": "#2563eb",
+      "flat": true
+    },
+    {
+      "id": "rpc",
+      "kind": "rect",
+      "x": 660,
+      "y": 344,
+      "width": 180,
+      "height": 58,
+      "label": "rpc",
+      "sublabel": "remoting + gRPC",
+      "fill": "#eff6ff",
+      "stroke": "#2563eb",
+      "flat": true
+    },
+    {
+      "id": "common",
+      "kind": "rect",
+      "x": 520,
+      "y": 456,
+      "width": 240,
+      "height": 58,
+      "label": "common",
+      "sublabel": "共享内核 · 契约在这里",
+      "fill": "#fff7ed",
+      "stroke": "#ea580c",
+      "flat": true
+    },
+    {
+      "id": "wolf",
+      "kind": "rect",
+      "x": 520,
+      "y": 568,
+      "width": 240,
+      "height": 58,
+      "label": "wolf-common",
+      "sublabel": "外部微框架 · cn.coderule 0.1.1",
+      "fill": "#f9fafb",
+      "stroke": "#9ca3af",
+      "flat": true
+    },
+    {
+      "id": "test",
+      "kind": "rect",
+      "x": 140,
+      "y": 568,
+      "width": 180,
+      "height": 58,
+      "label": "test",
+      "sublabel": "7 个测试子模块",
+      "fill": "#f9fafb",
+      "stroke": "#9ca3af",
+      "flat": true
+    },
+    {
+      "id": "learn",
+      "kind": "rect",
+      "x": 960,
+      "y": 568,
+      "width": 180,
+      "height": 58,
+      "label": "learn",
+      "sublabel": "6 个教学副本",
+      "fill": "#f9fafb",
+      "stroke": "#9ca3af",
+      "flat": true
+    }
+  ],
+  "arrows": [
+    {
+      "id": "dist-broker",
+      "source": "distribution",
+      "target": "broker",
+      "source_port": "bottom",
+      "target_port": "top",
+      "flow": "control"
+    },
+    {
+      "id": "dist-registry",
+      "source": "distribution",
+      "target": "registry",
+      "source_port": "bottom",
+      "target_port": "top",
+      "flow": "control"
+    },
+    {
+      "id": "broker-store",
+      "source": "broker",
+      "target": "store",
+      "source_port": "bottom",
+      "target_port": "top",
+      "flow": "control"
+    },
+    {
+      "id": "broker-rpc",
+      "source": "broker",
+      "target": "rpc",
+      "source_port": "bottom",
+      "target_port": "top",
+      "flow": "control"
+    },
+    {
+      "id": "registry-rpc",
+      "source": "registry",
+      "target": "rpc",
+      "source_port": "left",
+      "target_port": "top",
+      "flow": "control"
+    },
+    {
+      "id": "registry-common",
+      "source": "registry",
+      "target": "common",
+      "source_port": "bottom",
+      "target_port": "right",
+      "flow": "control"
+    },
+    {
+      "id": "store-rpc",
+      "source": "store",
+      "target": "rpc",
+      "source_port": "right",
+      "target_port": "left",
+      "flow": "control"
+    },
+    {
+      "id": "store-common",
+      "source": "store",
+      "target": "common",
+      "source_port": "bottom",
+      "target_port": "top",
+      "flow": "control"
+    },
+    {
+      "id": "rpc-common",
+      "source": "rpc",
+      "target": "common",
+      "source_port": "bottom",
+      "target_port": "top",
+      "flow": "control"
+    },
+    {
+      "id": "common-wolf",
+      "source": "common",
+      "target": "wolf",
+      "source_port": "bottom",
+      "target_port": "top",
+      "flow": "control"
+    }
+  ],
+  "legend_orientation": "horizontal",
+  "legend": [
+    {
+      "flow": "control",
+      "label": "模块依赖"
+    }
+  ],
+  "footer": "WolfMQ 框架全景 · docs/article/framework/3 · 基线 afab80067",
+  "footer_x": 48,
+  "footer_y": 752
+}

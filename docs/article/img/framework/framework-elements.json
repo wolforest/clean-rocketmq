@@ -1,0 +1,210 @@
+{
+  "schema_version": 1,
+  "mode": "architecture",
+  "template_type": "architecture",
+  "style": 1,
+  "quality_profile": "standard",
+  "width": 1280,
+  "height": 780,
+  "title": "消息队列的框架要素",
+  "subtitle": "框架 = 业务代码之下、让它保持简洁可维护的那一层",
+  "containers": [
+    {
+      "id": "line",
+      "x": 40,
+      "y": 110,
+      "width": 1200,
+      "height": 160,
+      "label": "四个项目，一条线"
+    },
+    {
+      "id": "elements",
+      "x": 40,
+      "y": 310,
+      "width": 1200,
+      "height": 340,
+      "label": "框架要素（对齐书目录）"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "comment",
+      "kind": "rect",
+      "x": 70,
+      "y": 168,
+      "width": 250,
+      "height": 64,
+      "label": "rocketmq-comment",
+      "sublabel": "读懂 · 注释版",
+      "fill": "#f9fafb",
+      "stroke": "#9ca3af",
+      "flat": true
+    },
+    {
+      "id": "rwolf",
+      "kind": "rect",
+      "x": 370,
+      "y": 168,
+      "width": 250,
+      "height": 64,
+      "label": "rocketmq-wolf",
+      "sublabel": "重构 · 四层结构",
+      "fill": "#f9fafb",
+      "stroke": "#9ca3af",
+      "flat": true
+    },
+    {
+      "id": "wolff",
+      "kind": "rect",
+      "x": 670,
+      "y": 168,
+      "width": 250,
+      "height": 64,
+      "label": "wolf",
+      "sublabel": "沉淀 · 微框架",
+      "fill": "#f9fafb",
+      "stroke": "#9ca3af",
+      "flat": true
+    },
+    {
+      "id": "wolfmq",
+      "kind": "double_rect",
+      "x": 970,
+      "y": 168,
+      "width": 250,
+      "height": 64,
+      "label": "wolfmq",
+      "sublabel": "重写 · Clean-RocketMQ",
+      "fill": "#eff6ff",
+      "stroke": "#2563eb",
+      "flat": true
+    },
+    {
+      "id": "deps",
+      "kind": "rect",
+      "x": 70,
+      "y": 368,
+      "width": 260,
+      "height": 70,
+      "label": "版本与依赖管理",
+      "sublabel": "BOM 链 · 模块 pom 零版本号",
+      "fill": "#f0fdfa",
+      "stroke": "#14b8a6",
+      "flat": true
+    },
+    {
+      "id": "utils",
+      "kind": "rect",
+      "x": 360,
+      "y": 368,
+      "width": 260,
+      "height": 70,
+      "label": "utils",
+      "sublabel": "能力接口 · 正交小类",
+      "fill": "#f0fdfa",
+      "stroke": "#14b8a6",
+      "flat": true
+    },
+    {
+      "id": "domain",
+      "kind": "rect",
+      "x": 650,
+      "y": 368,
+      "width": 260,
+      "height": 70,
+      "label": "领域层抽象",
+      "sublabel": "领域对象 · DTO · 异常 · 服务接口",
+      "fill": "#f0fdfa",
+      "stroke": "#14b8a6",
+      "flat": true
+    },
+    {
+      "id": "rules",
+      "kind": "rect",
+      "x": 940,
+      "y": 368,
+      "width": 260,
+      "height": 70,
+      "label": "代码规则约束",
+      "sublabel": "命名约定 · 分层约定",
+      "fill": "#f0fdfa",
+      "stroke": "#14b8a6",
+      "flat": true
+    },
+    {
+      "id": "test",
+      "kind": "rect",
+      "x": 205,
+      "y": 498,
+      "width": 260,
+      "height": 70,
+      "label": "测试支撑",
+      "sublabel": "Mock · 可注入接缝 · 分层测试",
+      "fill": "#f0fdfa",
+      "stroke": "#14b8a6",
+      "flat": true
+    },
+    {
+      "id": "rpc",
+      "kind": "rect",
+      "x": 495,
+      "y": 498,
+      "width": 260,
+      "height": 70,
+      "label": "RPC 抽象",
+      "sublabel": "处理器 · 钩子 · 协议栈",
+      "fill": "#f0fdfa",
+      "stroke": "#14b8a6",
+      "flat": true
+    },
+    {
+      "id": "lifecycle",
+      "kind": "double_rect",
+      "x": 785,
+      "y": 498,
+      "width": 260,
+      "height": 70,
+      "label": "生命周期与装配",
+      "sublabel": "第一要素 · 注册顺序即启停顺序",
+      "fill": "#fff7ed",
+      "stroke": "#ea580c",
+      "flat": true
+    }
+  ],
+  "arrows": [
+    {
+      "id": "a1",
+      "source": "comment",
+      "target": "rwolf",
+      "source_port": "right",
+      "target_port": "left",
+      "flow": "control"
+    },
+    {
+      "id": "a2",
+      "source": "rwolf",
+      "target": "wolff",
+      "source_port": "right",
+      "target_port": "left",
+      "flow": "control"
+    },
+    {
+      "id": "a3",
+      "source": "wolff",
+      "target": "wolfmq",
+      "source_port": "right",
+      "target_port": "left",
+      "flow": "control"
+    }
+  ],
+  "legend_orientation": "horizontal",
+  "legend": [
+    {
+      "flow": "control",
+      "label": "演进方向"
+    }
+  ],
+  "footer": "WolfMQ 框架设计 · docs/article/framework/1 · 基线 afab80067",
+  "footer_x": 48,
+  "footer_y": 752
+}

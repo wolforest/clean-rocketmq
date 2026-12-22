@@ -1,0 +1,33 @@
+{
+  "schema_version": 1, "mode": "architecture", "template_type": "architecture", "style": 1,
+  "quality_profile": "standard",
+  "width": 1280, "height": 780,
+  "title": "领域对象与服务接口的三层链",
+  "subtitle": "契约在 common · store 实现门面 · broker 侧 Embed / Remote 双形态",
+  "containers": [
+    { "id": "objects", "x": 40, "y": 110, "width": 1200, "height": 160, "label": "领域对象（通用语言）" },
+    { "id": "chain", "x": 40, "y": 320, "width": 1200, "height": 300, "label": "服务接口三层链（以 topic 为例）" }
+  ],
+  "nodes": [
+    { "id": "msg3", "kind": "rect", "x": 70, "y": 170, "width": 380, "height": 60, "label": "Message · MessageBO · MessagePO", "sublabel": "一个消息的三种身份", "fill": "#fff7ed", "stroke": "#ea580c", "flat": true },
+    { "id": "queueunit", "kind": "rect", "x": 470, "y": 170, "width": 360, "height": 60, "label": "QueueUnit", "sublabel": "ConsumeQueue 定长单元", "fill": "#fff7ed", "stroke": "#ea580c", "flat": true },
+    { "id": "event", "kind": "rect", "x": 850, "y": 170, "width": 360, "height": 60, "label": "CommitEvent", "sublabel": "分发给 handler 的事件", "fill": "#fff7ed", "stroke": "#ea580c", "flat": true },
+
+    { "id": "contract", "kind": "rect", "x": 70, "y": 390, "width": 240, "height": 70, "label": "common 契约", "sublabel": "11 个 *Store 接口", "fill": "#f0fdfa", "stroke": "#14b8a6", "flat": true },
+    { "id": "impl", "kind": "rect", "x": 380, "y": 390, "width": 240, "height": 70, "label": "store/api 实现", "sublabel": "7 个 *Impl", "fill": "#eff6ff", "stroke": "#2563eb", "flat": true },
+    { "id": "brokerside", "kind": "rect", "x": 690, "y": 390, "width": 240, "height": 70, "label": "broker 侧接口", "sublabel": "6 个 *Store", "fill": "#eff6ff", "stroke": "#2563eb", "flat": true },
+    { "id": "embed", "kind": "double_rect", "x": 980, "y": 350, "width": 230, "height": 62, "label": "Embed", "sublabel": "内嵌：进程内直调", "fill": "#eff6ff", "stroke": "#2563eb", "flat": true },
+    { "id": "remote", "kind": "double_rect", "x": 980, "y": 460, "width": 230, "height": 62, "label": "Remote", "sublabel": "远程：RPC 到 store 进程", "fill": "#eff6ff", "stroke": "#2563eb", "flat": true },
+    { "id": "exception", "kind": "rect", "x": 70, "y": 530, "width": 1140, "height": 56, "label": "异常约定：InsertStatus 状态先行（END_OF_FILE · MESSAGE_ILLEGAL）· BusinessException / SystemException / StartupException", "fill": "#f9fafb", "stroke": "#9ca3af", "flat": true }
+  ],
+  "arrows": [
+    { "id": "c1", "source": "contract", "target": "impl", "source_port": "right", "target_port": "left", "flow": "control" },
+    { "id": "c2", "source": "impl", "target": "brokerside", "source_port": "right", "target_port": "left", "flow": "control" },
+    { "id": "c3", "source": "brokerside", "target": "embed", "source_port": "right", "target_port": "left", "flow": "control" },
+    { "id": "c4", "source": "brokerside", "target": "remote", "source_port": "bottom", "target_port": "left", "flow": "control" }
+  ],
+  "legend_orientation": "horizontal",
+  "legend": [ { "flow": "control", "label": "调用方向" } ],
+  "footer": "WolfMQ 框架设计 · docs/article/framework/8 · 基线 afab80067",
+  "footer_x": 48, "footer_y": 740
+}

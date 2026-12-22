@@ -1,0 +1,93 @@
+{
+  "schema_version": 1,
+  "mode": "architecture",
+  "template_type": "architecture",
+  "style": 1,
+  "quality_profile": "standard",
+  "width": 1280,
+  "height": 720,
+  "title": "三层基准：性能选型的数据闭环",
+  "subtitle": "微基准 → 引擎基准 → 集群负载 · 每份基准配归档",
+  "containers": [
+    {
+      "id": "layers",
+      "x": 40,
+      "y": 110,
+      "width": 1200,
+      "height": 260,
+      "label": "三层基准"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "jmh",
+      "kind": "double_rect",
+      "x": 70,
+      "y": 180,
+      "width": 370,
+      "height": 130,
+      "label": "JMH 微基准 · 11 个类",
+      "sublabel": "锁 · 计数器 · 并发 Map · 队列 · Buffer · mmap（1 提交 · 10 工作区）",
+      "fill": "#fff7ed",
+      "stroke": "#ea580c",
+      "flat": true
+    },
+    {
+      "id": "engine",
+      "kind": "double_rect",
+      "x": 455,
+      "y": 180,
+      "width": 370,
+      "height": 130,
+      "label": "store 内基准 · 2 个（已提交）",
+      "sublabel": "InsertBenchmark · CommitLogManagerBenchmark",
+      "fill": "#eff6ff",
+      "stroke": "#2563eb",
+      "flat": true
+    },
+    {
+      "id": "e2e",
+      "kind": "double_rect",
+      "x": 840,
+      "y": 180,
+      "width": 370,
+      "height": 130,
+      "label": "e2e 负载工具",
+      "sublabel": "BenchmarkSuit 对真实集群 · 报告归档",
+      "fill": "#eff6ff",
+      "stroke": "#2563eb",
+      "flat": true
+    },
+    {
+      "id": "archive",
+      "kind": "rect",
+      "x": 70,
+      "y": 430,
+      "width": 1140,
+      "height": 64,
+      "label": "归档习惯：每份基准配同名 .md",
+      "sublabel": "数据带测试条件（线程数 · 临界区长度 · 机器状态）一起留 — 数字脱离条件就是误导",
+      "fill": "#f0fdfa",
+      "stroke": "#14b8a6",
+      "flat": true
+    },
+    {
+      "id": "loop",
+      "kind": "rect",
+      "x": 70,
+      "y": 520,
+      "width": 1140,
+      "height": 64,
+      "label": "闭环案例：CommitLogLockBenchmark 参数化 → FileCommitLog.insert 默认 reentrant",
+      "sublabel": "选型由基准说话，不由直觉说话",
+      "fill": "#f9fafb",
+      "stroke": "#9ca3af",
+      "flat": true
+    }
+  ],
+  "legend_orientation": "horizontal",
+  "legend": [],
+  "footer": "WolfMQ 框架设计 · docs/article/framework/19 · 基线 afab80067",
+  "footer_x": 48,
+  "footer_y": 630
+}

@@ -1,0 +1,105 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 780" width="1280" height="780" data-generator="fireworks-tech-graph" data-schema-version="1" data-text-metrics="heuristic-v1" data-style-id="1" data-visual-theme="Flat Icon" data-diagram-type="architecture" data-motion-scene="" data-semantic-profile="generic" data-semantic-valid="true" data-quality-profile="standard" data-max-bends-per-edge="12" data-max-total-bends="100" data-max-route-stretch="5.0" data-max-bridged-crossings="8" data-min-node-gap="0.0" data-min-container-gutter="0.0" data-min-label-clearance="2.0" data-min-segment-length="0.0">
+  <defs>
+    <marker id="arrowA" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto">
+      <polygon points="0 0, 10 3.5, 0 7" fill="#7c3aed"/>
+    </marker>
+    <marker id="arrowB" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto">
+      <polygon points="0 0, 10 3.5, 0 7" fill="#10b981"/>
+    </marker>
+    <marker id="arrowC" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto">
+      <polygon points="0 0, 10 3.5, 0 7" fill="#2563eb"/>
+    </marker>
+    <marker id="arrowE" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto">
+      <polygon points="0 0, 10 3.5, 0 7" fill="#f97316"/>
+    </marker>
+    <marker id="arrowF" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto">
+      <polygon points="0 0, 10 3.5, 0 7" fill="#7c3aed"/>
+    </marker>
+    <marker id="arrowG" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto">
+      <polygon points="0 0, 10 3.5, 0 7" fill="#ef4444"/>
+    </marker>
+    <marker id="arrowH" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto">
+      <polygon points="0 0, 10 3.5, 0 7" fill="#6b7280"/>
+    </marker>
+    <filter id="shadowSoft" x="-20%" y="-20%" width="140%" height="160%">
+      <feDropShadow dx="0" dy="3" stdDeviation="6" flood-color="#0f172a" flood-opacity="0.12"/>
+    </filter>
+    <filter id="shadowGlass" x="-20%" y="-20%" width="140%" height="160%">
+      <feDropShadow dx="0" dy="10" stdDeviation="16" flood-color="#020617" flood-opacity="0.28"/>
+    </filter>
+    <style>
+    text { font-family: 'Helvetica Neue', Helvetica, Arial, 'PingFang SC', 'Noto Sans CJK SC', 'Microsoft YaHei', 'Microsoft JhengHei', 'SimHei', sans-serif; }
+    .title { font-size: 30px; font-weight: 700; fill: #111827; }
+    .subtitle { font-size: 14px; font-weight: 500; fill: #6b7280; }
+    .section { font-size: 13px; font-weight: 700; fill: #2563eb; letter-spacing: 1.4px; }
+    .section-sub { font-size: 12px; font-weight: 500; fill: #64748b; }
+    .node-title { font-weight: 700; fill: #111827; }
+    .node-sub { font-weight: 500; fill: #6b7280; }
+    .node-type { font-size: 12px; font-weight: 700; fill: #64748b; letter-spacing: 0.08em; }
+    .arrow-label { font-size: 12px; font-weight: 600; fill: #6b7280; }
+    .legend { font-size: 12px; font-weight: 500; fill: #6b7280; }
+    .footnote { font-size: 12px; font-weight: 500; fill: #64748b; }
+    .metric-label { font-size: 8.5px; font-weight: 700; fill: #64748b; text-transform: uppercase; }
+    .metric-value { font-size: 9.5px; font-weight: 700; fill: #111827; }
+    </style>
+  </defs>
+  <rect data-graph-role="background" width="1280.0" height="780.0" fill="#ffffff"/>
+  <text x="640.0" y="56" text-anchor="middle" class="title">wolf 的模块地图：只放每个项目都需要的</text>
+  <text x="640.0" y="82" text-anchor="middle" class="subtitle">依赖全部汇到 common · MQ 语义一件不带</text>
+  <path id="w1" data-graph-role="edge" data-edge-id="w1" data-source="boot" data-target="common" data-edge-kind="flow" data-topic-id="" data-flow="control" data-motion-role="" data-motion-stage="" data-motion-order="" data-protocol="" data-via="" data-critical-path-id="" data-critical-hop="" data-critical-hops="" data-critical="false" data-bends="0" data-route-stretch="1.0" data-bridges="" d="M 640,194 L 640,300" fill="none" stroke="#7c3aed" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arrowA)"/>
+  <path id="w2" data-graph-role="edge" data-edge-id="w2" data-source="framework" data-target="common" data-edge-kind="flow" data-topic-id="" data-flow="control" data-motion-role="" data-motion-stage="" data-motion-order="" data-protocol="" data-via="" data-critical-path-id="" data-critical-hop="" data-critical-hops="" data-critical="false" data-bends="2" data-route-stretch="1.0" data-bridges="" d="M 340,252 L 364,252 L 364,324 L 470,324" fill="none" stroke="#7c3aed" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arrowA)"/>
+  <path id="w3" data-graph-role="edge" data-edge-id="w3" data-source="mqclient" data-target="common" data-edge-kind="flow" data-topic-id="" data-flow="control" data-motion-role="" data-motion-stage="" data-motion-order="" data-protocol="" data-via="" data-critical-path-id="" data-critical-hop="" data-critical-hops="" data-critical="false" data-bends="0" data-route-stretch="1.0" data-bridges="" d="M 340,342 L 470,342" fill="none" stroke="#7c3aed" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arrowA)"/>
+  <path id="w4" data-graph-role="edge" data-edge-id="w4" data-source="clients" data-target="common" data-edge-kind="flow" data-topic-id="" data-flow="control" data-motion-role="" data-motion-stage="" data-motion-order="" data-protocol="" data-via="" data-critical-path-id="" data-critical-hop="" data-critical-hops="" data-critical="false" data-bends="2" data-route-stretch="1.0" data-bridges="" d="M 340,432 L 364,432 L 364,360 L 470,360" fill="none" stroke="#7c3aed" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arrowA)"/>
+  <path id="w5" data-graph-role="edge" data-edge-id="w5" data-source="starters" data-target="common" data-edge-kind="flow" data-topic-id="" data-flow="control" data-motion-role="" data-motion-stage="" data-motion-order="" data-protocol="" data-via="" data-critical-path-id="" data-critical-hop="" data-critical-hops="" data-critical="false" data-bends="1" data-route-stretch="1.0" data-bridges="" d="M 940,252 L 810,252 L 810,333 L 810,333" fill="none" stroke="#7c3aed" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arrowA)"/>
+  <path id="w6" data-graph-role="edge" data-edge-id="w6" data-source="ddd" data-target="common" data-edge-kind="flow" data-topic-id="" data-flow="control" data-motion-role="" data-motion-stage="" data-motion-order="" data-protocol="" data-via="" data-critical-path-id="" data-critical-hop="" data-critical-hops="" data-critical="false" data-bends="1" data-route-stretch="1.0" data-bridges="" d="M 940,342 L 810,342 L 810,351 L 810,351" fill="none" stroke="#7c3aed" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arrowA)"/>
+  <g id="node-boot" data-graph-role="node" data-node-id="boot" data-semantic-role="double_rect" data-motion-role="" data-motion-stage="" data-motion-order="" data-parent="" data-deployment-id="" data-topic-id="" data-span-id="" data-station-order="" data-status="" data-start-ms="" data-duration-ms="" data-parent-span="" data-graph-bounds="490,130,790,194">
+  <rect x="490.0" y="130.0" width="300.0" height="64.0" rx="10.0" fill="#fff7ed" stroke="#ea580c" stroke-width="2.0"/>
+  <rect x="496.0" y="136.0" width="288.0" height="52.0" rx="7.0" fill="none" stroke="#ea580c" stroke-width="1.2" opacity="0.65"/>
+  <text data-text-role="title" data-full-text="boot — wolf-boot-parent" data-text-max-width="268.0" x="640.0" y="162.0" text-anchor="middle" class="node-title" font-size="18">boot — wolf-boot-parent</text>
+  <text data-text-role="subtitle" data-full-text="9 个 BOM · 版本中枢" data-text-max-width="268.0" x="640.0" y="184.0" text-anchor="middle" class="node-sub" font-size="12">9 个 BOM · 版本中枢</text>
+  </g>
+  <g id="node-common" data-graph-role="node" data-node-id="common" data-semantic-role="double_rect" data-motion-role="" data-motion-stage="" data-motion-order="" data-parent="" data-deployment-id="" data-topic-id="" data-span-id="" data-station-order="" data-status="" data-start-ms="" data-duration-ms="" data-parent-span="" data-graph-bounds="470,300,810,384">
+  <rect x="470.0" y="300.0" width="340.0" height="84.0" rx="10.0" fill="#fff7ed" stroke="#ea580c" stroke-width="2.0"/>
+  <rect x="476.0" y="306.0" width="328.0" height="72.0" rx="7.0" fill="none" stroke="#ea580c" stroke-width="1.2" opacity="0.65"/>
+  <text data-text-role="title" data-full-text="common — 工具箱" data-text-max-width="308.0" x="640.0" y="342.0" text-anchor="middle" class="node-title" font-size="18">common — 工具箱</text>
+  <text data-text-role="subtitle" data-full-text="convention · lang · util · sm · test" data-text-max-width="308.0" x="640.0" y="364.0" text-anchor="middle" class="node-sub" font-size="12">convention · lang · util · sm · test</text>
+  </g>
+  <g id="node-framework" data-graph-role="node" data-node-id="framework" data-semantic-role="rect" data-motion-role="" data-motion-stage="" data-motion-order="" data-parent="" data-deployment-id="" data-topic-id="" data-span-id="" data-station-order="" data-status="" data-start-ms="" data-duration-ms="" data-parent-span="" data-graph-bounds="70,220,340,284">
+  <rect x="70.0" y="220.0" width="270.0" height="64.0" rx="10.0" fill="#eff6ff" stroke="#2563eb" stroke-width="1.8"/>
+  <text data-text-role="title" data-full-text="framework" data-text-max-width="246.0" x="205.0" y="252.0" text-anchor="middle" class="node-title" font-size="18">framework</text>
+  <text data-text-role="subtitle" data-full-text="Spring 场景的应用骨架" data-text-max-width="246.0" x="205.0" y="274.0" text-anchor="middle" class="node-sub" font-size="12">Spring 场景的应用骨架</text>
+  </g>
+  <g id="node-mqclient" data-graph-role="node" data-node-id="mqclient" data-semantic-role="rect" data-motion-role="" data-motion-stage="" data-motion-order="" data-parent="" data-deployment-id="" data-topic-id="" data-span-id="" data-station-order="" data-status="" data-start-ms="" data-duration-ms="" data-parent-span="" data-graph-bounds="70,310,340,374">
+  <rect x="70.0" y="310.0" width="270.0" height="64.0" rx="10.0" fill="#eff6ff" stroke="#2563eb" stroke-width="1.8"/>
+  <text data-text-role="title" data-full-text="mqclient" data-text-max-width="246.0" x="205.0" y="342.0" text-anchor="middle" class="node-title" font-size="18">mqclient</text>
+  <text data-text-role="subtitle" data-full-text="统一客户端 · kafka / rocketmq" data-text-max-width="246.0" x="205.0" y="364.0" text-anchor="middle" class="node-sub" font-size="12">统一客户端 · kafka / rocketmq</text>
+  </g>
+  <g id="node-clients" data-graph-role="node" data-node-id="clients" data-semantic-role="rect" data-motion-role="" data-motion-stage="" data-motion-order="" data-parent="" data-deployment-id="" data-topic-id="" data-span-id="" data-station-order="" data-status="" data-start-ms="" data-duration-ms="" data-parent-span="" data-graph-bounds="70,400,340,464">
+  <rect x="70.0" y="400.0" width="270.0" height="64.0" rx="10.0" fill="#eff6ff" stroke="#2563eb" stroke-width="1.8"/>
+  <text data-text-role="title" data-full-text="wolfid · httpclient" data-text-max-width="246.0" x="205.0" y="432.0" text-anchor="middle" class="node-title" font-size="18">wolfid · httpclient</text>
+  <text data-text-role="subtitle" data-full-text="分布式 ID · HTTP 客户端" data-text-max-width="246.0" x="205.0" y="454.0" text-anchor="middle" class="node-sub" font-size="12">分布式 ID · HTTP 客户端</text>
+  </g>
+  <g id="node-starters" data-graph-role="node" data-node-id="starters" data-semantic-role="rect" data-motion-role="" data-motion-stage="" data-motion-order="" data-parent="" data-deployment-id="" data-topic-id="" data-span-id="" data-station-order="" data-status="" data-start-ms="" data-duration-ms="" data-parent-span="" data-graph-bounds="940,220,1210,284">
+  <rect x="940.0" y="220.0" width="270.0" height="64.0" rx="10.0" fill="#eff6ff" stroke="#2563eb" stroke-width="1.8"/>
+  <text data-text-role="title" data-full-text="starter × 8" data-text-max-width="246.0" x="1075.0" y="252.0" text-anchor="middle" class="node-title" font-size="18">starter × 8</text>
+  <text data-text-role="subtitle" data-full-text="pom-only 启动器" data-text-max-width="246.0" x="1075.0" y="274.0" text-anchor="middle" class="node-sub" font-size="12">pom-only 启动器</text>
+  </g>
+  <g id="node-ddd" data-graph-role="node" data-node-id="ddd" data-semantic-role="rect" data-motion-role="" data-motion-stage="" data-motion-order="" data-parent="" data-deployment-id="" data-topic-id="" data-span-id="" data-station-order="" data-status="" data-start-ms="" data-duration-ms="" data-parent-span="" data-graph-bounds="940,310,1210,374">
+  <rect x="940.0" y="310.0" width="270.0" height="64.0" rx="10.0" fill="#f9fafb" stroke="#9ca3af" stroke-width="1.8"/>
+  <text data-text-role="title" data-full-text="ddd · dts" data-text-max-width="246.0" x="1075.0" y="342.0" text-anchor="middle" class="node-title" font-size="18">ddd · dts</text>
+  <text data-text-role="subtitle" data-full-text="教学示例 · 占位" data-text-max-width="246.0" x="1075.0" y="364.0" text-anchor="middle" class="node-sub" font-size="12">教学示例 · 占位</text>
+  </g>
+  <g id="node-usage" data-graph-role="node" data-node-id="usage" data-semantic-role="rect" data-motion-role="" data-motion-stage="" data-motion-order="" data-parent="" data-deployment-id="" data-topic-id="" data-span-id="" data-station-order="" data-status="" data-start-ms="" data-duration-ms="" data-parent-span="" data-graph-bounds="70,540,1210,610">
+  <rect x="70.0" y="540.0" width="1140.0" height="70.0" rx="10.0" fill="#f0fdfa" stroke="#14b8a6" stroke-width="1.8"/>
+  <text data-text-role="title" data-full-text="wolfmq 使用面：263 个文件引用 common" data-text-max-width="1116.0" x="640.0" y="575.0" text-anchor="middle" class="node-title" font-size="18">wolfmq 使用面：263 个文件引用 common</text>
+  <text data-text-role="subtitle" data-full-text="util 155 · service 95 · concurrent 59 · container 41 · ability 等 5" data-text-max-width="1116.0" x="640.0" y="597.0" text-anchor="middle" class="node-sub" font-size="12">util 155 · service 95 · concurrent 59 · container 41 · ability 等 5</text>
+  </g>
+  <g id="legend" data-graph-role="legend">
+    <rect id="legend-zone" data-graph-role="reserved" data-reserved-kind="legend" x="32" y="716" width="164.08" height="46" rx="10" fill="none" stroke="none"/>
+    <line data-graph-role="decoration" x1="42.0" y1="730.0" x2="72.0" y2="730.0" stroke="#7c3aed" stroke-width="2.4" marker-end="url(#arrowA)"/>
+    <text data-graph-role="decoration" x="82.0" y="734.0" class="legend">依赖汇入 common</text>
+  </g>
+  <g id="footer" data-graph-role="reserved" data-graph-bounds="48,688,426,704">
+  <text x="48.0" y="700.0" class="footnote">WolfMQ 框架设计 · docs/article/framework/13 · 基线 afab80067</text>
+  </g>
+</svg>

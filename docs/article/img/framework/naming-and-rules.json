@@ -1,0 +1,38 @@
+{
+  "schema_version": 1, "mode": "architecture", "template_type": "architecture", "style": 1,
+  "quality_profile": "standard",
+  "width": 1280, "height": 760,
+  "title": "命名约定：后缀词表与改名留痕",
+  "subtitle": "固定后缀给位置感 · @renamed 给历史 · 约定尚未变成测试",
+  "containers": [
+    { "id": "suffix", "x": 40, "y": 110, "width": 520, "height": 380, "label": "后缀词表（HEAD 主代码计数）" },
+    { "id": "renamed", "x": 600, "y": 110, "width": 640, "height": 380, "label": "@renamed 留痕（42 处）" }
+  ],
+  "nodes": [
+    { "id": "s1", "kind": "rect", "x": 70, "y": 180, "width": 460, "height": 56, "label": "Bootstrap — 35", "sublabel": "装配入口", "fill": "#f0fdfa", "stroke": "#14b8a6", "flat": true },
+    { "id": "s2", "kind": "rect", "x": 70, "y": 252, "width": 460, "height": 56, "label": "Handler — 18", "sublabel": "分发链处理器", "fill": "#f0fdfa", "stroke": "#14b8a6", "flat": true },
+    { "id": "s3", "kind": "rect", "x": 70, "y": 324, "width": 460, "height": 56, "label": "Facade — 10", "sublabel": "门面", "fill": "#f0fdfa", "stroke": "#14b8a6", "flat": true },
+    { "id": "s4", "kind": "rect", "x": 70, "y": 396, "width": 460, "height": 56, "label": "Lock — 9", "sublabel": "领域锁设施", "fill": "#f0fdfa", "stroke": "#14b8a6", "flat": true },
+
+    { "id": "r1a", "kind": "rect", "x": 630, "y": 180, "width": 140, "height": 54, "label": "Gateway", "fill": "#f9fafb", "stroke": "#9ca3af", "flat": true },
+    { "id": "r1b", "kind": "rect", "x": 785, "y": 180, "width": 140, "height": 54, "label": "Manager", "fill": "#f9fafb", "stroke": "#9ca3af", "flat": true },
+    { "id": "r1c", "kind": "rect", "x": 940, "y": 180, "width": 140, "height": 54, "label": "Proxy", "fill": "#f9fafb", "stroke": "#9ca3af", "flat": true },
+    { "id": "r1d", "kind": "double_rect", "x": 1095, "y": 180, "width": 120, "height": 54, "label": "Facade", "fill": "#eff6ff", "stroke": "#2563eb", "flat": true },
+    { "id": "r2a", "kind": "rect", "x": 630, "y": 300, "width": 280, "height": 54, "label": "PutMessageLock", "fill": "#f9fafb", "stroke": "#9ca3af", "flat": true },
+    { "id": "r2b", "kind": "double_rect", "x": 960, "y": 300, "width": 255, "height": 54, "label": "CommitLogLock", "sublabel": "升格为领域设施", "fill": "#eff6ff", "stroke": "#2563eb", "flat": true },
+    { "id": "r3a", "kind": "rect", "x": 630, "y": 400, "width": 280, "height": 54, "label": "MixAll", "fill": "#f9fafb", "stroke": "#9ca3af", "flat": true },
+    { "id": "r3b", "kind": "double_rect", "x": 960, "y": 400, "width": 255, "height": 54, "label": "MQConstants", "sublabel": "只装常量", "fill": "#eff6ff", "stroke": "#2563eb", "flat": true },
+    { "id": "guard", "kind": "rect", "x": 70, "y": 540, "width": 1140, "height": 64, "label": "分层约定写在包名里 — test/architecture 模块还是空壳，约定尚未变成测试", "sublabel": "domain → server 的 4 处反向 import，还没有机制能拦", "fill": "#fef2f2", "stroke": "#dc2626", "flat": true }
+  ],
+  "arrows": [
+    { "id": "n1", "source": "r1a", "target": "r1b", "source_port": "right", "target_port": "left", "flow": "control" },
+    { "id": "n2", "source": "r1b", "target": "r1c", "source_port": "right", "target_port": "left", "flow": "control" },
+    { "id": "n3", "source": "r1c", "target": "r1d", "source_port": "right", "target_port": "left", "flow": "control" },
+    { "id": "n4", "source": "r2a", "target": "r2b", "source_port": "right", "target_port": "left", "flow": "control" },
+    { "id": "n5", "source": "r3a", "target": "r3b", "source_port": "right", "target_port": "left", "flow": "control" }
+  ],
+  "legend_orientation": "horizontal",
+  "legend": [ { "flow": "control", "label": "改名演进" } ],
+  "footer": "WolfMQ 框架设计 · docs/article/framework/10 · 基线 afab80067",
+  "footer_x": 48, "footer_y": 720
+}
