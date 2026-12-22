@@ -27,7 +27,7 @@ class EnqueueServiceTest {
 
 
     @Test
-    void enqueueAsyncAssignsAndIncreasesOffsetWhenInsertSuccess() {
+    void enqueueAsyncAssignsAndAdvancesOffsetWhenInsertSuccess() {
         StoreConfig storeConfig = new StoreConfig();
         storeConfig.setEnablePreAssignOffset(true);
         CommitLogFacade commitLog = mock(CommitLogFacade.class);
@@ -55,7 +55,7 @@ class EnqueueServiceTest {
 
         assertEquals(5L, message.getQueueOffset());
         verify(consumeQueueFacade).assignOffset("TOPIC_A", 0);
-        verify(consumeQueueFacade).increaseOffset("TOPIC_A", 0);
+        verify(consumeQueueFacade).advanceOffset("TOPIC_A", 0, 5L);
         verify(synchronizer).sync(future);
     }
 

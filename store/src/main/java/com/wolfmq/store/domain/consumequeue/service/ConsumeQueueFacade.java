@@ -34,11 +34,12 @@ public class ConsumeQueueFacade {
     }
 
     public long assignOffset(String topic, int queueId) {
-        return increaseOffset(topic, queueId);
+        return getQueueStore(topic, queueId).assignOffset();
     }
 
-    public long increaseOffset(String topic, int queueId) {
-        return getQueueStore(topic, queueId).assignOffset();
+    /** the message reached the commitlog: the queue counter moves to behind its index */
+    public void advanceOffset(String topic, int queueId, long queueOffset) {
+        getQueueStore(topic, queueId).advanceOffset(queueOffset);
     }
 
     public long getMinOffset(String topic, int queueId) {

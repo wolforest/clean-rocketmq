@@ -87,19 +87,20 @@ class ConsumeQueueFacadeTest {
         String topic = "TOPIC_D";
         int queueId = 0;
         when(factory.getOrCreate(topic, queueId)).thenReturn(queue);
-        when(queue.assignOffset()).thenReturn(10L, 11L);
+        when(queue.assignOffset()).thenReturn(10L);
         when(queue.getMinOffset()).thenReturn(3L);
         when(queue.getMaxOffset()).thenReturn(77L);
         when(queue.rollToOffset(888L)).thenReturn(1000L);
 
         assertEquals(10, facade.assignOffset(topic, queueId));
-        assertEquals(11, facade.increaseOffset(topic, queueId));
+        facade.advanceOffset(topic, queueId, 10L);
         assertEquals(3, facade.getMinOffset(topic, queueId));
         assertEquals(77, facade.getMaxOffset(topic, queueId));
         assertEquals(1000, facade.rollToOffset(topic, queueId, 888));
 
         verify(factory, times(5)).getOrCreate(topic, queueId);
-        verify(queue, times(2)).assignOffset();
+        verify(queue).assignOffset();
+        verify(queue).advanceOffset(10L);
         verify(queue).getMinOffset();
         verify(queue).getMaxOffset();
         verify(queue).rollToOffset(888L);

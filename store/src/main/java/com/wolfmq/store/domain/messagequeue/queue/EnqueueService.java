@@ -58,7 +58,7 @@ public class EnqueueService {
             EnqueueFuture result = commitLogFacade.insert(messageBO);
 
             if (result.isInsertSuccess()) {
-                increaseConsumeOffset(messageBO);
+                advanceConsumeOffset(messageBO);
             }
 
             return commitLogSynchronizer.sync(result);
@@ -79,12 +79,13 @@ public class EnqueueService {
         messageBO.setQueueOffset(queueOffset);
     }
 
-    private void increaseConsumeOffset(MessageBO messageBO) {
+    /** the message reached the commitlog: the queue counter moves to behind its index */
+    private void advanceConsumeOffset(MessageBO messageBO) {
         if (!storeConfig.isEnablePreAssignOffset()) {
             return;
         }
 
-        consumeQueueFacade.increaseOffset(messageBO.getTopic(), messageBO.getQueueId());
+        consumeQueueFacade.advanceOffset(messageBO.getTopic(), messageBO.getQueueId(), messageBO.getQueueOffset());
     }
 
     private void lockMessageQueue(String topic, int queueId) {

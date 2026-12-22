@@ -1,10 +1,7 @@
 package com.wolfmq.store.domain.consumequeue;
 
-import com.wolfmq.common.domain.offset.checkpoint.bakeup.CheckPoint;
-
-
 import com.wolfmq.common.domain.offset.QueueProgress;
-import cn.coderule.common.convention.container.ApplicationContext;
+import cn.coderule.common.arch.container.ApplicationContext;
 
 import com.wolfmq.common.config.server.StoreConfig;
 import com.wolfmq.common.config.store.CommitConfig;
@@ -12,7 +9,6 @@ import com.wolfmq.common.domain.meta.service.TopicService;
 import com.wolfmq.common.testing.ConfigMock;
 import com.wolfmq.store.domain.consumequeue.service.ConsumeQueueFacade;
 import com.wolfmq.store.domain.dispatcher.CommitHandlerManager;
-import com.wolfmq.store.server.bootstrap.StoreCheckpoint;
 import java.nio.file.Path;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
@@ -40,7 +36,6 @@ class ConsumeQueueBootstrapTest {
 
         context.register(storeConfig);
         context.register(storeConfig.getCommit(), CommitConfig.class);
-        StoreCheckpoint __cp = new StoreCheckpoint(anotherDir.toString()); context.register(__cp, CheckPoint.class);
 
         TopicService topicService = mock(TopicService.class);
         context.register(topicService, TopicService.class);
@@ -56,5 +51,6 @@ class ConsumeQueueBootstrapTest {
 
         ConsumeQueueFacade manager = context.getBean(ConsumeQueueFacade.class);
         assertNotNull(manager);
+        verify(queueProgress).recoverDispatchedOffset();
     }
 }
