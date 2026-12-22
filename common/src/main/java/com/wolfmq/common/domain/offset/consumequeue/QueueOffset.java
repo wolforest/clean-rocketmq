@@ -30,6 +30,10 @@ public class QueueOffset implements Serializable {
         return queueOffset.addAndGet(num);
     }
 
+    public long advance(long offset) {
+        return queueOffset.accumulateAndGet(offset + 1, Math::max);
+    }
+
     public void updateQueueOffset(long queueOffset) {
         this.queueOffset.set(queueOffset);
     }

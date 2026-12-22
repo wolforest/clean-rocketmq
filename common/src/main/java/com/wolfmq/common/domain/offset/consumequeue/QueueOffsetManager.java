@@ -21,16 +21,29 @@ public class QueueOffsetManager implements Lifecycle {
         this.queueMap = new ConcurrentHashMap<>(1024);
     }
 
+    /**
+     * read the counter without advancing it: the offset is handed out here and
+     * the counter is advanced when the unit is written (advance)
+     */
     public long assign(String topic, int queueId) {
-        return assign(topic, queueId, 1);
+        return getQueueOffset(topic, queueId);
     }
 
+    /** @see #assign(String, int) */
     public long assign(String topic, int queueId, int num) {
+        return getQueueOffset(topic, queueId);
+    }
+
+    /**
+     * advance the counter to behind the written unit: the counter keeps the
+     * max of what was written, replayed or repeated writes are idempotent
+     */
+    public long advance(String topic, int queueId, long offset) {
         String key = KeyUtils.buildQueueKey(topic, queueId);
 
         return queueMap.computeIfAbsent(
             key, _ -> new QueueOffset(shardNumber)
-        ).assign(num);
+        ).advance(offset);
     }
 
     public void updateQueueOffset(String topic, int queueId, long queueOffset) {
