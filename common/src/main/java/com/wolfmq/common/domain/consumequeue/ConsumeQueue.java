@@ -16,6 +16,7 @@ public interface ConsumeQueue {
     long getMinOffset();
     long getMaxOffset();
     long assignOffset();
+    void advanceOffset(long offset);
     long rollToOffset(long offset);
 
     void load();

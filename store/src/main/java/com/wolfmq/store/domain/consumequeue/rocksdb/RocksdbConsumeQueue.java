@@ -63,6 +63,11 @@ public class RocksdbConsumeQueue implements ConsumeQueue {
     }
 
     @Override
+    public void advanceOffset(long offset) {
+
+    }
+
+    @Override
     public void load() {
 
     }

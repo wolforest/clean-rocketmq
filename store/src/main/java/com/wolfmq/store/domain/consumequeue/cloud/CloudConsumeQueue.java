@@ -58,6 +58,11 @@ public class CloudConsumeQueue implements ConsumeQueue {
     }
 
     @Override
+    public void advanceOffset(long offset) {
+
+    }
+
+    @Override
     public long rollToOffset(long offset) {
         return 0;
     }
