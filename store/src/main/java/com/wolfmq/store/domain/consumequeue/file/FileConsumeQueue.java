@@ -71,7 +71,7 @@ public class FileConsumeQueue implements ConsumeQueue {
         for (int i = 0; i < queueConfig.getMaxEnqueueRetry(); i++) {
             boolean success = insert(event);
             if (success) {
-                postEnqueue();
+                postEnqueue(event);
                 return;
             }
 
@@ -180,9 +180,18 @@ public class FileConsumeQueue implements ConsumeQueue {
         return mappedFileQueue.getMaxOffset() / queueConfig.getUnitSize();
     }
 
+    /**
+     * the index the next unit will take, read without advancing the counter:
+     * the counter is advanced when the unit is written (postEnqueue)
+     */
     @Override
     public long assignOffset() {
         return queueProgress.assignQueueOffset(topic, queueId);
+    }
+
+    /** the unit with this index is on disk: the counter moves to behind it */
+    public void advanceOffset(long offset) {
+        queueProgress.advanceQueueOffset(topic, queueId, offset);
     }
 
     @Override
@@ -413,14 +422,18 @@ public class FileConsumeQueue implements ConsumeQueue {
 
         // assign queue offset if needed
         if (messageBO.getQueueOffset() < 0) {
-            messageBO.setQueueOffset(
-                assignOffset()
-            );
+            messageBO.setQueueOffset(assignOffset());
+            messageBO.setAssignedQueueOffset(true);
         }
 
         return true;
     }
 
-    private void postEnqueue() {
+    /** the unit is on disk: the counter moves to behind its index */
+    private void postEnqueue(CommitEvent event) {
+        MessageBO messageBO = event.getMessageBO();
+        if (messageBO.isAssignedQueueOffset()) {
+            advanceOffset(messageBO.getQueueOffset());
+        }
     }
 }

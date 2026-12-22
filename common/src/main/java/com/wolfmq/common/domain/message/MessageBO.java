@@ -55,6 +55,8 @@ public class MessageBO extends Message implements Serializable {
      */
     @Builder.Default
     private long queueOffset = -1;
+    @Builder.Default
+    private boolean assignedQueueOffset = false;
 
     private int sysFlag;
     private long bornTimestamp;
