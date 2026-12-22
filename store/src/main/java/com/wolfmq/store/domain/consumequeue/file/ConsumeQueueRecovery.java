@@ -52,12 +52,12 @@ public class ConsumeQueueRecovery implements ConsumeQueueRegistry {
         }
 
         long maxOffset = queueProgress.getQueueOffset(queue.getTopic(), queue.getQueueId());
-        if (maxOffset > 0 && queueProgress.isShutdownSuccessfully()) {
+        if (maxOffset >= 0 && queueProgress.isShutdownSuccessfully()) {
             recoverToOffset(queue, maxOffset);
             return;
         }
 
-        if (maxOffset > 0) {
+        if (maxOffset >= 0) {
             recoverFromOffset(queue, maxOffset);
             return;
         }
