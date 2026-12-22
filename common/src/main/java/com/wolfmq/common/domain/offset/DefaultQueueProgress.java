@@ -129,6 +129,11 @@ public class DefaultQueueProgress extends CheckpointFacade implements QueueProgr
     }
 
     @Override
+    public long advanceIndexOffset(long offset) {
+        return indexOffsetManager.advance(offset);
+    }
+
+    @Override
     public String getIndexSnapshot() {
         return indexOffsetManager.getSnapshot();
     }

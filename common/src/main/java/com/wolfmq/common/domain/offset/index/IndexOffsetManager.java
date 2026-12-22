@@ -19,8 +19,12 @@ public class IndexOffsetManager implements Lifecycle {
         return indexOffset.assign();
     }
 
-    public long assign(int num) {
-        return indexOffset.assign(num);
+    /**
+     * the unit with this index is on disk: the counter moves to it, repeated
+     * or replayed writes are idempotent
+     */
+    public long advance(long offset) {
+        return indexOffset.advance(offset);
     }
 
     public void updateIndexOffset(long indexOffset) {
@@ -50,12 +54,12 @@ public class IndexOffsetManager implements Lifecycle {
 
         AtomicLong[] commitOffsets = indexOffset.getCommitOffsets();
         for (int shardId = 0; shardId < shardNumber; shardId++) {
-            AtomicLong commitOffset = commitOffsets[shardId];
-            if (null == commitOffset) {
+            long commitOffset = commitOffsets[shardId].get();
+            if (commitOffset < 0) {
                 continue;
             }
 
-            minimums[shardId] = commitOffset.get();
+            minimums[shardId] = commitOffset;
         }
 
         return minimums;

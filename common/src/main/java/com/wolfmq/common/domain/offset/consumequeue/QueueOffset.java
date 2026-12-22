@@ -22,10 +22,18 @@ public class QueueOffset implements Serializable {
         initialize();
     }
 
+    /**
+     * read-only: the index the next unit will take (counter + 1); the counter
+     * is advanced when the unit is written (advance)
+     */
     public long assign() {
         return queueOffset.get() + 1;
     }
 
+    /**
+     * the unit with this index is on disk: the counter moves to it, repeated
+     * or replayed writes are idempotent
+     */
     public long advance(long offset) {
         return queueOffset.accumulateAndGet(offset, Math::max);
     }

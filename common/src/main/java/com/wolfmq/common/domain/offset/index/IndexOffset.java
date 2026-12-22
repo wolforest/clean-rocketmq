@@ -22,12 +22,20 @@ public class IndexOffset implements Serializable {
         initialize();
     }
 
+    /**
+     * read-only: the index the next unit will take (counter + 1); the counter
+     * is advanced when the unit is written (advance)
+     */
     public long assign() {
-        return indexOffset.incrementAndGet();
+        return indexOffset.get() + 1;
     }
 
-    public long assign(int num) {
-        return indexOffset.addAndGet(num);
+    /**
+     * the unit with this index is on disk: the counter moves to it, repeated
+     * or replayed writes are idempotent
+     */
+    public long advance(long offset) {
+        return indexOffset.accumulateAndGet(offset, Math::max);
     }
 
     public void updateIndexOffset(long indexOffset) {
@@ -41,23 +49,18 @@ public class IndexOffset implements Serializable {
     public long updateCommitOffset(int shardId, Long commitOffset) {
         validateShardId(shardId);
 
-        if (commitOffsets[shardId] == null) {
-            commitOffsets[shardId] = new AtomicLong(commitOffset);
-            return commitOffset;
-        }
-
         return commitOffsets[shardId].accumulateAndGet(commitOffset, Math::max);
     }
 
     public boolean reachesCommitOffset(int shardId, Long commitOffset) {
         validateShardId(shardId);
 
-        // no record for the shard yet: every offset has reached it
-        if (commitOffsets[shardId] == null) {
+        long lastCommitOffset = commitOffsets[shardId].get();
+        if (lastCommitOffset < 0) {
             return true;
         }
 
-        return commitOffset > commitOffsets[shardId].get();
+        return commitOffset > lastCommitOffset;
     }
 
     /**
@@ -66,7 +69,7 @@ public class IndexOffset implements Serializable {
      */
     public String getSnapshot() {
         String offsets = Arrays.stream(commitOffsets)
-            .map(o -> o == null ? "" : String.valueOf(o.get()))
+            .map(o -> String.valueOf(o.get()))
             .collect(Collectors.joining(MQConstants.ARRAY_SEPARATOR));
 
         return indexOffset.get() + MQConstants.ARRAY_SEPARATOR + offsets;
@@ -83,11 +86,7 @@ public class IndexOffset implements Serializable {
             }
 
             long offset = Long.parseLong(value);
-            if (commitOffsets[i] == null) {
-                commitOffsets[i] = new AtomicLong(offset);
-            } else {
-                commitOffsets[i].set(offset);
-            }
+            commitOffsets[i].set(offset);
         }
     }
 

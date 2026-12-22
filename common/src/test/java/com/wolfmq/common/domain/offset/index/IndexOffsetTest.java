@@ -7,13 +7,16 @@ import static org.junit.jupiter.api.Assertions.*;
 class IndexOffsetTest {
 
     @Test
-    void assignHandsOutOffsetsFromZero() {
+    void assignIsReadOnlyAndAdvanceMovesTheCounter() {
         IndexOffset offset = new IndexOffset(1);
 
         assertEquals(0L, offset.assign());
-        assertEquals(1L, offset.assign());
-        // assign(num) hands out num offsets and returns the last one
-        assertEquals(3L, offset.assign(2));
+        assertEquals(0L, offset.assign());
+        assertEquals(-1L, offset.getIndexOffset());
+
+        assertEquals(3L, offset.advance(3L));
+        assertEquals(4L, offset.assign());
+        assertEquals(3L, offset.advance(2L));
         assertEquals(3L, offset.getIndexOffset());
     }
 
