@@ -44,13 +44,14 @@
 
 CommitLog 那个"一个数跨两层"的值由此有了准确描述：在存储层它是 `minPosition + insertPosition`（position），经 `encode` 编进消息后它是 `commitOffset`（offset）。同一个数，按所在层用不同的词。
 
-配套五条约定：
+配套六条约定：
 
 1. `position` 只指字节位置，`offset` 只指逻辑序号与编码后的域身份；
 2. 存储层里字节含义的 `*Offset*` 改名 `*Position*`（wolfmq 的影响面约 165 处主代码、322 处测试，**尚未实施**）；
 3. `ConsumeQueue.getMinOffset()` 名字不变——它属于 offset 家族——语义改回单元下标；字节版留在存储层，叫 `getMinPosition()`；
 4. 编码值永远叫 offset；`decode` 出来的局部变量在存储层内叫 position；
-5. 名不副实的既有名一并纠正：`InsertResult.wroteOffset → wrotePosition`、`offsetToFileName → positionToFileName`（文件名编码的本来就是字节位置）。
+5. 名不副实的既有名一并纠正：`InsertResult.wroteOffset → wrotePosition`、`offsetToFileName → positionToFileName`（文件名编码的本来就是字节位置）；
+6. 端点的含/排他口径见第五节：存"用掉的"，给"下一个"。
 
 规则落地的直接收益：单位写进了名字。`getMinOffset` 若返回字节、`get(index)` 拿下标比较，review 时名字先报警——字节版的名字（`getMinPosition`）根本不该出现在单元下标的语境里。
 
@@ -69,6 +70,24 @@ RocketMQ 自己也面对这个问题，它的答案是**加词**，靠前缀和�
 
 wolfmq 已有零星对齐：`MessagePO.commitLogOffset` 与 RocketMQ 同名同义；`MessageBO.commitOffset` 是编码值，按第 4 条约定保持现名。
 
+## 五、min 与 max：端点口径
+
+名字能把单位写清楚，却写不清端点。`maxOffset` 有两种数法：最后写入的那个下标（含端点），和下一个可写的下标（排他）——差一。这根歧义轴不靠名字解决，靠口径约定：**存"用掉的"，给"下一个"**。
+
+> - 计数器与 checkpoint 存**含端点**值：最后分配到/写入的下标，无记录用 −1；
+> - 对外 API 给**排他**值：可读区间记作 [minOffset, maxOffset)，minOffset 是最小可读下标（含），maxOffset 是下一可写下标（排他），空队列为 0。
+
+wolfmq 工作区的真实案例（2026-12-22，22 条恢复/拉取测试失败的共同根因）：`getMaxOffset()` 把计数器原样返回——计数器按"最后分配到"记数，空队列返回 −1、写满 5 条返回 4；恢复类又按"NEXT"口径去读含端点的 checkpoint，写位置落在最后一个单元**上**，每次干净重启丢掉最后一个已写单元；扫描回写时再差一，此后每个新单元落错一格。三个方向、两种数法，同一个词。
+
+换算只允许发生在两处边界，中间层不出现裸的 +1/−1：
+
+| 边界 | 换算 | 例子 |
+|---|---|---|
+| 对外 API 出口 | 含端点 → 排他 | `getMaxOffset()` 从磁盘算：`position / unitSize`；`assignOffset()` 返回下一可写下标 |
+| 恢复回写 | 排他 → 含端点 | 恢复类把磁盘终点 `position / unitSize - 1` 写回计数器 |
+
+RocketMQ 的对照：它的计数器直接存排他值——`QueueOffsetOperator` 的表注释写明 "NEXT Consume Queue Offset"，`assignQueueOffset` 只读不自增，写成功才 `increaseQueueOffset`；`getMaxOffsetInQueue()` 同样从磁盘算（`mappedFileQueue.getMaxOffset() / CQ_STORE_UNIT_SIZE`）。wolfmq 的 `QueueOffset.assign` 是分配即占号（含端点计数器），两种口径都自洽，但**全仓库只能选一种**——混用的代价就是上面那 22 条测试。
+
 ---
 
-**基线说明**：文中命名规则为 2026-12-18 定稿的约定，代码尚未按此改名（第 2 条的 165 处属待办）；第二节的 bug 案例来自当时的工作区，其中恢复类一处已修（未提交）。相关阅读：[命名约定与分层约定](../framework/naming-and-rules.md)。
+**基线说明**：文中命名规则为 2026-12-18 定稿的约定，代码尚未按此改名（第 2 条的 165 处属待办）；第五节端点口径为 2026-12-22 增补，`getMaxOffset()` 磁盘口径与恢复类修复当时尚未实施。第二节的 bug 案例来自当时的工作区，其中恢复类一处已修（未提交）。相关阅读：[命名约定与分层约定](../framework/naming-and-rules.md)。
