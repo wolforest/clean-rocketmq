@@ -171,7 +171,7 @@ public class FileConsumeQueue implements ConsumeQueue {
 
     @Override
     public long getMaxOffset() {
-        return queueProgress.getQueueOffset(topic, queueId);
+        return mappedFileQueue.getMaxOffset() / queueConfig.getUnitSize();
     }
 
     @Override
