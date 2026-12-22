@@ -23,15 +23,11 @@ public class QueueOffset implements Serializable {
     }
 
     public long assign() {
-        return queueOffset.incrementAndGet();
-    }
-
-    public long assign(int num) {
-        return queueOffset.addAndGet(num);
+        return queueOffset.get() + 1;
     }
 
     public long advance(long offset) {
-        return queueOffset.accumulateAndGet(offset + 1, Math::max);
+        return queueOffset.accumulateAndGet(offset, Math::max);
     }
 
     public void updateQueueOffset(long queueOffset) {

@@ -28,19 +28,8 @@ public interface QueueProgress extends CheckpointService {
     long getQueueOffset(String topic, int queueId);
     void updateQueueOffset(String topic, int queueId, long queueOffset);
 
-    /**
-     * read the counter without advancing it: the offset of the next unit is
-     * handed out here, the counter is advanced when the unit is written
-     */
-    long assignQueueOffset(String topic, int queueId, int num);
-    default long assignQueueOffset(String topic, int queueId) {
-        return assignQueueOffset(topic, queueId, 1);
-    }
 
-    /**
-     * advance the counter to behind the written unit: the counter keeps the
-     * max of what was written, replayed or repeated writes are idempotent
-     */
+    long assignQueueOffset(String topic, int queueId);
     long advanceQueueOffset(String topic, int queueId, long offset);
 
     String getQueueSnapshot(String topic, int queueId);
@@ -52,10 +41,7 @@ public interface QueueProgress extends CheckpointService {
     long getIndexOffset();
     void updateIndexOffset(long indexOffset);
 
-    long assignIndexOffset(int num);
-    default long assignIndexOffset() {
-        return assignIndexOffset(1);
-    }
+    long assignIndexOffset();
 
     String getIndexSnapshot();
     void saveIndexSnapshot(String snapshot);

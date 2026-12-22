@@ -26,12 +26,11 @@ public class QueueOffsetManager implements Lifecycle {
      * the counter is advanced when the unit is written (advance)
      */
     public long assign(String topic, int queueId) {
-        return getQueueOffset(topic, queueId);
-    }
+        String key = KeyUtils.buildQueueKey(topic, queueId);
 
-    /** @see #assign(String, int) */
-    public long assign(String topic, int queueId, int num) {
-        return getQueueOffset(topic, queueId);
+        return queueMap.computeIfAbsent(
+            key, _ -> new QueueOffset(shardNumber)
+        ).assign();
     }
 
     /**

@@ -82,8 +82,8 @@ public class DefaultQueueProgress extends CheckpointFacade implements QueueProgr
     }
 
     @Override
-    public long assignQueueOffset(String topic, int queueId, int num) {
-        return queueOffsetManager.assign(topic, queueId, num);
+    public long assignQueueOffset(String topic, int queueId) {
+        return queueOffsetManager.assign(topic, queueId);
     }
 
     @Override
@@ -124,8 +124,8 @@ public class DefaultQueueProgress extends CheckpointFacade implements QueueProgr
     }
 
     @Override
-    public long assignIndexOffset(int num) {
-        return indexOffsetManager.assign(num);
+    public long assignIndexOffset() {
+        return indexOffsetManager.assign();
     }
 
     @Override
