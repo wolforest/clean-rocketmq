@@ -96,14 +96,14 @@ class FileConsumeQueueTest {
     void testAssignOffset(@TempDir Path tmpDir) {
         ConsumeQueue queue = createConsumeQueue(tmpDir.toString());
 
-        long firstOffset = queue.assignOffset();
-        assertEquals(0, firstOffset);
+        // assignOffset is read-only: a fresh queue has no record, the peek is 0
+        assertEquals(0, queue.assignOffset());
 
-        long secondOffset = queue.assignOffset();
-        assertEquals(1, secondOffset);
-
-        long thirdOffset = queue.assignOffset();
-        assertEquals(2, thirdOffset);
+        // the counter advances when units are written (postEnqueue)
+        for (int i = 0; i < 3; i++) {
+            queue.enqueue(createCommitEvent(queue));
+        }
+        assertEquals(3, queue.assignOffset());
 
         queue.destroy();
     }
@@ -164,7 +164,9 @@ class FileConsumeQueueTest {
 
         queueProgress.updateQueueOffset(queue.getTopic(), queue.getQueueId(), 3);
 
-        assertEquals(3, queue.getMaxOffset());
+        // updateQueueOffset moves the counter: index 3 was written, the next
+        // unit takes index 4
+        assertEquals(4, queue.assignOffset());
 
         queue.destroy();
     }
@@ -234,9 +236,9 @@ class FileConsumeQueueTest {
 
         assertDoesNotThrow(queue::destroy);
 
-        // destroy 只清理映射文件，不重置内存计数器
+        // the max offset derives from the mapped files: destroy clears them, so it is 0
         assertEquals(0, queue.getMinOffset());
-        assertEquals(5, queue.getMaxOffset());
+        assertEquals(0, queue.getMaxOffset());
     }
 
 
@@ -354,9 +356,9 @@ class FileConsumeQueueTest {
     private QueueProgress createQueueProgress(String dir) {
         FileCheckpointStore store = new FileCheckpointStore(ConfigMock.createStoreConfig(dir + "/queue-progress"));
         OffsetCodec offsetCodec = new OffsetCodec(1);
-        QueueOffsetManager assigner = new QueueOffsetManager(store);
+        QueueOffsetManager assigner = new QueueOffsetManager(store, 1);
 
-        return new DefaultQueueProgress(store, offsetCodec, assigner, new IndexOffsetManager(store));
+        return new DefaultQueueProgress(store, offsetCodec, assigner, new IndexOffsetManager(store, 1));
     }
 
     private CommitEvent createCommitEvent(ConsumeQueue queue) {
@@ -374,6 +376,7 @@ class FileConsumeQueueTest {
         messageBO.setMessageLength(30);
         messageBO.setCommitOffset(commitOffset);
         messageBO.setTagsCode(8L);
+        messageBO.setAssignedQueueOffset(true);
 
         return CommitEvent.of(messageBO);
     }
@@ -390,6 +393,7 @@ class FileConsumeQueueTest {
         messageBO.setMessageLength(30);
         messageBO.setQueueOffset(queueOffset);
         messageBO.setTagsCode(8L);
+        messageBO.setAssignedQueueOffset(true);
 
         return CommitEvent.of(messageBO);
     }

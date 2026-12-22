@@ -4,10 +4,9 @@ import com.wolfmq.common.domain.offset.DefaultQueueProgress;
 import com.wolfmq.common.domain.offset.checkpoint.store.FileCheckpointStore;
 import com.wolfmq.common.domain.offset.consumequeue.QueueOffsetManager;
 import com.wolfmq.common.domain.offset.index.IndexOffsetManager;
-import com.wolfmq.common.domain.offset.checkpoint.bakeup.CheckPoint;
 
 
-import cn.coderule.common.convention.container.ApplicationContext;
+import cn.coderule.common.arch.container.ApplicationContext;
 
 import com.wolfmq.common.config.server.StoreConfig;
 import com.wolfmq.common.config.store.CommitConfig;
@@ -23,7 +22,6 @@ import com.wolfmq.store.domain.consumequeue.file.ConsumeQueueLoader;
 import com.wolfmq.store.domain.consumequeue.file.ConsumeQueueRecovery;
 import com.wolfmq.common.domain.offset.commitlog.OffsetCodec;
 import com.wolfmq.store.infra.file.AllocateMappedFileService;
-import com.wolfmq.store.server.bootstrap.StoreCheckpoint;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.io.TempDir;
@@ -70,8 +68,6 @@ public abstract class BaseConsumeQueueIntegrationTest {
         context.register(storeConfig.getCommit());
         context.register(cqConfig);
 
-        initCheckPoint();
-
         allocateService = new AllocateMappedFileService(storeConfig);
         allocateService.start();
         context.register(allocateService);
@@ -104,14 +100,6 @@ public abstract class BaseConsumeQueueIntegrationTest {
     private void resetStoreContext() {
     }
 
-    private void initCheckPoint() {
-        StoreCheckpoint checkpoint = new StoreCheckpoint(
-            tmpDir.resolve("checkpoint").toString()
-        );
-        checkpoint.setShutdownSuccessful(false);
-        context.register(checkpoint, CheckPoint.class);
-    }
-
     private void initConsumeQueue() {
         ConsumeQueueConfig cqConfig = storeConfig.getConsumeQueue();
         CommitConfig commitConfig = storeConfig.getCommit();
@@ -123,12 +111,12 @@ public abstract class BaseConsumeQueueIntegrationTest {
         FileCheckpointStore checkpointStore = new FileCheckpointStore(
             ConfigMock.createStoreConfig(tmpDir.resolve("queue-progress").toString())
         );
-        QueueOffsetManager assigner = new QueueOffsetManager(checkpointStore);
+        QueueOffsetManager assigner = new QueueOffsetManager(checkpointStore, commitConfig.getShardingNumber());
         DefaultQueueProgress queueProgress = new DefaultQueueProgress(
             checkpointStore,
             offsetCodec,
             assigner,
-            new IndexOffsetManager(checkpointStore)
+            new IndexOffsetManager(checkpointStore, commitConfig.getShardingNumber())
         );
 
         recovery = new ConsumeQueueRecovery(cqConfig, queueProgress);

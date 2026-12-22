@@ -8,9 +8,9 @@ import com.wolfmq.common.domain.offset.DefaultQueueProgress;
 import com.wolfmq.common.domain.offset.QueueProgress;
 import com.wolfmq.common.domain.offset.checkpoint.store.FileCheckpointStore;
 import com.wolfmq.common.domain.offset.commitlog.OffsetCodec;
+import com.wolfmq.common.domain.offset.consumequeue.QueueOffset;
 import com.wolfmq.common.domain.offset.consumequeue.QueueOffsetManager;
 import com.wolfmq.common.domain.offset.index.IndexOffsetManager;
-import com.wolfmq.common.domain.offset.utils.KeyUtils;
 import com.wolfmq.common.domain.offset.utils.OffsetUtils;
 import com.wolfmq.common.testing.ConfigMock;
 import com.wolfmq.store.domain.consumequeue.file.ConsumeQueueRecovery;
@@ -54,9 +54,9 @@ class ConsumeQueueRecoveryIntegrationTest {
     private Path progressDir;
 
     private long firstCommitOffset;
-    private long seededUnits;
     private long seededLastCommitOffset;
     private FileCheckpointStore seedStore;
+    private DefaultQueueProgress seedQueueProgress;
     private final List<FileConsumeQueue> openQueues = new ArrayList<>();
 
     @BeforeEach
@@ -135,8 +135,10 @@ class ConsumeQueueRecoveryIntegrationTest {
     @Test
     void scansWhenProgressUnitIsNotWritten() throws Exception {
         seed(300, FIRST_COMMIT_OFFSET);
-        // the progress runs ahead of the data: unit 350 was never written
-        saveProgress(350);
+        // the progress runs ahead of the data: the checkpoint claims unit 349
+        // was written while the data ends at 299, 350 is published as the
+        // write position and unit 350 was never written
+        saveProgress(349);
 
         FileConsumeQueue queue = restart(true);
 
@@ -157,9 +159,8 @@ class ConsumeQueueRecoveryIntegrationTest {
 
         assertFiles(1);
         assertEquals(200, queue.getMinOffset());
-        // the scan skips the expired file and leaves the stale progress untouched
-        assertEquals(150, queue.getMaxOffset());
-        assertInsertPosition(queue, 0, FILE_SIZE);
+        assertEquals(300, queue.getMaxOffset());
+        assertInsertPosition(queue, 0, 100 * UNIT_SIZE);
         assertIntact(queue, 200, 300);
     }
 
@@ -190,12 +191,11 @@ class ConsumeQueueRecoveryIntegrationTest {
         assertIntact(queue, 0, 300);
         assertEquals(300, queue.getMaxOffset());
         assertInsertPosition(queue, 0, FILE_SIZE);
-        // the loaded file keeps its full insert position when the scan does not touch it
-        assertInsertPosition(queue, 1, FILE_SIZE);
+        assertInsertPosition(queue, 1, 100 * UNIT_SIZE);
     }
 
     @Test
-    void keepsEmptyFileOnAbnormalExit() throws Exception {
+    void removesEmptyFileOnAbnormalExit() throws Exception {
         seed(UNITS_PER_FILE, FIRST_COMMIT_OFFSET);
         saveProgress();
         // a file was allocated behind the data, nothing was written into it
@@ -203,16 +203,16 @@ class ConsumeQueueRecoveryIntegrationTest {
 
         FileConsumeQueue queue = restart(false);
 
-        assertFiles(2);
-        assertEquals(2, queue.getMappedFileQueue().size());
+        assertFiles(1);
+        assertEquals(1, queue.getMappedFileQueue().size());
         assertIntact(queue, 0, UNITS_PER_FILE);
-        assertFalse(queue.get(UNITS_PER_FILE).isValid());
+        assertNull(queue.get(UNITS_PER_FILE));
         assertEquals(UNITS_PER_FILE, queue.getMaxOffset());
         assertInsertPosition(queue, 0, FILE_SIZE);
     }
 
     @Test
-    void keepsStaleProgressOnAbnormalExit() throws Exception {
+    void scansForwardFromStaleProgress() throws Exception {
         seed(150, FIRST_COMMIT_OFFSET);
         // the progress was saved before the last units were written
         saveProgress(99);
@@ -220,9 +220,25 @@ class ConsumeQueueRecoveryIntegrationTest {
         FileConsumeQueue queue = restart(false);
 
         assertIntact(queue, 0, 150);
-        assertFalse(queue.get(150).isValid());
-        assertEquals(99, queue.getMaxOffset());
-        assertInsertPosition(queue, 0, FILE_SIZE);
+        assertNull(queue.get(150));
+        assertEquals(150, queue.getMaxOffset());
+        assertInsertPosition(queue, 0, 150 * UNIT_SIZE);
+    }
+
+    @Test
+    void truncatesAtDataWhenProgressIsAheadOnAbnormalExit() throws Exception {
+        seed(150, FIRST_COMMIT_OFFSET);
+        // the progress runs ahead of the data and the exit was not clean:
+        // the data on disk is the source of truth
+        saveProgress(350);
+
+        FileConsumeQueue queue = restart(false);
+
+        assertFiles(1);
+        assertIntact(queue, 0, 150);
+        assertNull(queue.get(150));
+        assertEquals(150, queue.getMaxOffset());
+        assertInsertPosition(queue, 0, 150 * UNIT_SIZE);
     }
 
     @Test
@@ -246,7 +262,7 @@ class ConsumeQueueRecoveryIntegrationTest {
         seed(150, FIRST_COMMIT_OFFSET);
         // unit 120 is damaged, the units behind it can't be trusted
         blankUnit(120);
-        saveProgress(120);
+        saveProgress(99);
 
         FileConsumeQueue queue = restart(false);
 
@@ -257,7 +273,53 @@ class ConsumeQueueRecoveryIntegrationTest {
     }
 
     @Test
-    void loadsLastThreeFilesWhenProgressHasNoRecord() throws Exception {
+    void removesEmptyFileOnCleanShutdown() throws Exception {
+        seed(UNITS_PER_FILE, FIRST_COMMIT_OFFSET);
+        saveProgress();
+        // a file was allocated behind the data, nothing was written into it
+        createEmptyFile(1);
+
+        FileConsumeQueue queue = restart(true);
+
+        assertFiles(1);
+        assertEquals(1, queue.getMappedFileQueue().size());
+        assertIntact(queue, 0, UNITS_PER_FILE);
+        assertNull(queue.get(UNITS_PER_FILE));
+        assertEquals(UNITS_PER_FILE, queue.getMaxOffset());
+        assertInsertPosition(queue, 0, FILE_SIZE);
+    }
+
+    @Test
+    void resetsProgressWhenNoValidUnitExists() throws Exception {
+        seed(5, FIRST_COMMIT_OFFSET);
+        for (int index = 0; index < 5; index++) {
+            blankUnit(index);
+        }
+        saveProgress(3);
+
+        FileConsumeQueue queue = restart(false);
+
+        assertFiles(0);
+        assertEquals(0, queue.getMaxOffset());
+        assertNull(queue.get(0));
+    }
+
+    @Test
+    void truncatesAtUnitWithNegativeCommitOffset() throws Exception {
+        seed(5, FIRST_COMMIT_OFFSET);
+        corruptUnit(2, -1, 256);
+
+        FileConsumeQueue queue = restart(false);
+
+        assertFiles(1);
+        assertEquals(2, queue.getMaxOffset());
+        assertInsertPosition(queue, 0, 2 * UNIT_SIZE);
+        assertIntact(queue, 0, 2);
+        assertNull(queue.get(2));
+    }
+
+    @Test
+    void scansLastThreeFilesWhenProgressHasNoRecord() throws Exception {
         // four files, no checkpoint at all
         seed(700, FIRST_COMMIT_OFFSET);
 
@@ -265,12 +327,12 @@ class ConsumeQueueRecoveryIntegrationTest {
 
         assertFiles(4);
         assertIntact(queue, 0, 700);
-        assertFalse(queue.get(700).isValid());
-        assertEquals(0, queue.getMaxOffset());
+        assertNull(queue.get(700));
+        assertEquals(700, queue.getMaxOffset());
         assertInsertPosition(queue, 0, FILE_SIZE);
         assertInsertPosition(queue, 1, FILE_SIZE);
         assertInsertPosition(queue, 2, FILE_SIZE);
-        assertInsertPosition(queue, 3, FILE_SIZE);
+        assertInsertPosition(queue, 3, 100 * UNIT_SIZE);
     }
 
     @Test
@@ -293,7 +355,6 @@ class ConsumeQueueRecoveryIntegrationTest {
     void scansUnitWhoseCommitLogOffsetIsZero() throws Exception {
         // the first message of a fresh store sits at commitLog offset 0
         seed(5, 0);
-        saveProgress();
 
         FileConsumeQueue queue = restart(false);
 
@@ -310,19 +371,19 @@ class ConsumeQueueRecoveryIntegrationTest {
      */
     private void seed(long units, long firstCommitOffset) throws Exception {
         this.firstCommitOffset = firstCommitOffset;
-        this.seededUnits = units;
         this.seededLastCommitOffset = firstCommitOffset + units - 1;
 
         seedStore = new FileCheckpointStore(ConfigMock.createStoreConfig(progressDir.toString()));
         QueueOffsetManager assigner = new QueueOffsetManager(seedStore, 1);
         assigner.initialize();
-        DefaultQueueProgress queueProgress = new DefaultQueueProgress(seedStore, new OffsetCodec(1), assigner, new IndexOffsetManager(seedStore, 1));
+        seedQueueProgress = new DefaultQueueProgress(seedStore, new OffsetCodec(1), assigner, new IndexOffsetManager(seedStore, 1));
 
-        FileConsumeQueue queue = openQueue(queueProgress);
+        FileConsumeQueue queue = openQueue(seedQueueProgress);
         for (long index = 0; index < units; index++) {
             long commitOffset = firstCommitOffset + index;
-            queue.enqueue(event(commitOffset));
-            queueProgress.updateQueueCommitOffset(TOPIC, QUEUE_ID, commitOffset);
+            long queueOffset = seedQueueProgress.assignQueueOffset(TOPIC, QUEUE_ID);
+            queue.enqueue(event(queueOffset, commitOffset));
+            seedQueueProgress.updateQueueCommitOffset(TOPIC, QUEUE_ID, commitOffset);
         }
 
         queue.getMappedFileQueue().flush(0);
@@ -331,13 +392,19 @@ class ConsumeQueueRecoveryIntegrationTest {
 
     /** the checkpoint holds what enqueue reported: the index of the last written unit */
     private void saveProgress() {
-        saveProgress(seededUnits);
+        seedQueueProgress.saveQueueSnapshot(
+            TOPIC, QUEUE_ID, seedQueueProgress.getQueueSnapshot(TOPIC, QUEUE_ID)
+        );
+        seedStore.save();
     }
 
     /** the checkpoint doesn't match the data: it lags behind or runs ahead of it */
     private void saveProgress(long offset) {
-        String snapshot = offset + "," + seededLastCommitOffset;
-        seedStore.getQueueSnapshotMap().put(KeyUtils.buildQueueKey(TOPIC, QUEUE_ID), snapshot);
+        QueueOffset snapshot = new QueueOffset(1);
+        snapshot.updateQueueOffset(offset);
+        snapshot.updateCommitOffset(0, seededLastCommitOffset);
+
+        seedStore.saveQueueSnapshot(TOPIC, QUEUE_ID, snapshot.getSnapshot());
         seedStore.save();
     }
 
@@ -360,8 +427,6 @@ class ConsumeQueueRecoveryIntegrationTest {
         FileCheckpointStore checkpointStore = new FileCheckpointStore(ConfigMock.createStoreConfig(progressDir.toString()));
         checkpointStore.load();
         QueueOffsetManager assigner = new QueueOffsetManager(checkpointStore, 1);
-        // register the queue first so initialize() can restore its snapshot
-        assigner.getQueueOffset(TOPIC, QUEUE_ID);
         assigner.initialize();
 
         DefaultQueueProgress queueProgress = new DefaultQueueProgress(checkpointStore, new OffsetCodec(1), assigner, new IndexOffsetManager(checkpointStore, 1));
@@ -370,28 +435,19 @@ class ConsumeQueueRecoveryIntegrationTest {
     }
 
     private FileConsumeQueue openQueue(QueueProgress queueProgress) {
-        // FileConsumeQueue.getMinOffset() reports the byte offset of the first mapped file,
-        // while get(queueOffset) addresses units; keep the unit view for these assertions.
-        FileConsumeQueue queue = new FileConsumeQueue(TOPIC, QUEUE_ID, storeConfig, queueProgress) {
-            @Override
-            public long getMinOffset() {
-                return map2Unit(super.getMinOffset());
-            }
-
-            private long map2Unit(long position) {
-                return position / getUnitSize();
-            }
-        };
+        FileConsumeQueue queue = new FileConsumeQueue(TOPIC, QUEUE_ID, storeConfig, queueProgress);
         openQueues.add(queue);
         return queue;
     }
 
-    private CommitEvent event(long commitOffset) {
+    private CommitEvent event(long queueOffset, long commitOffset) {
         MessageBO messageBO = MessageBO.builder()
             .topic(TOPIC)
             .queueId(QUEUE_ID)
             .commitOffset(commitOffset)
             .messageLength(256)
+            .queueOffset(queueOffset)
+            .assignedQueueOffset(true)
             .build();
         messageBO.setSysFlag(0);
 
@@ -403,7 +459,7 @@ class ConsumeQueueRecoveryIntegrationTest {
     /** increaseOffset() hands out the index behind the recovered units, a unit written there is readable */
     private void assertAppend(FileConsumeQueue queue, long firstReadable, long nextIndex) {
         assertEquals(nextIndex, queue.assignOffset());
-        queue.enqueue(event(firstCommitOffset + nextIndex));
+        queue.enqueue(event(nextIndex, firstCommitOffset + nextIndex));
 
         assertIntact(queue, firstReadable, nextIndex + 1);
         assertNull(queue.get(nextIndex + 1));
@@ -461,6 +517,17 @@ class ConsumeQueueRecoveryIntegrationTest {
         try (RandomAccessFile file = new RandomAccessFile(path.toFile(), "rw")) {
             file.seek((long) (index % UNITS_PER_FILE) * UNIT_SIZE);
             file.write(new byte[UNIT_SIZE]);
+        }
+    }
+
+    /** overwrites the unit with the given record fields */
+    private void corruptUnit(int index, long commitOffset, int messageSize) throws IOException {
+        Path path = queueDir.resolve(fileName(index / UNITS_PER_FILE));
+        try (RandomAccessFile file = new RandomAccessFile(path.toFile(), "rw")) {
+            file.seek((long) (index % UNITS_PER_FILE) * UNIT_SIZE);
+            file.writeLong(commitOffset);
+            file.writeInt(messageSize);
+            file.writeLong(0L);
         }
     }
 }

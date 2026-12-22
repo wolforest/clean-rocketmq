@@ -56,7 +56,7 @@ public class ConsumeQueueRecoveryTest {
         FileConsumeQueue broken = mock(FileConsumeQueue.class);
         when(broken.getMappedFileQueue()).thenThrow(new IllegalStateException("broken"));
 
-        FileConsumeQueue healthy = writeOneUnit(tmpDir);
+        FileConsumeQueue healthy = restartWithOneUnit(tmpDir);
 
         recovery.register(broken);
         recovery.register(healthy);
@@ -65,15 +65,24 @@ public class ConsumeQueueRecoveryTest {
 
         assertEquals(0, healthy.getMinOffset());
         assertEquals(1, healthy.getMaxOffset());
+        // the scan writes the last written index back: one unit on disk is index 0
+        verify(queueProgress).updateQueueOffset("HealthyTopic", 0, 0L);
+        assertEquals(20, healthy.getMappedFileQueue().getFlushPosition());
+        verify(broken).getMappedFileQueue();
 
         healthy.getMappedFileQueue().shutdown(0);
     }
 
-    /** a queue with one unit written and its file still open: the recovery scans it behind the write position */
-    private FileConsumeQueue writeOneUnit(Path root) {
+    /**
+     * a queue with one unit written, then reopened the way a restart does:
+     * the loader publishes the file as full, so the zero tail behind the written
+     * unit is readable and the recovery can find where the data ends.
+     * recovering the still-open queue can't work, its write position hides the tail.
+     */
+    private FileConsumeQueue restartWithOneUnit(Path root) {
         StoreConfig storeConfig = ConfigMock.createStoreConfig(root.toString());
         when(queueProgress.reachesQueueCommitOffset(any(), anyInt(), anyLong())).thenReturn(true);
-        when(queueProgress.getQueueOffset("HealthyTopic", 0)).thenReturn(1L);
+        when(queueProgress.getQueueOffset("HealthyTopic", 0)).thenReturn(0L);
 
         FileConsumeQueue queue = new FileConsumeQueue("HealthyTopic", 0, storeConfig, queueProgress);
         MessageBO messageBO = MessageBO.builder()
@@ -86,6 +95,11 @@ public class ConsumeQueueRecoveryTest {
         messageBO.setSysFlag(0);
         queue.enqueue(CommitEvent.of(messageBO));
 
-        return queue;
+        queue.getMappedFileQueue().flush(0);
+        queue.getMappedFileQueue().shutdown(0);
+
+        FileConsumeQueue restarted = new FileConsumeQueue("HealthyTopic", 0, storeConfig, queueProgress);
+        restarted.getMappedFileQueue().load();
+        return restarted;
     }
 }
