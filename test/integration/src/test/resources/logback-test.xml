@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- console only, for the in-process store / broker started by the tests here -->
+<configuration>
+    <appender name="CONSOLE" class="ch.qos.logback.core.ConsoleAppender">
+        <encoder>
+            <pattern>%d{HH:mm:ss.SSS} [%thread] %-5level %logger{24} - %msg%n</pattern>
+        </encoder>
+    </appender>
+
+    <!-- the test store points its registryAddress at a port nothing listens on
+         (TestConfigs.writeStoreConfig), so its registration and heartbeat are
+         expected to fail; they would only drown the test output -->
+    <logger name="com.wolfmq.store.server.ha.core.ClusterService" level="OFF"/>
+    <logger name="com.wolfmq.store.server.bootstrap.StoreRegister" level="OFF"/>
+    <logger name="com.wolfmq.rpc.registry" level="WARN"/>
+
+    <logger name="io.netty" level="WARN"/>
+    <logger name="io.grpc" level="WARN"/>
+    <logger name="org.apache.rocketmq" level="WARN"/>
+
+    <root level="INFO">
+        <appender-ref ref="CONSOLE"/>
+    </root>
+</configuration>
