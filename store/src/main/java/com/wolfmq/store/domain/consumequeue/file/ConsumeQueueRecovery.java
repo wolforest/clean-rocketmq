@@ -44,6 +44,12 @@ public class ConsumeQueueRecovery implements ConsumeQueueRegistry {
         }
     }
 
+    /**
+     * three entries for three states, the branch tells the recovery policy:
+     *  1. clean shutdown: trust the checkpoint, restore to the exact offset
+     *  2. abnormal exit with a checkpoint: scan from the recorded position
+     *  3. abnormal exit without a checkpoint: scan the last three files
+     */
     private void recoverQueue(FileConsumeQueue queue) {
         if (queue.getMappedFileQueue().isEmpty()) {
             log.warn("consume queue has no mapped file, topic: {}, queueId: {}",
@@ -66,9 +72,14 @@ public class ConsumeQueueRecovery implements ConsumeQueueRegistry {
     }
 
     /**
-     * trust the progress on a clean shutdown, the write position is put at the max offset
+     * trust the progress on a clean shutdown, the write position is put behind
+     * the last written unit.
+     * the counter holds the index behind the last written unit (exclusive:
+     * the write path advances it after the unit is on disk), so the position
+     * is maxOffset * unitSize; it may run ahead of the data, then the phantom
+     * units behind the data stay readable as blanks
      *
-     * @param maxOffset queue offset behind the last written unit, what QueueProgress.getQueueOffset returns
+     * @param maxOffset queue offset behind the last written unit, what QueueProgress.getQueueOffset restores
      */
     private void recoverToOffset(FileConsumeQueue queue, long maxOffset) {
         MappedFileQueue fileQueue = queue.getMappedFileQueue();
@@ -83,72 +94,22 @@ public class ConsumeQueueRecovery implements ConsumeQueueRegistry {
                 continue;
             }
 
-            if (file.containsOffset(maxPosition)) {
+            // the last written byte decides, so a queue ending exactly at the
+            // end of its last file still finds the file
+            if (file.containsOffset(maxPosition - 1)) {
                 lastFile = file;
             }
         }
 
         if (null == lastFile) {
-            String msg = "[BUG]ConsumeQueue RecoverOffset Not Found:"
-                    + "recoverOffset = " + maxOffset
-                    + "topic = " +  queue.getTopic()
-                    + "queueId = " + queue.getQueueId();
-            throw new IllegalStateException(msg);
+            log.error("[BUG]checkpoint offset is out of the mapped files,"
+                    + " recover like no checkpoint, topic: {}, queueId: {}, maxOffset: {}",
+                queue.getTopic(), queue.getQueueId(), maxOffset);
+            recoverLastThreeFiles(queue);
+            return;
         }
 
         setMaxPosition(fileQueue, lastFile, maxPosition);
-        fileQueue.removeMappedFiles(dirtyFiles);
-    }
-
-    /**
-     * scan from the max offset on an abnormal exit, the data on disk is the source of truth
-     *  - the file which holds the max offset is truncated at it if nothing is valid behind
-     *  - a file without valid unit, and all the files behind it, are removed
-     *  - the progress is put behind the last valid unit
-     *
-     * @param startOffset queue offset to scan from, behind the last written unit
-     */
-    private void recoverFromOffset(FileConsumeQueue queue, long startOffset) {
-        MappedFileQueue fileQueue = queue.getMappedFileQueue();
-        long startPosition = startOffset * config.getUnitSize();
-
-        long maxPosition = -1;
-        boolean findMaxPosition = false;
-        MappedFile lastValidFile = null;
-        List<MappedFile> dirtyFiles = new ArrayList<>();
-
-        for (MappedFile file : fileQueue.getMappedFiles()) {
-            long fileMinPosition = file.getMinOffset() ;
-            long fileMaxPosition = fileMinPosition + file.getFileSize();
-
-            // skip the file before startPosition
-            if (startOffset <= fileMinPosition || startPosition >= fileMaxPosition) {
-                continue;
-            }
-
-            // remove all files after max offset
-            if (findMaxPosition) {
-                dirtyFiles.add(file);
-                continue;
-            }
-
-            // scan the MappedFile from startOffset or the start of the file
-            Long maxPositionInfile = findLastQueueUnit(queue, file, startPosition);
-            if (null != maxPositionInfile) {
-                maxPosition = maxPositionInfile;
-                lastValidFile = file;
-                continue;
-            }
-
-            findMaxPosition = true;
-        }
-
-        if (null != lastValidFile && maxPosition > 0) {
-            long maxOffset = maxPosition / config.getUnitSize();
-            queueProgress.updateQueueOffset(queue.getTopic(), queue.getQueueId(), maxOffset);
-            setMaxPosition(fileQueue, lastValidFile, maxPosition);
-        }
-
         fileQueue.removeMappedFiles(dirtyFiles);
     }
 
@@ -157,15 +118,168 @@ public class ConsumeQueueRecovery implements ConsumeQueueRegistry {
         MappedFile mappedFile;
         int size = mappedFileQueue.size();
 
-        if (size > 3) {
-            mappedFile = mappedFileQueue.getMappedFileByIndex(size - 3);
-        } else if (size > 0) {
-            mappedFile = mappedFileQueue.getMappedFileByIndex(0);
-        } else {
+        if (size <= 0) {
             return;
+        } else if (size > 3) {
+            mappedFile = mappedFileQueue.getMappedFileByIndex(size - 3);
+        } else {
+            mappedFile = mappedFileQueue.getMappedFileByIndex(0);
         }
 
         recoverFromOffset(queue, mappedFile.getMinOffset() / queue.getUnitSize());
+    }
+
+    /**
+     * scan from the max offset on an abnormal exit, the data on disk is the source of truth
+     *  - the scan starts at the file which holds the start offset, each file is
+     *    scanned from its own start
+     *  - the first invalid unit stops the scan: the data ends behind the last
+     *    valid one, a file without any valid unit is garbage
+     *  - a garbage file, and all the files behind it, are removed
+     *  - the progress is put behind the last valid unit, the write position too
+     *
+     * @param startOffset queue offset to scan from, behind the last written unit
+     */
+    private void recoverFromOffset(FileConsumeQueue queue, long startOffset) {
+        long startPosition = startOffset * config.getUnitSize();
+        int startFileIndex = firstDataFileIndex(queue, startPosition);
+
+        MappedFileQueue fileQueue = queue.getMappedFileQueue();
+        List<MappedFile> files = fileQueue.getMappedFiles();
+
+        long maxPosition = -1;
+        MappedFile lastValidFile = null;
+        List<MappedFile> dirtyFiles = new ArrayList<>();
+
+        for (int i = startFileIndex; i < files.size(); i++) {
+            MappedFile file = files.get(i);
+            long fileValidPosition = scanValidUnits(queue, file);
+
+            if (fileValidPosition == file.getMinOffset()) {
+                // nothing valid in this file: it and everything behind it is garbage
+                dirtyFiles.addAll(files.subList(i, files.size()));
+                break;
+            }
+
+            lastValidFile = file;
+            maxPosition = fileValidPosition;
+
+            if (fileValidPosition < file.getMinOffset() + file.getFileSize()) {
+                // the data ends inside this file: everything behind it is garbage
+                dirtyFiles.addAll(files.subList(i + 1, files.size()));
+                break;
+            }
+        }
+
+        if (null != lastValidFile && maxPosition > 0) {
+            long maxOffset = maxPosition / config.getUnitSize();
+            queueProgress.updateQueueOffset(queue.getTopic(), queue.getQueueId(), maxOffset);
+
+            setMaxPosition(fileQueue, lastValidFile, maxPosition);
+        } else {
+            // nothing valid anywhere: the queue starts over, the next writable index is 0
+            log.error("[BUG]no valid unit in the scanned files, drop {} file(s) and restart"
+                    + " the queue from zero, topic: {}, queueId: {}",
+                    files.size(), queue.getTopic(), queue.getQueueId()
+            );
+
+            queueProgress.updateQueueOffset(queue.getTopic(), queue.getQueueId(), 0);
+        }
+
+        fileQueue.removeMappedFiles(dirtyFiles);
+    }
+
+    /** the file which holds the position; out of range it is the last three files */
+    private int findStartFileIndex(List<MappedFile> files, long position) {
+        for (int i = 0; i < files.size(); i++) {
+            if (files.get(i).containsOffset(position)) {
+                return i;
+            }
+        }
+        return lastResortFileIndex(files.size());
+    }
+
+    private int lastResortFileIndex(int size) {
+        return Math.max(0, size - 3);
+    }
+
+    /**
+     * walk back from the file which holds the position over files without valid
+     * units, return the index of the first file that holds data: the checkpoint
+     * may point at a file without any, the data may sit in the file before it.
+     * out of range the walk starts at the last three files; it stops at the
+     * first file even when it holds none, an all-empty queue is the caller's case
+     */
+    private int firstDataFileIndex(FileConsumeQueue queue, long startPosition) {
+        MappedFileQueue fileQueue = queue.getMappedFileQueue();
+        List<MappedFile> files = fileQueue.getMappedFiles();
+
+        int index = findStartFileIndex(files, startPosition);
+        while (index > 0) {
+            MappedFile file = files.get(index);
+            long fileValidPosition = scanValidUnits(queue, file);
+            if (fileValidPosition > file.getMinOffset()) {
+                break;
+            }
+            index--;
+        }
+        return index;
+    }
+
+    /**
+     * scan the file from its start and return the position behind the last valid
+     * unit: minOffset when the file holds no valid unit at all, behind the last
+     * one when the data ends inside the file, the end of the file when it is
+     * written through.
+     * a pre-filled blank is skipped, it guards the head of a file whose queue
+     * started behind index zero; any other invalid unit stops the scan
+     */
+    private long scanValidUnits(FileConsumeQueue queue, MappedFile file) {
+        SelectedMappedBuffer fileBuffer = file.select(0);
+        if (null == fileBuffer) {
+            return file.getMinOffset();
+        }
+
+        try {
+            ByteBuffer byteBuffer = fileBuffer.getByteBuffer();
+            int cursor = 0;
+            long validPosition = file.getMinOffset();
+
+            while (byteBuffer.remaining() >= config.getUnitSize()) {
+                ByteBuffer record = byteBuffer.slice();
+                record.limit(config.getUnitSize());
+
+                long commitOffset = record.getLong();
+                int messageSize = record.getInt();
+
+                if (0 == commitOffset && Integer.MAX_VALUE == messageSize) {
+                    // pre-filled blank: not data, the scan continues behind it
+                    cursor += config.getUnitSize();
+                    byteBuffer.position(cursor);
+                    continue;
+                }
+
+                if (!isValidUnit(commitOffset, messageSize)) {
+                    // blank tail, torn or corrupt unit: the data ends here
+                    break;
+                }
+
+                queueProgress.updateQueueCommitOffset(queue.getTopic(), queue.getQueueId(), commitOffset);
+                cursor += config.getUnitSize();
+                validPosition = file.getMinOffset() + cursor;
+                byteBuffer.position(cursor);
+            }
+
+            return validPosition;
+        } finally {
+            fileBuffer.release();
+        }
+    }
+
+    private boolean isValidUnit(long commitOffset, int messageSize) {
+        return commitOffset >= 0
+            && messageSize > 0
+            && messageSize != Integer.MAX_VALUE;
     }
 
     /**
@@ -180,39 +294,6 @@ public class ConsumeQueueRecovery implements ConsumeQueueRegistry {
 
         fileQueue.setFlushPosition(maxPosition);
         fileQueue.setCommitPosition(maxPosition);
-    }
-
-    private Long findLastQueueUnit(FileConsumeQueue queue, MappedFile file, long fromPosition) {
-        int startPosition = (int) (fromPosition % file.getFileSize());
-        SelectedMappedBuffer fileBuffer = file.select(startPosition);
-        if (fileBuffer == null) {
-            return null;
-        }
-
-        try {
-            ByteBuffer byteBuffer = fileBuffer.getByteBuffer();
-
-            while (byteBuffer.remaining() > config.getUnitSize()) {
-                ByteBuffer record = byteBuffer.slice();
-                record.limit(config.getUnitSize());
-
-                long commitOffset = record.getLong();
-                int messageSize = record.getInt();
-
-                // empty queue unit
-                if (0 == commitOffset && 0 == messageSize) {
-                    return (long) startPosition;
-                }
-
-                queueProgress.updateQueueCommitOffset(queue.getTopic(), queue.getQueueId(), commitOffset);
-                startPosition += config.getUnitSize();
-                byteBuffer.position(startPosition);
-            }
-        } finally {
-            fileBuffer.release();
-        }
-
-        return null;
     }
 
 }

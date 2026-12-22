@@ -77,6 +77,7 @@ public class EnqueueService {
 
         long queueOffset = consumeQueueFacade.assignOffset(messageBO.getTopic(), messageBO.getQueueId());
         messageBO.setQueueOffset(queueOffset);
+        messageBO.setAssignedQueueOffset(true);
     }
 
     /** the message reached the commitlog: the queue counter moves to behind its index */
