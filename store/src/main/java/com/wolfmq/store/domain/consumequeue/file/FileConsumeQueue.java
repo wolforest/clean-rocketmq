@@ -169,6 +169,12 @@ public class FileConsumeQueue implements ConsumeQueue {
         return offset - offset % totalUnits + totalUnits ;
     }
 
+    /**
+     * the index behind the last written unit, derived from the mapped files:
+     * the last file's start position plus its insert position, in unit index.
+     * inflated between load() and recover() (loaded files are published full),
+     * accurate once the recovery has calibrated the write position.
+     */
     @Override
     public long getMaxOffset() {
         return mappedFileQueue.getMaxOffset() / queueConfig.getUnitSize();
