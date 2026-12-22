@@ -1,0 +1,367 @@
+{
+  "schema_version": 1,
+  "mode": "architecture",
+  "template_type": "architecture",
+  "style": 1,
+  "quality_profile": "standard",
+  "width": 1400,
+  "height": 1060,
+  "title": "Broker 装配：三个阶段的注册清单",
+  "subtitle": "Broker.initialize = ContextInitializer + ComponentRegister.execute（T0）→ manager.initialize（T1）→ start = manager.start（T2）；start 期 0 注册；shutdown 逆序",
+  "containers": [
+    {
+      "id": "t0",
+      "x": 40,
+      "y": 120,
+      "width": 1320,
+      "height": 180,
+      "label": "T0 装配期（6 处注册 · ComponentRegister.execute 顺序）"
+    },
+    {
+      "id": "t1",
+      "x": 40,
+      "y": 350,
+      "width": 1320,
+      "height": 430,
+      "label": "T1 initialize 期（33 处注册 · manager 注册顺序 = 启动顺序）"
+    },
+    {
+      "id": "t2",
+      "x": 40,
+      "y": 830,
+      "width": 1320,
+      "height": 160,
+      "label": "T2 start 期（0 处注册 · 只做启动动作）"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "ctxinit",
+      "kind": "rect",
+      "x": 80,
+      "y": 180,
+      "width": 260,
+      "height": 70,
+      "label": "ContextInitializer",
+      "sublabel": "配置 · 命令行参数 · 事件总线",
+      "fill": "#f9fafb",
+      "stroke": "#9ca3af",
+      "flat": true
+    },
+    {
+      "id": "netty",
+      "kind": "rect",
+      "x": 390,
+      "y": 180,
+      "width": 220,
+      "height": 70,
+      "label": "NettyClient",
+      "sublabel": "仅 context · 不进 manager",
+      "fill": "#f9fafb",
+      "stroke": "#9ca3af",
+      "flat": true
+    },
+    {
+      "id": "brokerreg",
+      "kind": "rect",
+      "x": 660,
+      "y": 180,
+      "width": 300,
+      "height": 70,
+      "label": "BrokerRegister + RouteLoader",
+      "sublabel": "条件 registryAddress 非空 · 进 manager",
+      "fill": "#f9fafb",
+      "stroke": "#9ca3af",
+      "flat": true
+    },
+    {
+      "id": "compreg",
+      "kind": "rect",
+      "x": 1010,
+      "y": 180,
+      "width": 300,
+      "height": 70,
+      "label": "ComponentRegister.execute",
+      "sublabel": "infra → domain → server 装配序",
+      "fill": "#f9fafb",
+      "stroke": "#9ca3af",
+      "flat": true
+    },
+    {
+      "id": "storeboot",
+      "kind": "rect",
+      "x": 80,
+      "y": 430,
+      "width": 280,
+      "height": 76,
+      "label": "StoreBootstrap",
+      "sublabel": "注册 5 门面 · throwOnNotFound 临时关",
+      "fill": "#f0fdfa",
+      "stroke": "#14b8a6",
+      "flat": true
+    },
+    {
+      "id": "embedboot",
+      "kind": "rect",
+      "x": 400,
+      "y": 430,
+      "width": 300,
+      "height": 76,
+      "label": "EmbedStoreBootstrap",
+      "sublabel": "条件 enableEmbedStore · registerAll(API)",
+      "fill": "#f0fdfa",
+      "stroke": "#14b8a6",
+      "flat": true
+    },
+    {
+      "id": "remoteboot",
+      "kind": "rect",
+      "x": 740,
+      "y": 430,
+      "width": 290,
+      "height": 76,
+      "label": "RemoteStoreBootstrap",
+      "sublabel": "注册 5 个 Remote 实现",
+      "fill": "#f0fdfa",
+      "stroke": "#14b8a6",
+      "flat": true
+    },
+    {
+      "id": "taskboot",
+      "kind": "rect",
+      "x": 1070,
+      "y": 430,
+      "width": 240,
+      "height": 76,
+      "label": "TaskBootstrap",
+      "sublabel": "注册 TaskLoader",
+      "fill": "#f0fdfa",
+      "stroke": "#14b8a6",
+      "flat": true
+    },
+    {
+      "id": "metaboot",
+      "kind": "rect",
+      "x": 80,
+      "y": 600,
+      "width": 230,
+      "height": 76,
+      "label": "MetaBootstrap",
+      "sublabel": "RouteService + Controller(API)",
+      "fill": "#eff6ff",
+      "stroke": "#2563eb",
+      "flat": true
+    },
+    {
+      "id": "transboot",
+      "kind": "rect",
+      "x": 340,
+      "y": 600,
+      "width": 250,
+      "height": 76,
+      "label": "TransactionBootstrap",
+      "sublabel": "Transaction + Controller(API)",
+      "fill": "#eff6ff",
+      "stroke": "#2563eb",
+      "flat": true
+    },
+    {
+      "id": "prodboot",
+      "kind": "rect",
+      "x": 620,
+      "y": 600,
+      "width": 250,
+      "height": 76,
+      "label": "ProducerBootstrap",
+      "sublabel": "ProducerManager 等 4 处",
+      "fill": "#eff6ff",
+      "stroke": "#2563eb",
+      "flat": true
+    },
+    {
+      "id": "timerboot",
+      "kind": "rect",
+      "x": 900,
+      "y": 600,
+      "width": 200,
+      "height": 76,
+      "label": "TimerBootstrap",
+      "sublabel": "0 注册 · 只挂钩子",
+      "fill": "#eff6ff",
+      "stroke": "#2563eb",
+      "flat": true
+    },
+    {
+      "id": "consboot",
+      "kind": "rect",
+      "x": 1130,
+      "y": 600,
+      "width": 220,
+      "height": 76,
+      "label": "ConsumerBootstrap",
+      "sublabel": "8 处 · 网关 + Controller(API)",
+      "fill": "#eff6ff",
+      "stroke": "#2563eb",
+      "flat": true
+    },
+    {
+      "id": "grpcboot",
+      "kind": "rect",
+      "x": 80,
+      "y": 890,
+      "width": 320,
+      "height": 70,
+      "label": "GrpcBootstrap / ChannelBootstrap",
+      "sublabel": "0 注册 · 起服务（依赖 T1 的 Controller）",
+      "fill": "#f9fafb",
+      "stroke": "#9ca3af",
+      "flat": true
+    },
+    {
+      "id": "startnote",
+      "kind": "rect",
+      "x": 480,
+      "y": 890,
+      "width": 420,
+      "height": 70,
+      "label": "manager.start()",
+      "sublabel": "全部 initialize 完才统一 start · 内嵌 store 在此启动",
+      "fill": "#f9fafb",
+      "stroke": "#9ca3af",
+      "flat": true
+    },
+    {
+      "id": "rpchole",
+      "kind": "rect",
+      "x": 980,
+      "y": 890,
+      "width": 330,
+      "height": 70,
+      "label": "registerRpc() = 空方法",
+      "sublabel": "broker rpc 服务端无装配入口（观察点）",
+      "fill": "#fef2f2",
+      "stroke": "#dc2626",
+      "flat": true
+    }
+  ],
+  "arrows": [
+    {
+      "id": "ctx-netty",
+      "source": "ctxinit",
+      "target": "netty",
+      "source_port": "right",
+      "target_port": "left",
+      "flow": "control"
+    },
+    {
+      "id": "netty-brokerreg",
+      "source": "netty",
+      "target": "brokerreg",
+      "source_port": "right",
+      "target_port": "left",
+      "flow": "control"
+    },
+    {
+      "id": "brokerreg-compreg",
+      "source": "brokerreg",
+      "target": "compreg",
+      "source_port": "right",
+      "target_port": "left",
+      "flow": "control"
+    },
+    {
+      "id": "compreg-storeboot",
+      "source": "compreg",
+      "target": "storeboot",
+      "source_port": "bottom",
+      "target_port": "top",
+      "flow": "feedback"
+    },
+    {
+      "id": "storeboot-embedboot",
+      "source": "storeboot",
+      "target": "embedboot",
+      "source_port": "right",
+      "target_port": "left",
+      "flow": "control"
+    },
+    {
+      "id": "embedboot-remoteboot",
+      "source": "embedboot",
+      "target": "remoteboot",
+      "source_port": "right",
+      "target_port": "left",
+      "flow": "control"
+    },
+    {
+      "id": "remoteboot-taskboot",
+      "source": "remoteboot",
+      "target": "taskboot",
+      "source_port": "right",
+      "target_port": "left",
+      "flow": "control"
+    },
+    {
+      "id": "taskboot-metaboot",
+      "source": "taskboot",
+      "target": "metaboot",
+      "source_port": "bottom",
+      "target_port": "top",
+      "flow": "feedback"
+    },
+    {
+      "id": "metaboot-transboot",
+      "source": "metaboot",
+      "target": "transboot",
+      "source_port": "right",
+      "target_port": "left",
+      "flow": "control"
+    },
+    {
+      "id": "transboot-prodboot",
+      "source": "transboot",
+      "target": "prodboot",
+      "source_port": "right",
+      "target_port": "left",
+      "flow": "control"
+    },
+    {
+      "id": "prodboot-timerboot",
+      "source": "prodboot",
+      "target": "timerboot",
+      "source_port": "right",
+      "target_port": "left",
+      "flow": "control"
+    },
+    {
+      "id": "timerboot-consboot",
+      "source": "timerboot",
+      "target": "consboot",
+      "source_port": "right",
+      "target_port": "left",
+      "flow": "control"
+    },
+    {
+      "id": "consboot-grpcboot",
+      "source": "consboot",
+      "target": "grpcboot",
+      "source_port": "bottom",
+      "target_port": "top",
+      "flow": "feedback"
+    }
+  ],
+  "legend_orientation": "horizontal",
+  "legend": [
+    {
+      "flow": "control",
+      "label": "同带装配顺序"
+    },
+    {
+      "flow": "feedback",
+      "label": "跨带阶段推进"
+    }
+  ],
+  "footer": "broker 装配 · T0=装配期注册 / T1=initialize 注册 / T2=start（0 注册）· Meta 先于其余 domain：给 Transaction/Producer/Consumer 供 RouteService",
+  "footer_x": 48,
+  "footer_y": 1020
+}

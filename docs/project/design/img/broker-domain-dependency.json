@@ -1,0 +1,315 @@
+{
+  "schema_version": 1,
+  "mode": "architecture",
+  "template_type": "architecture",
+  "style": 1,
+  "quality_profile": "standard",
+  "width": 1360,
+  "height": 1010,
+  "title": "Broker 四层与 domain 子域依赖",
+  "subtitle": "server 调 api Controller（由 domain 网关实现，构成装配环）→ 子域 → infra 门面；子域间业务边仅 5 条；红=装配回边（producer↔transaction 环）",
+  "nodes": [
+    {
+      "id": "server",
+      "kind": "rect",
+      "x": 70,
+      "y": 110,
+      "width": 320,
+      "height": 64,
+      "label": "server 层",
+      "sublabel": "grpc / channel · 装配 5 个 Bootstrap",
+      "fill": "#f9fafb",
+      "stroke": "#9ca3af",
+      "flat": true
+    },
+    {
+      "id": "api",
+      "kind": "rect",
+      "x": 560,
+      "y": 110,
+      "width": 360,
+      "height": 64,
+      "label": "broker.api",
+      "sublabel": "4 Controller · 由网关类实现",
+      "fill": "#f9fafb",
+      "stroke": "#9ca3af",
+      "flat": true
+    },
+    {
+      "id": "consumer",
+      "kind": "double_rect",
+      "x": 70,
+      "y": 280,
+      "width": 230,
+      "height": 76,
+      "label": "consumer",
+      "sublabel": "pop · ack · renew · revive",
+      "fill": "#eff6ff",
+      "stroke": "#2563eb",
+      "flat": true
+    },
+    {
+      "id": "meta",
+      "kind": "rect",
+      "x": 340,
+      "y": 280,
+      "width": 180,
+      "height": 76,
+      "label": "meta",
+      "sublabel": "RouteService 公共上游",
+      "fill": "#eff6ff",
+      "stroke": "#2563eb",
+      "flat": true
+    },
+    {
+      "id": "producer",
+      "kind": "double_rect",
+      "x": 550,
+      "y": 280,
+      "width": 220,
+      "height": 76,
+      "label": "producer",
+      "sublabel": "EnqueueService · 钩子链",
+      "fill": "#eff6ff",
+      "stroke": "#2563eb",
+      "flat": true
+    },
+    {
+      "id": "timer",
+      "kind": "rect",
+      "x": 790,
+      "y": 280,
+      "width": 180,
+      "height": 76,
+      "label": "timer",
+      "sublabel": "TimerHook · transit",
+      "fill": "#eff6ff",
+      "stroke": "#2563eb",
+      "flat": true
+    },
+    {
+      "id": "transaction",
+      "kind": "double_rect",
+      "x": 1000,
+      "y": 280,
+      "width": 280,
+      "height": 76,
+      "label": "transaction",
+      "sublabel": "prepare · check · receipt · service",
+      "fill": "#eff6ff",
+      "stroke": "#2563eb",
+      "flat": true
+    },
+    {
+      "id": "registryloader",
+      "kind": "rect",
+      "x": 320,
+      "y": 445,
+      "width": 220,
+      "height": 76,
+      "label": "rpc.registry",
+      "sublabel": "RouteLoader · nameserver 路由",
+      "fill": "#fef2f2",
+      "stroke": "#dc2626",
+      "flat": true
+    },
+    {
+      "id": "infrastore",
+      "kind": "rect",
+      "x": 600,
+      "y": 445,
+      "width": 320,
+      "height": 76,
+      "label": "infra.store 六门面",
+      "sublabel": "embed/remote 双模 · 28 条依赖",
+      "fill": "#f0fdfa",
+      "stroke": "#14b8a6",
+      "flat": true
+    },
+    {
+      "id": "rpcfacade",
+      "kind": "rect",
+      "x": 980,
+      "y": 445,
+      "width": 300,
+      "height": 76,
+      "label": "rpc.store.facade 直连出口",
+      "sublabel": "revive/ack/pop/renew/backup 共 9 处绕过门面",
+      "fill": "#fef2f2",
+      "stroke": "#dc2626",
+      "flat": true
+    },
+    {
+      "id": "embed",
+      "kind": "rect",
+      "x": 100,
+      "y": 615,
+      "width": 260,
+      "height": 76,
+      "label": "infra.embed",
+      "sublabel": "内嵌 store.Store · registerAll(API)",
+      "fill": "#f0fdfa",
+      "stroke": "#14b8a6",
+      "flat": true
+    },
+    {
+      "id": "remote",
+      "kind": "rect",
+      "x": 470,
+      "y": 615,
+      "width": 250,
+      "height": 76,
+      "label": "infra.remote",
+      "sublabel": "RpcClient 直连远端 store",
+      "fill": "#f0fdfa",
+      "stroke": "#14b8a6",
+      "flat": true
+    },
+    {
+      "id": "storemodule",
+      "kind": "rect",
+      "x": 100,
+      "y": 775,
+      "width": 260,
+      "height": 64,
+      "label": "com.wolfmq.store.Store",
+      "sublabel": "进程内完整 store",
+      "fill": "#eff6ff",
+      "stroke": "#2563eb",
+      "flat": true
+    },
+    {
+      "id": "consumeorder",
+      "kind": "rect",
+      "x": 470,
+      "y": 775,
+      "width": 250,
+      "height": 64,
+      "label": "ConsumeOrder 栈",
+      "sublabel": "门面/Embed/Remote 均未注册",
+      "fill": "#f9fafb",
+      "stroke": "#d1d5db",
+      "flat": true
+    }
+  ],
+  "arrows": [
+    {
+      "id": "server-api",
+      "source": "server",
+      "target": "api",
+      "source_port": "right",
+      "target_port": "left",
+      "flow": "control"
+    },
+    {
+      "id": "pop-meta",
+      "source": "consumer",
+      "target": "meta",
+      "source_port": "right",
+      "target_port": "left",
+      "flow": "control"
+    },
+    {
+      "id": "producer-meta",
+      "source": "producer",
+      "target": "meta",
+      "source_port": "left",
+      "target_port": "right",
+      "flow": "control"
+    },
+    {
+      "id": "producer-transaction",
+      "source": "producer",
+      "target": "transaction",
+      "source_port": "right",
+      "target_port": "left",
+      "flow": "control"
+    },
+    {
+      "id": "transaction-producer",
+      "source": "transaction",
+      "target": "producer",
+      "source_port": "bottom",
+      "target_port": "bottom",
+      "flow": "feedback"
+    },
+    {
+      "id": "timer-producer",
+      "source": "timer",
+      "target": "producer",
+      "source_port": "left",
+      "target_port": "right",
+      "flow": "control"
+    },
+    {
+      "id": "meta-registry",
+      "source": "meta",
+      "target": "registryloader",
+      "source_port": "bottom",
+      "target_port": "top",
+      "flow": "control"
+    },
+    {
+      "id": "producer-infrastore",
+      "source": "producer",
+      "target": "infrastore",
+      "source_port": "bottom",
+      "target_port": "top",
+      "flow": "control"
+    },
+    {
+      "id": "transaction-rpcfacade",
+      "source": "transaction",
+      "target": "rpcfacade",
+      "source_port": "bottom",
+      "target_port": "top",
+      "flow": "control"
+    },
+    {
+      "id": "infrastore-embed",
+      "source": "infrastore",
+      "target": "embed",
+      "source_port": "left",
+      "target_port": "top",
+      "flow": "control"
+    },
+    {
+      "id": "infrastore-remote",
+      "source": "infrastore",
+      "target": "remote",
+      "source_port": "bottom",
+      "target_port": "top",
+      "flow": "control"
+    },
+    {
+      "id": "embed-storemodule",
+      "source": "embed",
+      "target": "storemodule",
+      "source_port": "bottom",
+      "target_port": "top",
+      "flow": "control"
+    },
+    {
+      "id": "remote-rpcfacade",
+      "source": "remote",
+      "target": "rpcfacade",
+      "source_port": "right",
+      "target_port": "bottom",
+      "flow": "control"
+    }
+  ],
+  "legend_orientation": "horizontal",
+  "legend": [
+    {
+      "flow": "control",
+      "label": "依赖 / 调用"
+    },
+    {
+      "flow": "feedback",
+      "label": "装配回边 / rpc 直连出口"
+    }
+  ],
+  "footer": "broker 层间与子域依赖 · 循环：producer↔transaction（图中 U 形回边）、timer 内部 service↔transit（未展开）· ConsumeOrder 栈未接线",
+  "footer_x": 48,
+  "footer_y": 970
+}

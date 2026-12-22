@@ -1,0 +1,167 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1400 1060" width="1400" height="1060" data-generator="fireworks-tech-graph" data-schema-version="1" data-text-metrics="heuristic-v1" data-style-id="1" data-visual-theme="Flat Icon" data-diagram-type="architecture" data-motion-scene="" data-semantic-profile="generic" data-semantic-valid="true" data-quality-profile="standard" data-max-bends-per-edge="12" data-max-total-bends="100" data-max-route-stretch="5.0" data-max-bridged-crossings="8" data-min-node-gap="0.0" data-min-container-gutter="0.0" data-min-label-clearance="2.0" data-min-segment-length="0.0">
+  <defs>
+    <marker id="arrowA" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto">
+      <polygon points="0 0, 10 3.5, 0 7" fill="#7c3aed"/>
+    </marker>
+    <marker id="arrowB" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto">
+      <polygon points="0 0, 10 3.5, 0 7" fill="#10b981"/>
+    </marker>
+    <marker id="arrowC" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto">
+      <polygon points="0 0, 10 3.5, 0 7" fill="#2563eb"/>
+    </marker>
+    <marker id="arrowE" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto">
+      <polygon points="0 0, 10 3.5, 0 7" fill="#f97316"/>
+    </marker>
+    <marker id="arrowF" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto">
+      <polygon points="0 0, 10 3.5, 0 7" fill="#7c3aed"/>
+    </marker>
+    <marker id="arrowG" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto">
+      <polygon points="0 0, 10 3.5, 0 7" fill="#ef4444"/>
+    </marker>
+    <marker id="arrowH" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto">
+      <polygon points="0 0, 10 3.5, 0 7" fill="#6b7280"/>
+    </marker>
+    <filter id="shadowSoft" x="-20%" y="-20%" width="140%" height="160%">
+      <feDropShadow dx="0" dy="3" stdDeviation="6" flood-color="#0f172a" flood-opacity="0.12"/>
+    </filter>
+    <filter id="shadowGlass" x="-20%" y="-20%" width="140%" height="160%">
+      <feDropShadow dx="0" dy="10" stdDeviation="16" flood-color="#020617" flood-opacity="0.28"/>
+    </filter>
+    <style>
+    text { font-family: 'Helvetica Neue', Helvetica, Arial, 'PingFang SC', 'Noto Sans CJK SC', 'Microsoft YaHei', 'Microsoft JhengHei', 'SimHei', sans-serif; }
+    .title { font-size: 30px; font-weight: 700; fill: #111827; }
+    .subtitle { font-size: 14px; font-weight: 500; fill: #6b7280; }
+    .section { font-size: 13px; font-weight: 700; fill: #2563eb; letter-spacing: 1.4px; }
+    .section-sub { font-size: 12px; font-weight: 500; fill: #64748b; }
+    .node-title { font-weight: 700; fill: #111827; }
+    .node-sub { font-weight: 500; fill: #6b7280; }
+    .node-type { font-size: 12px; font-weight: 700; fill: #64748b; letter-spacing: 0.08em; }
+    .arrow-label { font-size: 12px; font-weight: 600; fill: #6b7280; }
+    .legend { font-size: 12px; font-weight: 500; fill: #6b7280; }
+    .footnote { font-size: 12px; font-weight: 500; fill: #64748b; }
+    .metric-label { font-size: 8.5px; font-weight: 700; fill: #64748b; text-transform: uppercase; }
+    .metric-value { font-size: 9.5px; font-weight: 700; fill: #111827; }
+    </style>
+  </defs>
+  <rect data-graph-role="background" width="1400.0" height="1060.0" fill="#ffffff"/>
+  <text x="700.0" y="56" text-anchor="middle" class="title">Broker 装配：三个阶段的注册清单</text>
+  <text x="700.0" y="82" text-anchor="middle" class="subtitle">Broker.initialize = ContextInitializer + ComponentRegister.execute（T0）→ manager.initialize（T1）→ start = manager.start（T2）；start 期 0 注册；shutdown 逆序</text>
+  <g id="t0" data-graph-role="container" data-container-id="t0" data-semantic-role="boundary" data-graph-bounds="40,120,1360,300">
+  <rect data-graph-role="container" x="40.0" y="120.0" width="1320.0" height="180.0" rx="16.0" fill="none" stroke="#dbe5f1" stroke-width="1.4" stroke-dasharray="6 5"/>
+  <text x="58.0" y="144.0" class="section">T0 装配期（6 处注册 · COMPONENTREGISTER.EXECUTE 顺序）</text>
+    <rect id="t0-header" data-graph-role="reserved" data-reserved-kind="container-header" x="48" y="126" width="398.42" height="30" fill="none" stroke="none"/>
+  </g>
+  <g id="t1" data-graph-role="container" data-container-id="t1" data-semantic-role="boundary" data-graph-bounds="40,350,1360,780">
+  <rect data-graph-role="container" x="40.0" y="350.0" width="1320.0" height="430.0" rx="16.0" fill="none" stroke="#dbe5f1" stroke-width="1.4" stroke-dasharray="6 5"/>
+  <text x="58.0" y="374.0" class="section">T1 INITIALIZE 期（33 处注册 · MANAGER 注册顺序 = 启动顺序）</text>
+    <rect id="t1-header" data-graph-role="reserved" data-reserved-kind="container-header" x="48" y="356" width="412.46" height="30" fill="none" stroke="none"/>
+  </g>
+  <g id="t2" data-graph-role="container" data-container-id="t2" data-semantic-role="boundary" data-graph-bounds="40,830,1360,990">
+  <rect data-graph-role="container" x="40.0" y="830.0" width="1320.0" height="160.0" rx="16.0" fill="none" stroke="#dbe5f1" stroke-width="1.4" stroke-dasharray="6 5"/>
+  <text x="58.0" y="854.0" class="section">T2 START 期（0 处注册 · 只做启动动作）</text>
+    <rect id="t2-header" data-graph-role="reserved" data-reserved-kind="container-header" x="48" y="836" width="277.26" height="30" fill="none" stroke="none"/>
+  </g>
+  <path id="ctx-netty" data-graph-role="edge" data-edge-id="ctx-netty" data-source="ctxinit" data-target="netty" data-edge-kind="flow" data-topic-id="" data-flow="control" data-motion-role="" data-motion-stage="" data-motion-order="" data-protocol="" data-via="" data-critical-path-id="" data-critical-hop="" data-critical-hops="" data-critical="false" data-bends="0" data-route-stretch="1.0" data-bridges="" d="M 340,215 L 390,215" fill="none" stroke="#7c3aed" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arrowA)"/>
+  <path id="netty-brokerreg" data-graph-role="edge" data-edge-id="netty-brokerreg" data-source="netty" data-target="brokerreg" data-edge-kind="flow" data-topic-id="" data-flow="control" data-motion-role="" data-motion-stage="" data-motion-order="" data-protocol="" data-via="" data-critical-path-id="" data-critical-hop="" data-critical-hops="" data-critical="false" data-bends="0" data-route-stretch="1.0" data-bridges="" d="M 610,215 L 660,215" fill="none" stroke="#7c3aed" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arrowA)"/>
+  <path id="brokerreg-compreg" data-graph-role="edge" data-edge-id="brokerreg-compreg" data-source="brokerreg" data-target="compreg" data-edge-kind="flow" data-topic-id="" data-flow="control" data-motion-role="" data-motion-stage="" data-motion-order="" data-protocol="" data-via="" data-critical-path-id="" data-critical-hop="" data-critical-hops="" data-critical="false" data-bends="0" data-route-stretch="1.0" data-bridges="" d="M 960,215 L 1010,215" fill="none" stroke="#7c3aed" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arrowA)"/>
+  <path id="compreg-storeboot" data-graph-role="edge" data-edge-id="compreg-storeboot" data-source="compreg" data-target="storeboot" data-edge-kind="flow" data-topic-id="" data-flow="feedback" data-motion-role="" data-motion-stage="" data-motion-order="" data-protocol="" data-via="" data-critical-path-id="" data-critical-hop="" data-critical-hops="" data-critical="false" data-bends="2" data-route-stretch="1.0" data-bridges="" d="M 1160,250 L 1160,386 L 220,386 L 220,430" fill="none" stroke="#ef4444" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arrowG)"/>
+  <path id="storeboot-embedboot" data-graph-role="edge" data-edge-id="storeboot-embedboot" data-source="storeboot" data-target="embedboot" data-edge-kind="flow" data-topic-id="" data-flow="control" data-motion-role="" data-motion-stage="" data-motion-order="" data-protocol="" data-via="" data-critical-path-id="" data-critical-hop="" data-critical-hops="" data-critical="false" data-bends="0" data-route-stretch="1.0" data-bridges="" d="M 360,468 L 400,468" fill="none" stroke="#7c3aed" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arrowA)"/>
+  <path id="embedboot-remoteboot" data-graph-role="edge" data-edge-id="embedboot-remoteboot" data-source="embedboot" data-target="remoteboot" data-edge-kind="flow" data-topic-id="" data-flow="control" data-motion-role="" data-motion-stage="" data-motion-order="" data-protocol="" data-via="" data-critical-path-id="" data-critical-hop="" data-critical-hops="" data-critical="false" data-bends="0" data-route-stretch="1.0" data-bridges="" d="M 700,468 L 740,468" fill="none" stroke="#7c3aed" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arrowA)"/>
+  <path id="remoteboot-taskboot" data-graph-role="edge" data-edge-id="remoteboot-taskboot" data-source="remoteboot" data-target="taskboot" data-edge-kind="flow" data-topic-id="" data-flow="control" data-motion-role="" data-motion-stage="" data-motion-order="" data-protocol="" data-via="" data-critical-path-id="" data-critical-hop="" data-critical-hops="" data-critical="false" data-bends="0" data-route-stretch="1.0" data-bridges="" d="M 1030,468 L 1070,468" fill="none" stroke="#7c3aed" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arrowA)"/>
+  <path id="taskboot-metaboot" data-graph-role="edge" data-edge-id="taskboot-metaboot" data-source="taskboot" data-target="metaboot" data-edge-kind="flow" data-topic-id="" data-flow="feedback" data-motion-role="" data-motion-stage="" data-motion-order="" data-protocol="" data-via="" data-critical-path-id="" data-critical-hop="" data-critical-hops="" data-critical="false" data-bends="2" data-route-stretch="1.0" data-bridges="" d="M 1190,506 L 1190,530 L 195,530 L 195,600" fill="none" stroke="#ef4444" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arrowG)"/>
+  <path id="metaboot-transboot" data-graph-role="edge" data-edge-id="metaboot-transboot" data-source="metaboot" data-target="transboot" data-edge-kind="flow" data-topic-id="" data-flow="control" data-motion-role="" data-motion-stage="" data-motion-order="" data-protocol="" data-via="" data-critical-path-id="" data-critical-hop="" data-critical-hops="" data-critical="false" data-bends="0" data-route-stretch="1.0" data-bridges="" d="M 310,638 L 340,638" fill="none" stroke="#7c3aed" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arrowA)"/>
+  <path id="transboot-prodboot" data-graph-role="edge" data-edge-id="transboot-prodboot" data-source="transboot" data-target="prodboot" data-edge-kind="flow" data-topic-id="" data-flow="control" data-motion-role="" data-motion-stage="" data-motion-order="" data-protocol="" data-via="" data-critical-path-id="" data-critical-hop="" data-critical-hops="" data-critical="false" data-bends="0" data-route-stretch="1.0" data-bridges="" d="M 590,638 L 620,638" fill="none" stroke="#7c3aed" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arrowA)"/>
+  <path id="prodboot-timerboot" data-graph-role="edge" data-edge-id="prodboot-timerboot" data-source="prodboot" data-target="timerboot" data-edge-kind="flow" data-topic-id="" data-flow="control" data-motion-role="" data-motion-stage="" data-motion-order="" data-protocol="" data-via="" data-critical-path-id="" data-critical-hop="" data-critical-hops="" data-critical="false" data-bends="0" data-route-stretch="1.0" data-bridges="" d="M 870,638 L 900,638" fill="none" stroke="#7c3aed" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arrowA)"/>
+  <path id="timerboot-consboot" data-graph-role="edge" data-edge-id="timerboot-consboot" data-source="timerboot" data-target="consboot" data-edge-kind="flow" data-topic-id="" data-flow="control" data-motion-role="" data-motion-stage="" data-motion-order="" data-protocol="" data-via="" data-critical-path-id="" data-critical-hop="" data-critical-hops="" data-critical="false" data-bends="0" data-route-stretch="1.0" data-bridges="" d="M 1100,638 L 1130,638" fill="none" stroke="#7c3aed" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arrowA)"/>
+  <path id="consboot-grpcboot" data-graph-role="edge" data-edge-id="consboot-grpcboot" data-source="consboot" data-target="grpcboot" data-edge-kind="flow" data-topic-id="" data-flow="feedback" data-motion-role="" data-motion-stage="" data-motion-order="" data-protocol="" data-via="" data-critical-path-id="" data-critical-hop="" data-critical-hops="" data-critical="false" data-bends="2" data-route-stretch="1.0" data-bridges="" d="M 1240,676 L 1240,866 L 240,866 L 240,890" fill="none" stroke="#ef4444" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arrowG)"/>
+  <g id="node-ctxinit" data-graph-role="node" data-node-id="ctxinit" data-semantic-role="rect" data-motion-role="" data-motion-stage="" data-motion-order="" data-parent="" data-deployment-id="" data-topic-id="" data-span-id="" data-station-order="" data-status="" data-start-ms="" data-duration-ms="" data-parent-span="" data-graph-bounds="80,180,340,250">
+  <rect x="80.0" y="180.0" width="260.0" height="70.0" rx="10.0" fill="#f9fafb" stroke="#9ca3af" stroke-width="1.8"/>
+  <text data-text-role="title" data-full-text="ContextInitializer" data-text-max-width="236.0" x="210.0" y="215.0" text-anchor="middle" class="node-title" font-size="18">ContextInitializer</text>
+  <text data-text-role="subtitle" data-full-text="配置 · 命令行参数 · 事件总线" data-text-max-width="236.0" x="210.0" y="237.0" text-anchor="middle" class="node-sub" font-size="12">配置 · 命令行参数 · 事件总线</text>
+  </g>
+  <g id="node-netty" data-graph-role="node" data-node-id="netty" data-semantic-role="rect" data-motion-role="" data-motion-stage="" data-motion-order="" data-parent="" data-deployment-id="" data-topic-id="" data-span-id="" data-station-order="" data-status="" data-start-ms="" data-duration-ms="" data-parent-span="" data-graph-bounds="390,180,610,250">
+  <rect x="390.0" y="180.0" width="220.0" height="70.0" rx="10.0" fill="#f9fafb" stroke="#9ca3af" stroke-width="1.8"/>
+  <text data-text-role="title" data-full-text="NettyClient" data-text-max-width="196.0" x="500.0" y="215.0" text-anchor="middle" class="node-title" font-size="18">NettyClient</text>
+  <text data-text-role="subtitle" data-full-text="仅 context · 不进 manager" data-text-max-width="196.0" x="500.0" y="237.0" text-anchor="middle" class="node-sub" font-size="12">仅 context · 不进 manager</text>
+  </g>
+  <g id="node-brokerreg" data-graph-role="node" data-node-id="brokerreg" data-semantic-role="rect" data-motion-role="" data-motion-stage="" data-motion-order="" data-parent="" data-deployment-id="" data-topic-id="" data-span-id="" data-station-order="" data-status="" data-start-ms="" data-duration-ms="" data-parent-span="" data-graph-bounds="660,180,960,250">
+  <rect x="660.0" y="180.0" width="300.0" height="70.0" rx="10.0" fill="#f9fafb" stroke="#9ca3af" stroke-width="1.8"/>
+  <text data-text-role="title" data-full-text="BrokerRegister + RouteLoader" data-text-max-width="276.0" x="810.0" y="215.0" text-anchor="middle" class="node-title" font-size="16.44">BrokerRegister + RouteLoader</text>
+  <text data-text-role="subtitle" data-full-text="条件 registryAddress 非空 · 进 manager" data-text-max-width="276.0" x="810.0" y="237.0" text-anchor="middle" class="node-sub" font-size="12">条件 registryAddress 非空 · 进 manager</text>
+  </g>
+  <g id="node-compreg" data-graph-role="node" data-node-id="compreg" data-semantic-role="rect" data-motion-role="" data-motion-stage="" data-motion-order="" data-parent="" data-deployment-id="" data-topic-id="" data-span-id="" data-station-order="" data-status="" data-start-ms="" data-duration-ms="" data-parent-span="" data-graph-bounds="1010,180,1310,250">
+  <rect x="1010.0" y="180.0" width="300.0" height="70.0" rx="10.0" fill="#f9fafb" stroke="#9ca3af" stroke-width="1.8"/>
+  <text data-text-role="title" data-full-text="ComponentRegister.execute" data-text-max-width="276.0" x="1160.0" y="215.0" text-anchor="middle" class="node-title" font-size="18">ComponentRegister.execute</text>
+  <text data-text-role="subtitle" data-full-text="infra → domain → server 装配序" data-text-max-width="276.0" x="1160.0" y="237.0" text-anchor="middle" class="node-sub" font-size="12">infra → domain → server 装配序</text>
+  </g>
+  <g id="node-storeboot" data-graph-role="node" data-node-id="storeboot" data-semantic-role="rect" data-motion-role="" data-motion-stage="" data-motion-order="" data-parent="" data-deployment-id="" data-topic-id="" data-span-id="" data-station-order="" data-status="" data-start-ms="" data-duration-ms="" data-parent-span="" data-graph-bounds="80,430,360,506">
+  <rect x="80.0" y="430.0" width="280.0" height="76.0" rx="10.0" fill="#f0fdfa" stroke="#14b8a6" stroke-width="1.8"/>
+  <text data-text-role="title" data-full-text="StoreBootstrap" data-text-max-width="256.0" x="220.0" y="468.0" text-anchor="middle" class="node-title" font-size="18">StoreBootstrap</text>
+  <text data-text-role="subtitle" data-full-text="注册 5 门面 · throwOnNotFound 临时关" data-text-max-width="256.0" x="220.0" y="490.0" text-anchor="middle" class="node-sub" font-size="12">注册 5 门面 · throwOnNotFound 临时关</text>
+  </g>
+  <g id="node-embedboot" data-graph-role="node" data-node-id="embedboot" data-semantic-role="rect" data-motion-role="" data-motion-stage="" data-motion-order="" data-parent="" data-deployment-id="" data-topic-id="" data-span-id="" data-station-order="" data-status="" data-start-ms="" data-duration-ms="" data-parent-span="" data-graph-bounds="400,430,700,506">
+  <rect x="400.0" y="430.0" width="300.0" height="76.0" rx="10.0" fill="#f0fdfa" stroke="#14b8a6" stroke-width="1.8"/>
+  <text data-text-role="title" data-full-text="EmbedStoreBootstrap" data-text-max-width="276.0" x="550.0" y="468.0" text-anchor="middle" class="node-title" font-size="18">EmbedStoreBootstrap</text>
+  <text data-text-role="subtitle" data-full-text="条件 enableEmbedStore · registerAll(API)" data-text-max-width="276.0" x="550.0" y="490.0" text-anchor="middle" class="node-sub" font-size="12">条件 enableEmbedStore · registerAll(API)</text>
+  </g>
+  <g id="node-remoteboot" data-graph-role="node" data-node-id="remoteboot" data-semantic-role="rect" data-motion-role="" data-motion-stage="" data-motion-order="" data-parent="" data-deployment-id="" data-topic-id="" data-span-id="" data-station-order="" data-status="" data-start-ms="" data-duration-ms="" data-parent-span="" data-graph-bounds="740,430,1030,506">
+  <rect x="740.0" y="430.0" width="290.0" height="76.0" rx="10.0" fill="#f0fdfa" stroke="#14b8a6" stroke-width="1.8"/>
+  <text data-text-role="title" data-full-text="RemoteStoreBootstrap" data-text-max-width="266.0" x="885.0" y="468.0" text-anchor="middle" class="node-title" font-size="18">RemoteStoreBootstrap</text>
+  <text data-text-role="subtitle" data-full-text="注册 5 个 Remote 实现" data-text-max-width="266.0" x="885.0" y="490.0" text-anchor="middle" class="node-sub" font-size="12">注册 5 个 Remote 实现</text>
+  </g>
+  <g id="node-taskboot" data-graph-role="node" data-node-id="taskboot" data-semantic-role="rect" data-motion-role="" data-motion-stage="" data-motion-order="" data-parent="" data-deployment-id="" data-topic-id="" data-span-id="" data-station-order="" data-status="" data-start-ms="" data-duration-ms="" data-parent-span="" data-graph-bounds="1070,430,1310,506">
+  <rect x="1070.0" y="430.0" width="240.0" height="76.0" rx="10.0" fill="#f0fdfa" stroke="#14b8a6" stroke-width="1.8"/>
+  <text data-text-role="title" data-full-text="TaskBootstrap" data-text-max-width="216.0" x="1190.0" y="468.0" text-anchor="middle" class="node-title" font-size="18">TaskBootstrap</text>
+  <text data-text-role="subtitle" data-full-text="注册 TaskLoader" data-text-max-width="216.0" x="1190.0" y="490.0" text-anchor="middle" class="node-sub" font-size="12">注册 TaskLoader</text>
+  </g>
+  <g id="node-metaboot" data-graph-role="node" data-node-id="metaboot" data-semantic-role="rect" data-motion-role="" data-motion-stage="" data-motion-order="" data-parent="" data-deployment-id="" data-topic-id="" data-span-id="" data-station-order="" data-status="" data-start-ms="" data-duration-ms="" data-parent-span="" data-graph-bounds="80,600,310,676">
+  <rect x="80.0" y="600.0" width="230.0" height="76.0" rx="10.0" fill="#eff6ff" stroke="#2563eb" stroke-width="1.8"/>
+  <text data-text-role="title" data-full-text="MetaBootstrap" data-text-max-width="206.0" x="195.0" y="638.0" text-anchor="middle" class="node-title" font-size="18">MetaBootstrap</text>
+  <text data-text-role="subtitle" data-full-text="RouteService + Controller(API)" data-text-max-width="206.0" x="195.0" y="660.0" text-anchor="middle" class="node-sub" font-size="11.98">RouteService + Controller(API)</text>
+  </g>
+  <g id="node-transboot" data-graph-role="node" data-node-id="transboot" data-semantic-role="rect" data-motion-role="" data-motion-stage="" data-motion-order="" data-parent="" data-deployment-id="" data-topic-id="" data-span-id="" data-station-order="" data-status="" data-start-ms="" data-duration-ms="" data-parent-span="" data-graph-bounds="340,600,590,676">
+  <rect x="340.0" y="600.0" width="250.0" height="76.0" rx="10.0" fill="#eff6ff" stroke="#2563eb" stroke-width="1.8"/>
+  <text data-text-role="title" data-full-text="TransactionBootstrap" data-text-max-width="226.0" x="465.0" y="638.0" text-anchor="middle" class="node-title" font-size="18">TransactionBootstrap</text>
+  <text data-text-role="subtitle" data-full-text="Transaction + Controller(API)" data-text-max-width="226.0" x="465.0" y="660.0" text-anchor="middle" class="node-sub" font-size="12">Transaction + Controller(API)</text>
+  </g>
+  <g id="node-prodboot" data-graph-role="node" data-node-id="prodboot" data-semantic-role="rect" data-motion-role="" data-motion-stage="" data-motion-order="" data-parent="" data-deployment-id="" data-topic-id="" data-span-id="" data-station-order="" data-status="" data-start-ms="" data-duration-ms="" data-parent-span="" data-graph-bounds="620,600,870,676">
+  <rect x="620.0" y="600.0" width="250.0" height="76.0" rx="10.0" fill="#eff6ff" stroke="#2563eb" stroke-width="1.8"/>
+  <text data-text-role="title" data-full-text="ProducerBootstrap" data-text-max-width="226.0" x="745.0" y="638.0" text-anchor="middle" class="node-title" font-size="18">ProducerBootstrap</text>
+  <text data-text-role="subtitle" data-full-text="ProducerManager 等 4 处" data-text-max-width="226.0" x="745.0" y="660.0" text-anchor="middle" class="node-sub" font-size="12">ProducerManager 等 4 处</text>
+  </g>
+  <g id="node-timerboot" data-graph-role="node" data-node-id="timerboot" data-semantic-role="rect" data-motion-role="" data-motion-stage="" data-motion-order="" data-parent="" data-deployment-id="" data-topic-id="" data-span-id="" data-station-order="" data-status="" data-start-ms="" data-duration-ms="" data-parent-span="" data-graph-bounds="900,600,1100,676">
+  <rect x="900.0" y="600.0" width="200.0" height="76.0" rx="10.0" fill="#eff6ff" stroke="#2563eb" stroke-width="1.8"/>
+  <text data-text-role="title" data-full-text="TimerBootstrap" data-text-max-width="176.0" x="1000.0" y="638.0" text-anchor="middle" class="node-title" font-size="18">TimerBootstrap</text>
+  <text data-text-role="subtitle" data-full-text="0 注册 · 只挂钩子" data-text-max-width="176.0" x="1000.0" y="660.0" text-anchor="middle" class="node-sub" font-size="12">0 注册 · 只挂钩子</text>
+  </g>
+  <g id="node-consboot" data-graph-role="node" data-node-id="consboot" data-semantic-role="rect" data-motion-role="" data-motion-stage="" data-motion-order="" data-parent="" data-deployment-id="" data-topic-id="" data-span-id="" data-station-order="" data-status="" data-start-ms="" data-duration-ms="" data-parent-span="" data-graph-bounds="1130,600,1350,676">
+  <rect x="1130.0" y="600.0" width="220.0" height="76.0" rx="10.0" fill="#eff6ff" stroke="#2563eb" stroke-width="1.8"/>
+  <text data-text-role="title" data-full-text="ConsumerBootstrap" data-text-max-width="196.0" x="1240.0" y="638.0" text-anchor="middle" class="node-title" font-size="18">ConsumerBootstrap</text>
+  <text data-text-role="subtitle" data-full-text="8 处 · 网关 + Controller(API)" data-text-max-width="196.0" x="1240.0" y="660.0" text-anchor="middle" class="node-sub" font-size="12">8 处 · 网关 + Controller(API)</text>
+  </g>
+  <g id="node-grpcboot" data-graph-role="node" data-node-id="grpcboot" data-semantic-role="rect" data-motion-role="" data-motion-stage="" data-motion-order="" data-parent="" data-deployment-id="" data-topic-id="" data-span-id="" data-station-order="" data-status="" data-start-ms="" data-duration-ms="" data-parent-span="" data-graph-bounds="80,890,400,960">
+  <rect x="80.0" y="890.0" width="320.0" height="70.0" rx="10.0" fill="#f9fafb" stroke="#9ca3af" stroke-width="1.8"/>
+  <text data-text-role="title" data-full-text="GrpcBootstrap / ChannelBootstrap" data-text-max-width="296.0" x="240.0" y="925.0" text-anchor="middle" class="node-title" font-size="15.34">GrpcBootstrap / ChannelBootstrap</text>
+  <text data-text-role="subtitle" data-full-text="0 注册 · 起服务（依赖 T1 的 Controller）" data-text-max-width="296.0" x="240.0" y="947.0" text-anchor="middle" class="node-sub" font-size="12">0 注册 · 起服务（依赖 T1 的 Controller）</text>
+  </g>
+  <g id="node-startnote" data-graph-role="node" data-node-id="startnote" data-semantic-role="rect" data-motion-role="" data-motion-stage="" data-motion-order="" data-parent="" data-deployment-id="" data-topic-id="" data-span-id="" data-station-order="" data-status="" data-start-ms="" data-duration-ms="" data-parent-span="" data-graph-bounds="480,890,900,960">
+  <rect x="480.0" y="890.0" width="420.0" height="70.0" rx="10.0" fill="#f9fafb" stroke="#9ca3af" stroke-width="1.8"/>
+  <text data-text-role="title" data-full-text="manager.start()" data-text-max-width="396.0" x="690.0" y="925.0" text-anchor="middle" class="node-title" font-size="18">manager.start()</text>
+  <text data-text-role="subtitle" data-full-text="全部 initialize 完才统一 start · 内嵌 store 在此启动" data-text-max-width="396.0" x="690.0" y="947.0" text-anchor="middle" class="node-sub" font-size="12">全部 initialize 完才统一 start · 内嵌 store 在此启动</text>
+  </g>
+  <g id="node-rpchole" data-graph-role="node" data-node-id="rpchole" data-semantic-role="rect" data-motion-role="" data-motion-stage="" data-motion-order="" data-parent="" data-deployment-id="" data-topic-id="" data-span-id="" data-station-order="" data-status="" data-start-ms="" data-duration-ms="" data-parent-span="" data-graph-bounds="980,890,1310,960">
+  <rect x="980.0" y="890.0" width="330.0" height="70.0" rx="10.0" fill="#fef2f2" stroke="#dc2626" stroke-width="1.8"/>
+  <text data-text-role="title" data-full-text="registerRpc() = 空方法" data-text-max-width="306.0" x="1145.0" y="925.0" text-anchor="middle" class="node-title" font-size="18">registerRpc() = 空方法</text>
+  <text data-text-role="subtitle" data-full-text="broker rpc 服务端无装配入口（观察点）" data-text-max-width="306.0" x="1145.0" y="947.0" text-anchor="middle" class="node-sub" font-size="12">broker rpc 服务端无装配入口（观察点）</text>
+  </g>
+  <g id="legend" data-graph-role="legend">
+    <rect id="legend-zone" data-graph-role="reserved" data-reserved-kind="legend" x="32" y="780" width="282" height="46" rx="10" fill="none" stroke="none"/>
+    <line data-graph-role="decoration" x1="42.0" y1="794.0" x2="72.0" y2="794.0" stroke="#7c3aed" stroke-width="2.4" marker-end="url(#arrowA)"/>
+    <text data-graph-role="decoration" x="82.0" y="798.0" class="legend">同带装配顺序</text>
+    <line data-graph-role="decoration" x1="182.0" y1="794.0" x2="212.0" y2="794.0" stroke="#ef4444" stroke-width="2.4" marker-end="url(#arrowG)"/>
+    <text data-graph-role="decoration" x="222.0" y="798.0" class="legend">跨带阶段推进</text>
+  </g>
+  <g id="footer" data-graph-role="reserved" data-graph-bounds="48,1008,895,1024">
+  <text x="48.0" y="1020.0" class="footnote">broker 装配 · T0=装配期注册 / T1=initialize 注册 / T2=start（0 注册）· Meta 先于其余 domain：给 Transaction/Producer/Consumer 供 RouteService</text>
+  </g>
+</svg>

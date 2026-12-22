@@ -1,0 +1,376 @@
+{
+  "schema_version": 1,
+  "mode": "architecture",
+  "template_type": "architecture",
+  "style": 1,
+  "quality_profile": "standard",
+  "width": 1440,
+  "height": 1120,
+  "title": "Store 装配：顺序供料链与 start 期跨阶段注入",
+  "subtitle": "T0 装配 → T1 八个 Bootstrap 依序 initialize（每个为后者供料）→ T2 start（0 注册，2 处 inject）；成立前提：全部 initialize 完才统一 start",
+  "containers": [
+    {
+      "id": "t0",
+      "x": 40,
+      "y": 120,
+      "width": 1360,
+      "height": 250,
+      "label": "T0 装配期（9 处注册 · Store.initialize 前半段）"
+    },
+    {
+      "id": "t1",
+      "x": 40,
+      "y": 420,
+      "width": 1360,
+      "height": 420,
+      "label": "T1 initialize 期（32 处注册 · domain 装配序：Offset→Meta→CommitLog→Dispatcher→ConsumeQueue→Index→MQ→Timer）"
+    },
+    {
+      "id": "t2",
+      "x": 40,
+      "y": 890,
+      "width": 1360,
+      "height": 170,
+      "label": "T2 start 期（0 处注册 · 2 处跨阶段注入）"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "ctxinit",
+      "kind": "rect",
+      "x": 80,
+      "y": 185,
+      "width": 260,
+      "height": 64,
+      "label": "ContextInitializer",
+      "sublabel": "StoreConfig",
+      "fill": "#f9fafb",
+      "stroke": "#9ca3af",
+      "flat": true
+    },
+    {
+      "id": "storestate",
+      "kind": "rect",
+      "x": 370,
+      "y": 185,
+      "width": 220,
+      "height": 64,
+      "label": "StoreState",
+      "sublabel": "干净停机标志 · Store.init",
+      "fill": "#f9fafb",
+      "stroke": "#9ca3af",
+      "flat": true
+    },
+    {
+      "id": "libinfra",
+      "kind": "rect",
+      "x": 620,
+      "y": 185,
+      "width": 300,
+      "height": 64,
+      "label": "EventBus · NettyClient",
+      "sublabel": "仅 context · 不进 manager",
+      "fill": "#f9fafb",
+      "stroke": "#9ca3af",
+      "flat": true
+    },
+    {
+      "id": "fileinfra",
+      "kind": "rect",
+      "x": 80,
+      "y": 280,
+      "width": 360,
+      "height": 64,
+      "label": "文件栈三件套",
+      "sublabel": "Scheduler · TransientPool(条件) · Allocate",
+      "fill": "#f9fafb",
+      "stroke": "#9ca3af",
+      "flat": true
+    },
+    {
+      "id": "storereg",
+      "kind": "rect",
+      "x": 500,
+      "y": 280,
+      "width": 320,
+      "height": 64,
+      "label": "StoreRegister",
+      "sublabel": "TopicService 用 lambda 延迟解析",
+      "fill": "#f9fafb",
+      "stroke": "#9ca3af",
+      "flat": true
+    },
+    {
+      "id": "offsetboot",
+      "kind": "rect",
+      "x": 80,
+      "y": 490,
+      "width": 220,
+      "height": 76,
+      "label": "OffsetBootstrap ①",
+      "sublabel": "QueueProgress · ConsumerOffset",
+      "fill": "#eff6ff",
+      "stroke": "#2563eb",
+      "flat": true
+    },
+    {
+      "id": "metaboot",
+      "kind": "rect",
+      "x": 330,
+      "y": 490,
+      "width": 220,
+      "height": 76,
+      "label": "MetaBootstrap ②",
+      "sublabel": "TopicService · 3 组 API 实现",
+      "fill": "#eff6ff",
+      "stroke": "#2563eb",
+      "flat": true
+    },
+    {
+      "id": "clboot",
+      "kind": "rect",
+      "x": 580,
+      "y": 490,
+      "width": 240,
+      "height": 76,
+      "label": "CommitLogBootstrap ③",
+      "sublabel": "Manager · Facade · API",
+      "fill": "#eff6ff",
+      "stroke": "#2563eb",
+      "flat": true
+    },
+    {
+      "id": "dispboot",
+      "kind": "rect",
+      "x": 850,
+      "y": 490,
+      "width": 240,
+      "height": 76,
+      "label": "DispatcherBootstrap ④",
+      "sublabel": "CommitHandlerManager 先就位",
+      "fill": "#eff6ff",
+      "stroke": "#2563eb",
+      "flat": true
+    },
+    {
+      "id": "cqboot",
+      "kind": "rect",
+      "x": 1120,
+      "y": 490,
+      "width": 250,
+      "height": 76,
+      "label": "ConsumeQueueBootstrap ⑤",
+      "sublabel": "createAll·load·recover·注册 handler",
+      "fill": "#eff6ff",
+      "stroke": "#2563eb",
+      "flat": true
+    },
+    {
+      "id": "idxboot",
+      "kind": "rect",
+      "x": 80,
+      "y": 680,
+      "width": 230,
+      "height": 76,
+      "label": "IndexBootstrap ⑥",
+      "sublabel": "FileIndexService · 注册 handler",
+      "fill": "#eff6ff",
+      "stroke": "#2563eb",
+      "flat": true
+    },
+    {
+      "id": "mqboot",
+      "kind": "rect",
+      "x": 340,
+      "y": 680,
+      "width": 320,
+      "height": 76,
+      "label": "MQBootstrap ⑦",
+      "sublabel": "Enqueue/Dequeue/Message + 嵌套 AckBootstrap",
+      "fill": "#eff6ff",
+      "stroke": "#2563eb",
+      "flat": true
+    },
+    {
+      "id": "timerboot",
+      "kind": "rect",
+      "x": 690,
+      "y": 680,
+      "width": 240,
+      "height": 76,
+      "label": "TimerBootstrap ⑧",
+      "sublabel": "策略选择 · 用 MessageService",
+      "fill": "#eff6ff",
+      "stroke": "#2563eb",
+      "flat": true
+    },
+    {
+      "id": "servernote",
+      "kind": "rect",
+      "x": 960,
+      "y": 680,
+      "width": 410,
+      "height": 76,
+      "label": "server 段：RpcBootstrap → HABootstrap",
+      "sublabel": "HABootstrap 注册 CommitLogSynchronizer",
+      "fill": "#faf5ff",
+      "stroke": "#9333ea",
+      "flat": true
+    },
+    {
+      "id": "inject1",
+      "kind": "rect",
+      "x": 80,
+      "y": 950,
+      "width": 380,
+      "height": 76,
+      "label": "MetaBootstrap.start",
+      "sublabel": "inject(ConsumeQueueFacade, StoreRegister) → TopicService",
+      "fill": "#faf5ff",
+      "stroke": "#9333ea",
+      "flat": true
+    },
+    {
+      "id": "inject2",
+      "kind": "rect",
+      "x": 500,
+      "y": 950,
+      "width": 380,
+      "height": 76,
+      "label": "MQBootstrap.start",
+      "sublabel": "inject(CommitLogSynchronizer) → EnqueueService",
+      "fill": "#faf5ff",
+      "stroke": "#9333ea",
+      "flat": true
+    },
+    {
+      "id": "rationale",
+      "kind": "rect",
+      "x": 920,
+      "y": 950,
+      "width": 450,
+      "height": 76,
+      "label": "为什么能在 start 拿到？",
+      "sublabel": "manager 先跑完全部 initialize 再统一 start · 晚辈产物对前辈 start 可见",
+      "fill": "#f9fafb",
+      "stroke": "#9ca3af",
+      "flat": true
+    }
+  ],
+  "arrows": [
+    {
+      "id": "ctx-state",
+      "source": "ctxinit",
+      "target": "storestate",
+      "source_port": "right",
+      "target_port": "left",
+      "flow": "control"
+    },
+    {
+      "id": "state-lib",
+      "source": "storestate",
+      "target": "libinfra",
+      "source_port": "right",
+      "target_port": "left",
+      "flow": "control"
+    },
+    {
+      "id": "offset-meta",
+      "source": "offsetboot",
+      "target": "metaboot",
+      "source_port": "right",
+      "target_port": "left",
+      "flow": "control"
+    },
+    {
+      "id": "meta-cl",
+      "source": "metaboot",
+      "target": "clboot",
+      "source_port": "right",
+      "target_port": "left",
+      "flow": "control"
+    },
+    {
+      "id": "cl-disp",
+      "source": "clboot",
+      "target": "dispboot",
+      "source_port": "right",
+      "target_port": "left",
+      "flow": "control"
+    },
+    {
+      "id": "disp-cq",
+      "source": "dispboot",
+      "target": "cqboot",
+      "source_port": "right",
+      "target_port": "left",
+      "flow": "control"
+    },
+    {
+      "id": "cq-idx",
+      "source": "cqboot",
+      "target": "idxboot",
+      "source_port": "bottom",
+      "target_port": "top",
+      "flow": "feedback"
+    },
+    {
+      "id": "idx-mq",
+      "source": "idxboot",
+      "target": "mqboot",
+      "source_port": "right",
+      "target_port": "left",
+      "flow": "control"
+    },
+    {
+      "id": "mq-timer",
+      "source": "mqboot",
+      "target": "timerboot",
+      "source_port": "right",
+      "target_port": "left",
+      "flow": "control"
+    },
+    {
+      "id": "timer-server",
+      "source": "timerboot",
+      "target": "servernote",
+      "source_port": "right",
+      "target_port": "left",
+      "flow": "control"
+    },
+    {
+      "id": "inject1-src",
+      "source": "cqboot",
+      "target": "inject1",
+      "source_port": "bottom",
+      "target_port": "top",
+      "flow": "async"
+    },
+    {
+      "id": "inject2-src",
+      "source": "servernote",
+      "target": "inject2",
+      "source_port": "bottom",
+      "target_port": "top",
+      "flow": "async"
+    }
+  ],
+  "legend_orientation": "horizontal",
+  "legend": [
+    {
+      "flow": "control",
+      "label": "同带装配顺序"
+    },
+    {
+      "flow": "feedback",
+      "label": "跨带阶段推进"
+    },
+    {
+      "flow": "async",
+      "label": "start 期注入来源"
+    }
+  ],
+  "footer": "store 装配 · 供料链：Offset→Meta(TopicService)→CommitLog(Manager)→Dispatcher(handlerManager)→ConsumeQueue(Facade)→MQ(MessageService)→Timer · 顺序不满足的 2 处用 start 注入",
+  "footer_x": 48,
+  "footer_y": 1085
+}

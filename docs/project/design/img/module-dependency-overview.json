@@ -1,0 +1,180 @@
+{
+  "schema_version": 1,
+  "mode": "architecture",
+  "template_type": "architecture",
+  "style": 1,
+  "quality_profile": "standard",
+  "width": 1280,
+  "height": 640,
+  "title": "WolfMQ 模块间依赖全景",
+  "subtitle": "依赖方向严格单向：broker / store / rpc / registry 都只依赖 common；broker 经 EmbedStoreBootstrap 内嵌 store（全仓库唯一 broker→store 边）",
+  "nodes": [
+    {
+      "id": "broker",
+      "kind": "double_rect",
+      "x": 240,
+      "y": 110,
+      "width": 260,
+      "height": 64,
+      "label": "broker",
+      "sublabel": "api · domain · infra · server",
+      "fill": "#eff6ff",
+      "stroke": "#2563eb",
+      "flat": true
+    },
+    {
+      "id": "registry",
+      "kind": "rect",
+      "x": 960,
+      "y": 110,
+      "width": 220,
+      "height": 64,
+      "label": "registry",
+      "sublabel": "注册中心 · RouteLoader",
+      "fill": "#f0fdfa",
+      "stroke": "#14b8a6",
+      "flat": true
+    },
+    {
+      "id": "rpc",
+      "kind": "rect",
+      "x": 700,
+      "y": 280,
+      "width": 220,
+      "height": 64,
+      "label": "rpc",
+      "sublabel": "remoting · store.facade 客户端",
+      "fill": "#f0fdfa",
+      "stroke": "#14b8a6",
+      "flat": true
+    },
+    {
+      "id": "store",
+      "kind": "double_rect",
+      "x": 240,
+      "y": 280,
+      "width": 260,
+      "height": 64,
+      "label": "store",
+      "sublabel": "commitlog · consumequeue · timer",
+      "fill": "#eff6ff",
+      "stroke": "#2563eb",
+      "flat": true
+    },
+    {
+      "id": "common",
+      "kind": "rect",
+      "x": 460,
+      "y": 460,
+      "width": 320,
+      "height": 64,
+      "label": "common",
+      "sublabel": "共享内核：模型 / 配置 / 水位 / 派发 SPI",
+      "fill": "#fff7ed",
+      "stroke": "#ea580c",
+      "flat": true
+    },
+    {
+      "id": "embedbridge",
+      "kind": "rect",
+      "x": 240,
+      "y": 430,
+      "width": 180,
+      "height": 56,
+      "label": "内嵌桥",
+      "sublabel": "EmbedStoreBootstrap",
+      "fill": "#f9fafb",
+      "stroke": "#9ca3af",
+      "flat": true
+    }
+  ],
+  "arrows": [
+    {
+      "id": "broker-store",
+      "source": "broker",
+      "target": "store",
+      "source_port": "bottom",
+      "target_port": "top",
+      "flow": "control"
+    },
+    {
+      "id": "broker-registry",
+      "source": "broker",
+      "target": "registry",
+      "source_port": "right",
+      "target_port": "left",
+      "flow": "control"
+    },
+    {
+      "id": "broker-rpc",
+      "source": "broker",
+      "target": "rpc",
+      "source_port": "bottom",
+      "target_port": "left",
+      "flow": "control"
+    },
+    {
+      "id": "store-rpc",
+      "source": "store",
+      "target": "rpc",
+      "source_port": "right",
+      "target_port": "left",
+      "flow": "control"
+    },
+    {
+      "id": "store-common",
+      "source": "store",
+      "target": "common",
+      "source_port": "bottom",
+      "target_port": "left",
+      "flow": "control"
+    },
+    {
+      "id": "rpc-common",
+      "source": "rpc",
+      "target": "common",
+      "source_port": "bottom",
+      "target_port": "right",
+      "flow": "control"
+    },
+    {
+      "id": "registry-rpc",
+      "source": "registry",
+      "target": "rpc",
+      "source_port": "bottom",
+      "target_port": "right",
+      "flow": "control"
+    },
+    {
+      "id": "registry-common",
+      "source": "registry",
+      "target": "common",
+      "source_port": "bottom",
+      "target_port": "right",
+      "flow": "control"
+    },
+    {
+      "id": "embed-store",
+      "source": "embedbridge",
+      "target": "store",
+      "source_port": "top",
+      "target_port": "bottom",
+      "flow": "control"
+    },
+    {
+      "id": "broker-embed",
+      "source": "broker",
+      "target": "embedbridge",
+      "source_port": "bottom",
+      "target_port": "top",
+      "flow": "control"
+    }
+  ],
+  "legend_orientation": "horizontal",
+  "legend": [
+    { "flow": "control", "label": "模块依赖" }
+  ],
+  "footer": "WolfMQ 模块依赖 · docs/project/design · 快照 2026-12-15（含未提交改动）",
+  "footer_x": 48,
+  "footer_y": 600
+}

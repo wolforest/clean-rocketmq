@@ -1,0 +1,101 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 640" width="1280" height="640" data-generator="fireworks-tech-graph" data-schema-version="1" data-text-metrics="heuristic-v1" data-style-id="1" data-visual-theme="Flat Icon" data-diagram-type="architecture" data-motion-scene="" data-semantic-profile="generic" data-semantic-valid="true" data-quality-profile="standard" data-max-bends-per-edge="12" data-max-total-bends="100" data-max-route-stretch="5.0" data-max-bridged-crossings="8" data-min-node-gap="0.0" data-min-container-gutter="0.0" data-min-label-clearance="2.0" data-min-segment-length="0.0">
+  <defs>
+    <marker id="arrowA" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto">
+      <polygon points="0 0, 10 3.5, 0 7" fill="#7c3aed"/>
+    </marker>
+    <marker id="arrowB" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto">
+      <polygon points="0 0, 10 3.5, 0 7" fill="#10b981"/>
+    </marker>
+    <marker id="arrowC" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto">
+      <polygon points="0 0, 10 3.5, 0 7" fill="#2563eb"/>
+    </marker>
+    <marker id="arrowE" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto">
+      <polygon points="0 0, 10 3.5, 0 7" fill="#f97316"/>
+    </marker>
+    <marker id="arrowF" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto">
+      <polygon points="0 0, 10 3.5, 0 7" fill="#7c3aed"/>
+    </marker>
+    <marker id="arrowG" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto">
+      <polygon points="0 0, 10 3.5, 0 7" fill="#ef4444"/>
+    </marker>
+    <marker id="arrowH" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto">
+      <polygon points="0 0, 10 3.5, 0 7" fill="#6b7280"/>
+    </marker>
+    <filter id="shadowSoft" x="-20%" y="-20%" width="140%" height="160%">
+      <feDropShadow dx="0" dy="3" stdDeviation="6" flood-color="#0f172a" flood-opacity="0.12"/>
+    </filter>
+    <filter id="shadowGlass" x="-20%" y="-20%" width="140%" height="160%">
+      <feDropShadow dx="0" dy="10" stdDeviation="16" flood-color="#020617" flood-opacity="0.28"/>
+    </filter>
+    <style>
+    text { font-family: 'Helvetica Neue', Helvetica, Arial, 'PingFang SC', 'Noto Sans CJK SC', 'Microsoft YaHei', 'Microsoft JhengHei', 'SimHei', sans-serif; }
+    .title { font-size: 30px; font-weight: 700; fill: #111827; }
+    .subtitle { font-size: 14px; font-weight: 500; fill: #6b7280; }
+    .section { font-size: 13px; font-weight: 700; fill: #2563eb; letter-spacing: 1.4px; }
+    .section-sub { font-size: 12px; font-weight: 500; fill: #64748b; }
+    .node-title { font-weight: 700; fill: #111827; }
+    .node-sub { font-weight: 500; fill: #6b7280; }
+    .node-type { font-size: 12px; font-weight: 700; fill: #64748b; letter-spacing: 0.08em; }
+    .arrow-label { font-size: 12px; font-weight: 600; fill: #6b7280; }
+    .legend { font-size: 12px; font-weight: 500; fill: #6b7280; }
+    .footnote { font-size: 12px; font-weight: 500; fill: #64748b; }
+    .metric-label { font-size: 8.5px; font-weight: 700; fill: #64748b; text-transform: uppercase; }
+    .metric-value { font-size: 9.5px; font-weight: 700; fill: #111827; }
+    </style>
+  </defs>
+  <rect data-graph-role="background" width="1280.0" height="640.0" fill="#ffffff"/>
+  <text x="640.0" y="56" text-anchor="middle" class="title">WolfMQ 模块间依赖全景</text>
+  <text x="640.0" y="82" text-anchor="middle" class="subtitle">依赖方向严格单向：broker / store / rpc / registry 都只依赖 common；broker 经 EmbedStoreBootstrap 内嵌 store（全仓库唯一 broker→store 边）</text>
+  <path id="broker-store" data-graph-role="edge" data-edge-id="broker-store" data-source="broker" data-target="store" data-edge-kind="flow" data-topic-id="" data-flow="control" data-motion-role="" data-motion-stage="" data-motion-order="" data-protocol="" data-via="" data-critical-path-id="" data-critical-hop="" data-critical-hops="" data-critical="false" data-bends="2" data-route-stretch="1.0" data-bridges="" d="M 388,174 L 388,194.4 L 370,194.4 L 370,280" fill="none" stroke="#7c3aed" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arrowA)"/>
+  <path id="broker-registry" data-graph-role="edge" data-edge-id="broker-registry" data-source="broker" data-target="registry" data-edge-kind="flow" data-topic-id="" data-flow="control" data-motion-role="" data-motion-stage="" data-motion-order="" data-protocol="" data-via="" data-critical-path-id="" data-critical-hop="" data-critical-hops="" data-critical="false" data-bends="0" data-route-stretch="1.0" data-bridges="" d="M 500,142 L 960,142" fill="none" stroke="#7c3aed" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arrowA)"/>
+  <path id="broker-rpc-bridge-mask" data-graph-role="bridge-mask" data-owner="broker-rpc" d="M 370,174 L 383,174 A 5 5 0 0 0 393,174 L 679.6,174 L 679.6,303 L 700,303" fill="none" stroke="#ffffff" stroke-width="6.9" stroke-linecap="round" stroke-linejoin="round"/>
+  <path id="broker-rpc" data-graph-role="edge" data-edge-id="broker-rpc" data-source="broker" data-target="rpc" data-edge-kind="flow" data-topic-id="" data-flow="control" data-motion-role="" data-motion-stage="" data-motion-order="" data-protocol="" data-via="" data-critical-path-id="" data-critical-hop="" data-critical-hops="" data-critical="false" data-bends="2" data-route-stretch="1.0" data-bridges="388,174" d="M 370,174 L 383,174 A 5 5 0 0 0 393,174 L 679.6,174 L 679.6,303 L 700,303" fill="none" stroke="#7c3aed" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arrowA)"/>
+  <path id="store-rpc" data-graph-role="edge" data-edge-id="store-rpc" data-source="store" data-target="rpc" data-edge-kind="flow" data-topic-id="" data-flow="control" data-motion-role="" data-motion-stage="" data-motion-order="" data-protocol="" data-via="" data-critical-path-id="" data-critical-hop="" data-critical-hops="" data-critical="false" data-bends="2" data-route-stretch="1.0" data-bridges="" d="M 500,312 L 520.4,312 L 520.4,321 L 700,321" fill="none" stroke="#7c3aed" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arrowA)"/>
+  <path id="store-common" data-graph-role="edge" data-edge-id="store-common" data-source="store" data-target="common" data-edge-kind="flow" data-topic-id="" data-flow="control" data-motion-role="" data-motion-stage="" data-motion-order="" data-protocol="" data-via="" data-critical-path-id="" data-critical-hop="" data-critical-hops="" data-critical="false" data-bends="3" data-route-stretch="1.0" data-bridges="" d="M 379,344 L 379,364.4 L 420,364.4 L 420,492 L 460,492" fill="none" stroke="#7c3aed" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arrowA)"/>
+  <path id="rpc-common" data-graph-role="edge" data-edge-id="rpc-common" data-source="rpc" data-target="common" data-edge-kind="flow" data-topic-id="" data-flow="control" data-motion-role="" data-motion-stage="" data-motion-order="" data-protocol="" data-via="" data-critical-path-id="" data-critical-hop="" data-critical-hops="" data-critical="false" data-bends="1" data-route-stretch="1.0" data-bridges="" d="M 810,344 L 810,501 L 780,501" fill="none" stroke="#7c3aed" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arrowA)"/>
+  <path id="registry-rpc" data-graph-role="edge" data-edge-id="registry-rpc" data-source="registry" data-target="rpc" data-edge-kind="flow" data-topic-id="" data-flow="control" data-motion-role="" data-motion-stage="" data-motion-order="" data-protocol="" data-via="" data-critical-path-id="" data-critical-hop="" data-critical-hops="" data-critical="false" data-bends="1" data-route-stretch="1.0" data-bridges="" d="M 1079,174 L 1079,312 L 920,312" fill="none" stroke="#7c3aed" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arrowA)"/>
+  <path id="registry-common-bridge-mask" data-graph-role="bridge-mask" data-owner="registry-common" d="M 1061,174 L 1061,307 A 5 5 0 0 1 1061,317 L 1061,483 L 815,483 A 5 5 0 0 1 805,483 L 780,483" fill="none" stroke="#ffffff" stroke-width="6.9" stroke-linecap="round" stroke-linejoin="round"/>
+  <path id="registry-common" data-graph-role="edge" data-edge-id="registry-common" data-source="registry" data-target="common" data-edge-kind="flow" data-topic-id="" data-flow="control" data-motion-role="" data-motion-stage="" data-motion-order="" data-protocol="" data-via="" data-critical-path-id="" data-critical-hop="" data-critical-hops="" data-critical="false" data-bends="1" data-route-stretch="1.0" data-bridges="810,483;1061,312" d="M 1061,174 L 1061,307 A 5 5 0 0 1 1061,317 L 1061,483 L 815,483 A 5 5 0 0 1 805,483 L 780,483" fill="none" stroke="#7c3aed" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arrowA)"/>
+  <path id="embed-store" data-graph-role="edge" data-edge-id="embed-store" data-source="embedbridge" data-target="store" data-edge-kind="flow" data-topic-id="" data-flow="control" data-motion-role="" data-motion-stage="" data-motion-order="" data-protocol="" data-via="" data-critical-path-id="" data-critical-hop="" data-critical-hops="" data-critical="false" data-bends="2" data-route-stretch="1.0" data-bridges="" d="M 339,430 L 339,364.4 L 361,364.4 L 361,344" fill="none" stroke="#7c3aed" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arrowA)"/>
+  <path id="broker-embed" data-graph-role="edge" data-edge-id="broker-embed" data-source="broker" data-target="embedbridge" data-edge-kind="flow" data-topic-id="" data-flow="control" data-motion-role="" data-motion-stage="" data-motion-order="" data-protocol="" data-via="" data-critical-path-id="" data-critical-hop="" data-critical-hops="" data-critical="false" data-bends="4" data-route-stretch="1.732" data-bridges="" d="M 352,174 L 352,194.4 L 216,194.4 L 216,409.6 L 321,409.6 L 321,430" fill="none" stroke="#7c3aed" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arrowA)"/>
+  <g id="node-broker" data-graph-role="node" data-node-id="broker" data-semantic-role="double_rect" data-motion-role="" data-motion-stage="" data-motion-order="" data-parent="" data-deployment-id="" data-topic-id="" data-span-id="" data-station-order="" data-status="" data-start-ms="" data-duration-ms="" data-parent-span="" data-graph-bounds="240,110,500,174">
+  <rect x="240.0" y="110.0" width="260.0" height="64.0" rx="10.0" fill="#eff6ff" stroke="#2563eb" stroke-width="2.0"/>
+  <rect x="246.0" y="116.0" width="248.0" height="52.0" rx="7.0" fill="none" stroke="#2563eb" stroke-width="1.2" opacity="0.65"/>
+  <text data-text-role="title" data-full-text="broker" data-text-max-width="228.0" x="370.0" y="142.0" text-anchor="middle" class="node-title" font-size="18">broker</text>
+  <text data-text-role="subtitle" data-full-text="api · domain · infra · server" data-text-max-width="228.0" x="370.0" y="164.0" text-anchor="middle" class="node-sub" font-size="12">api · domain · infra · server</text>
+  </g>
+  <g id="node-registry" data-graph-role="node" data-node-id="registry" data-semantic-role="rect" data-motion-role="" data-motion-stage="" data-motion-order="" data-parent="" data-deployment-id="" data-topic-id="" data-span-id="" data-station-order="" data-status="" data-start-ms="" data-duration-ms="" data-parent-span="" data-graph-bounds="960,110,1180,174">
+  <rect x="960.0" y="110.0" width="220.0" height="64.0" rx="10.0" fill="#f0fdfa" stroke="#14b8a6" stroke-width="1.8"/>
+  <text data-text-role="title" data-full-text="registry" data-text-max-width="196.0" x="1070.0" y="142.0" text-anchor="middle" class="node-title" font-size="18">registry</text>
+  <text data-text-role="subtitle" data-full-text="注册中心 · RouteLoader" data-text-max-width="196.0" x="1070.0" y="164.0" text-anchor="middle" class="node-sub" font-size="12">注册中心 · RouteLoader</text>
+  </g>
+  <g id="node-rpc" data-graph-role="node" data-node-id="rpc" data-semantic-role="rect" data-motion-role="" data-motion-stage="" data-motion-order="" data-parent="" data-deployment-id="" data-topic-id="" data-span-id="" data-station-order="" data-status="" data-start-ms="" data-duration-ms="" data-parent-span="" data-graph-bounds="700,280,920,344">
+  <rect x="700.0" y="280.0" width="220.0" height="64.0" rx="10.0" fill="#f0fdfa" stroke="#14b8a6" stroke-width="1.8"/>
+  <text data-text-role="title" data-full-text="rpc" data-text-max-width="196.0" x="810.0" y="312.0" text-anchor="middle" class="node-title" font-size="18">rpc</text>
+  <text data-text-role="subtitle" data-full-text="remoting · store.facade 客户端" data-text-max-width="196.0" x="810.0" y="334.0" text-anchor="middle" class="node-sub" font-size="11.52">remoting · store.facade 客户端</text>
+  </g>
+  <g id="node-store" data-graph-role="node" data-node-id="store" data-semantic-role="double_rect" data-motion-role="" data-motion-stage="" data-motion-order="" data-parent="" data-deployment-id="" data-topic-id="" data-span-id="" data-station-order="" data-status="" data-start-ms="" data-duration-ms="" data-parent-span="" data-graph-bounds="240,280,500,344">
+  <rect x="240.0" y="280.0" width="260.0" height="64.0" rx="10.0" fill="#eff6ff" stroke="#2563eb" stroke-width="2.0"/>
+  <rect x="246.0" y="286.0" width="248.0" height="52.0" rx="7.0" fill="none" stroke="#2563eb" stroke-width="1.2" opacity="0.65"/>
+  <text data-text-role="title" data-full-text="store" data-text-max-width="228.0" x="370.0" y="312.0" text-anchor="middle" class="node-title" font-size="18">store</text>
+  <text data-text-role="subtitle" data-full-text="commitlog · consumequeue · timer" data-text-max-width="228.0" x="370.0" y="334.0" text-anchor="middle" class="node-sub" font-size="12">commitlog · consumequeue · timer</text>
+  </g>
+  <g id="node-common" data-graph-role="node" data-node-id="common" data-semantic-role="rect" data-motion-role="" data-motion-stage="" data-motion-order="" data-parent="" data-deployment-id="" data-topic-id="" data-span-id="" data-station-order="" data-status="" data-start-ms="" data-duration-ms="" data-parent-span="" data-graph-bounds="460,460,780,524">
+  <rect x="460.0" y="460.0" width="320.0" height="64.0" rx="10.0" fill="#fff7ed" stroke="#ea580c" stroke-width="1.8"/>
+  <text data-text-role="title" data-full-text="common" data-text-max-width="296.0" x="620.0" y="492.0" text-anchor="middle" class="node-title" font-size="18">common</text>
+  <text data-text-role="subtitle" data-full-text="共享内核：模型 / 配置 / 水位 / 派发 SPI" data-text-max-width="296.0" x="620.0" y="514.0" text-anchor="middle" class="node-sub" font-size="12">共享内核：模型 / 配置 / 水位 / 派发 SPI</text>
+  </g>
+  <g id="node-embedbridge" data-graph-role="node" data-node-id="embedbridge" data-semantic-role="rect" data-motion-role="" data-motion-stage="" data-motion-order="" data-parent="" data-deployment-id="" data-topic-id="" data-span-id="" data-station-order="" data-status="" data-start-ms="" data-duration-ms="" data-parent-span="" data-graph-bounds="240,430,420,486">
+  <rect x="240.0" y="430.0" width="180.0" height="56.0" rx="10.0" fill="#f9fafb" stroke="#9ca3af" stroke-width="1.8"/>
+  <text data-text-role="title" data-full-text="内嵌桥" data-text-max-width="156.0" x="330.0" y="458.0" text-anchor="middle" class="node-title" font-size="18">内嵌桥</text>
+  <text data-text-role="subtitle" data-full-text="EmbedStoreBootstrap" data-text-max-width="156.0" x="330.0" y="480.0" text-anchor="middle" class="node-sub" font-size="12">EmbedStoreBootstrap</text>
+  </g>
+  <g id="legend" data-graph-role="legend">
+    <rect id="legend-zone" data-graph-role="reserved" data-reserved-kind="legend" x="32" y="532" width="118" height="46" rx="10" fill="none" stroke="none"/>
+    <line data-graph-role="decoration" x1="42.0" y1="546.0" x2="72.0" y2="546.0" stroke="#7c3aed" stroke-width="2.4" marker-end="url(#arrowA)"/>
+    <text data-graph-role="decoration" x="82.0" y="550.0" class="legend">模块依赖</text>
+  </g>
+  <g id="footer" data-graph-role="reserved" data-graph-bounds="48,588,447,604">
+  <text x="48.0" y="600.0" class="footnote">WolfMQ 模块依赖 · docs/project/design · 快照 2026-12-15（含未提交改动）</text>
+  </g>
+</svg>
