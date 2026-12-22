@@ -74,20 +74,17 @@ public class ConsumeQueueRecovery implements ConsumeQueueRegistry {
         MappedFileQueue fileQueue = queue.getMappedFileQueue();
         long maxPosition = maxOffset * queue.getUnitSize();
 
-
-        boolean findMaxPosition = false;
         MappedFile lastFile = null;
         List<MappedFile> dirtyFiles = new ArrayList<>();
 
         for (MappedFile file : fileQueue.getMappedFiles()) {
-            if (findMaxPosition) {
+            if (null != lastFile) {
                 dirtyFiles.add(file);
                 continue;
             }
 
-            if (file.containsOffset(maxPosition - 1)) {
+            if (file.containsOffset(maxPosition)) {
                 lastFile = file;
-                findMaxPosition = true;
             }
         }
 
