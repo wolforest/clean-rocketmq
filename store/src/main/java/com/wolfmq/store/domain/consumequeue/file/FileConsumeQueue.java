@@ -190,6 +190,7 @@ public class FileConsumeQueue implements ConsumeQueue {
     }
 
     /** the unit with this index is on disk: the counter moves to behind it */
+    @Override
     public void advanceOffset(long offset) {
         queueProgress.advanceQueueOffset(topic, queueId, offset);
     }

@@ -74,16 +74,17 @@ public class ConsumeQueueRecovery implements ConsumeQueueRegistry {
     /**
      * trust the progress on a clean shutdown, the write position is put behind
      * the last written unit.
-     * the counter holds the index behind the last written unit (exclusive:
-     * the write path advances it after the unit is on disk), so the position
-     * is maxOffset * unitSize; it may run ahead of the data, then the phantom
-     * units behind the data stay readable as blanks
+     * the counter holds the index of the last written unit (inclusive, the
+     * write path advances it to the written index after the unit is on
+     * disk), so the position behind it is (maxOffset + 1) * unitSize; it may
+     * run ahead of the data, then the phantom units behind the data stay
+     * readable as blanks
      *
-     * @param maxOffset queue offset behind the last written unit, what QueueProgress.getQueueOffset restores
+     * @param maxOffset the index of the last written unit, what QueueProgress.getQueueOffset restores
      */
     private void recoverToOffset(FileConsumeQueue queue, long maxOffset) {
         MappedFileQueue fileQueue = queue.getMappedFileQueue();
-        long maxPosition = maxOffset * queue.getUnitSize();
+        long maxPosition = (maxOffset + 1) * queue.getUnitSize();
 
         MappedFile lastFile = null;
         List<MappedFile> dirtyFiles = new ArrayList<>();
@@ -172,18 +173,18 @@ public class ConsumeQueueRecovery implements ConsumeQueueRegistry {
         }
 
         if (null != lastValidFile && maxPosition > 0) {
-            long maxOffset = maxPosition / config.getUnitSize();
+            long maxOffset = maxPosition / config.getUnitSize() - 1;
             queueProgress.updateQueueOffset(queue.getTopic(), queue.getQueueId(), maxOffset);
 
             setMaxPosition(fileQueue, lastValidFile, maxPosition);
         } else {
-            // nothing valid anywhere: the queue starts over, the next writable index is 0
+            // nothing valid anywhere: the queue starts over, no record (-1)
             log.error("[BUG]no valid unit in the scanned files, drop {} file(s) and restart"
                     + " the queue from zero, topic: {}, queueId: {}",
                     files.size(), queue.getTopic(), queue.getQueueId()
             );
 
-            queueProgress.updateQueueOffset(queue.getTopic(), queue.getQueueId(), 0);
+            queueProgress.updateQueueOffset(queue.getTopic(), queue.getQueueId(), -1);
         }
 
         fileQueue.removeMappedFiles(dirtyFiles);
