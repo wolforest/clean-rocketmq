@@ -7,7 +7,8 @@ import com.wolfmq.common.domain.offset.commitlog.OffsetCodec;
 import com.wolfmq.common.domain.offset.consumequeue.QueueOffsetManager;
 import com.wolfmq.common.domain.offset.index.IndexOffsetManager;
 
-public class DefaultQueueProgress extends CheckpointFacade implements QueueProgress {
+public class DefaultQueueProgress implements QueueProgress {
+    private final CheckpointFacade checkpoint;
     private final OffsetCodec offsetCodec;
     private final QueueOffsetManager queueOffsetManager;
     private final IndexOffsetManager indexOffsetManager;
@@ -20,8 +21,7 @@ public class DefaultQueueProgress extends CheckpointFacade implements QueueProgr
         QueueOffsetManager queueOffsetManager,
         IndexOffsetManager indexOffsetManager
     ) {
-        super(store);
-
+        this.checkpoint = new CheckpointFacade(store);
         this.offsetCodec = offsetCodec;
         this.queueOffsetManager = queueOffsetManager;
         this.indexOffsetManager = indexOffsetManager;
@@ -45,13 +45,33 @@ public class DefaultQueueProgress extends CheckpointFacade implements QueueProgr
     @Override
     public void updateCommitOffset(long commitOffset) {
         int shardId = offsetCodec.shardIdOf(commitOffset);
-        updateCommitOffset(shardId, commitOffset);
+        checkpoint.updateCommitOffset(shardId, commitOffset);
+    }
+
+    @Override
+    public Long getCommitOffset(int shardId) {
+        return checkpoint.getCommitOffset(shardId);
     }
 
     @Override
     public void updateDispatchedOffset(long commitOffset) {
         int shardId = offsetCodec.shardIdOf(commitOffset);
         updateDispatchedOffset(shardId, commitOffset);
+    }
+
+    @Override
+    public void updateDispatchedOffset(int shardId, long commitOffset) {
+        checkpoint.updateDispatchedOffset(shardId, commitOffset);
+    }
+
+    @Override
+    public Long getDispatchedOffset(int shardId) {
+        return checkpoint.getDispatchedOffset(shardId);
+    }
+
+    @Override
+    public void resetDispatchedOffset(int shardId, long commitOffset) {
+        checkpoint.resetDispatchedOffset(shardId, commitOffset);
     }
 
     @Override

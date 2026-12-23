@@ -1,17 +1,20 @@
 package com.wolfmq.common.domain.offset;
 
-import com.wolfmq.common.domain.offset.checkpoint.CheckpointService;
-
 /**
  * @renamed from QueueOffsetService to QueueProgressService
  * @renamed from QueueProgressService to QueueProgress
  */
-public interface QueueProgress extends CheckpointService {
+public interface QueueProgress {
     boolean isShutdownSuccessfully();
     void setShutdownSuccessfully(boolean shutdownSuccessfully);
 
     void updateCommitOffset(long commitOffset);
+    Long getCommitOffset(int shardId);
+
     void updateDispatchedOffset(long commitOffset);
+    void updateDispatchedOffset(int shardId, long commitOffset);
+    Long getDispatchedOffset(int shardId);
+    void resetDispatchedOffset(int shardId, long commitOffset);
     void recoverDispatchedOffset();
 
     /**
@@ -65,6 +68,4 @@ public interface QueueProgress extends CheckpointService {
 
     String getIndexSnapshot();
     void saveIndexSnapshot(String snapshot);
-
-
 }
