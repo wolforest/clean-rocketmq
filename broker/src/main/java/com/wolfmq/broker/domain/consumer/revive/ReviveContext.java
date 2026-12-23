@@ -7,10 +7,6 @@ import com.wolfmq.rpc.store.facade.MQFacade;
 import com.wolfmq.rpc.store.facade.ConsumeOffsetFacade;
 import com.wolfmq.rpc.store.facade.SubscriptionFacade;
 import com.wolfmq.rpc.store.facade.TopicFacade;
-import com.wolfmq.common.domain.offset.ConsumeProgress;
-import com.wolfmq.common.domain.meta.service.SubscriptionService;
-import com.wolfmq.common.domain.meta.service.TopicService;
-import com.wolfmq.common.domain.messagequeue.MQService;
 import java.io.Serializable;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
@@ -33,9 +29,4 @@ public class ReviveContext implements Serializable {
     private TopicFacade topicFacade;
     private SubscriptionFacade subscriptionFacade;
     private ConsumeOffsetFacade consumeOffsetFacade;
-
-    private MQService mqService;
-    private TopicService topicService;
-    private SubscriptionService subscriptionService;
-    private ConsumeProgress consumerOffsetService;
 }
