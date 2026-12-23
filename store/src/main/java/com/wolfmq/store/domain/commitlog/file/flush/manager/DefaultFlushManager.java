@@ -13,7 +13,7 @@ import com.wolfmq.common.domain.messagequeue.dto.EnqueueResult;
 import com.wolfmq.common.domain.messagequeue.dto.EnqueueFuture;
 import com.wolfmq.common.foundation.mmap.InsertResult;
 import com.wolfmq.common.domain.message.MessageBO;
-import com.wolfmq.common.domain.offset.commitlog.OffsetCodec;
+import com.wolfmq.store.domain.offset.commitlog.OffsetCodec;
 import com.wolfmq.store.domain.commitlog.file.FileCommitLog;
 import java.util.concurrent.CompletableFuture;
 

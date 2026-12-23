@@ -9,7 +9,7 @@ import com.wolfmq.common.foundation.lock.queue.DequeueLock;
 import com.wolfmq.common.testing.ConfigMock;
 import com.wolfmq.common.domain.meta.service.ConsumeOrderService;
 import com.wolfmq.common.domain.offset.ConsumeProgress;
-import com.wolfmq.common.domain.offset.consumer.DefaultConsumeProgress;
+import com.wolfmq.store.domain.offset.consumer.DefaultConsumeProgress;
 import com.wolfmq.store.domain.meta.DefaultConsumeOrderService;
 import com.wolfmq.store.domain.messagequeue.queue.EnqueueService;
 import org.junit.jupiter.api.AfterEach;

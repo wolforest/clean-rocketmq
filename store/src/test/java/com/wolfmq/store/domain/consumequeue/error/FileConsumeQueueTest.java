@@ -1,12 +1,12 @@
 package com.wolfmq.store.domain.consumequeue.error;
 
 import com.wolfmq.common.config.server.StoreConfig;
-import com.wolfmq.common.domain.offset.DefaultQueueProgress;
+import com.wolfmq.store.domain.offset.DefaultQueueProgress;
 import com.wolfmq.common.domain.offset.QueueProgress;
-import com.wolfmq.common.domain.offset.checkpoint.store.FileCheckpointStore;
-import com.wolfmq.common.domain.offset.commitlog.OffsetCodec;
-import com.wolfmq.common.domain.offset.consumequeue.QueueOffsetManager;
-import com.wolfmq.common.domain.offset.index.IndexOffsetManager;
+import com.wolfmq.store.domain.offset.checkpoint.store.FileCheckpointStore;
+import com.wolfmq.store.domain.offset.commitlog.OffsetCodec;
+import com.wolfmq.store.domain.offset.consumequeue.QueueOffsetManager;
+import com.wolfmq.store.domain.offset.index.IndexOffsetManager;
 import com.wolfmq.common.config.store.ConsumeQueueConfig;
 import com.wolfmq.common.domain.consumequeue.QueueType;
 import com.wolfmq.common.domain.commitlog.dispatch.CommitEvent;

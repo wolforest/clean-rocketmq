@@ -2,7 +2,7 @@ package com.wolfmq.store.domain.dispatcher;
 
 import com.wolfmq.common.config.store.CommitConfig;
 import com.wolfmq.store.domain.commitlog.file.FileCommitLog;
-import com.wolfmq.common.domain.offset.commitlog.OffsetCodec;
+import com.wolfmq.store.domain.offset.commitlog.OffsetCodec;
 import com.wolfmq.common.domain.offset.QueueProgress;
 import com.wolfmq.store.domain.dispatcher.dispatch.CommitListener;
 import org.junit.jupiter.api.BeforeEach;

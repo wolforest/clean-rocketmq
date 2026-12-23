@@ -41,14 +41,15 @@ class SubDomainDependencyTest {
     );
 
     /**
-     * store sub domain -> the store sub domains it may depend on. commitlog, offset and
-     * retention are leaves; the dispatcher sits on top of the commitlog it reads;
-     * consumequeue and index only reach the dispatcher to register their commit handler.
+     * store sub domain -> the store sub domains it may depend on. offset and
+     * retention are leaves; commitlog and the dispatcher use offset's codec;
+     * the dispatcher sits on top of the commitlog it reads; consumequeue and
+     * index only reach the dispatcher to register their commit handler.
      */
     private static final Map<String, Set<String>> STORE_ALLOWED = Map.of(
-        "commitlog", Set.of(),
+        "commitlog", Set.of("offset"),
         "consumequeue", Set.of("dispatcher"),
-        "dispatcher", Set.of("commitlog"),
+        "dispatcher", Set.of("commitlog", "offset"),
         "index", Set.of("dispatcher"),
         "messagequeue", Set.of("commitlog", "consumequeue"),
         "meta", Set.of(),

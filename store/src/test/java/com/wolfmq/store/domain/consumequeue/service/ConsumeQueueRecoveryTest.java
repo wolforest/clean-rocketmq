@@ -7,7 +7,7 @@ import com.wolfmq.common.domain.message.MessageBO;
 import com.wolfmq.common.domain.offset.QueueProgress;
 import com.wolfmq.common.testing.ConfigMock;
 import com.wolfmq.store.domain.consumequeue.file.FileConsumeQueue;
-import com.wolfmq.common.domain.offset.commitlog.OffsetCodec;
+import com.wolfmq.store.domain.offset.commitlog.OffsetCodec;
 import com.wolfmq.store.domain.consumequeue.file.ConsumeQueueRecovery;
 import java.nio.file.Path;
 import org.junit.jupiter.api.BeforeEach;

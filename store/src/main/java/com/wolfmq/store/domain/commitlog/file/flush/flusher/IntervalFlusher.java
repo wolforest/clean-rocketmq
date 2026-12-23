@@ -2,7 +2,7 @@ package com.wolfmq.store.domain.commitlog.file.flush.flusher;
 
 import com.wolfmq.common.config.store.CommitConfig;
 import com.wolfmq.common.domain.offset.QueueProgress;
-import com.wolfmq.common.domain.offset.commitlog.OffsetCodec;
+import com.wolfmq.store.domain.offset.commitlog.OffsetCodec;
 import com.wolfmq.common.foundation.mmap.MappedFileQueue;
 import com.wolfmq.store.domain.commitlog.file.FileCommitLog;
 import lombok.extern.slf4j.Slf4j;

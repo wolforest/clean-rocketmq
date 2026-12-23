@@ -7,7 +7,7 @@ import com.wolfmq.common.domain.commitlog.CommitLog;
 import com.wolfmq.common.domain.messagequeue.dto.EnqueueFuture;
 import com.wolfmq.common.foundation.mmap.InsertResult;
 import com.wolfmq.common.foundation.mmap.SelectedMappedBuffer;
-import com.wolfmq.common.domain.offset.commitlog.OffsetCodec;
+import com.wolfmq.store.domain.offset.commitlog.OffsetCodec;
 import com.wolfmq.store.domain.commitlog.file.CommitLogManager;
 import lombok.Getter;
 import lombok.extern.slf4j.Slf4j;

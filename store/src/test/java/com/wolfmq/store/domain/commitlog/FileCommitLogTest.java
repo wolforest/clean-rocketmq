@@ -11,7 +11,7 @@ import com.wolfmq.common.domain.message.property.MessageConst;
 import com.wolfmq.common.domain.messagequeue.dto.EnqueueResult;
 import com.wolfmq.common.domain.commitlog.CommitLog;
 import com.wolfmq.store.domain.commitlog.file.flush.manager.FlushManager;
-import com.wolfmq.common.domain.offset.commitlog.OffsetCodec;
+import com.wolfmq.store.domain.offset.commitlog.OffsetCodec;
 import com.wolfmq.common.foundation.mmap.InsertResult;
 import com.wolfmq.common.foundation.mmap.MappedFile;
 import com.wolfmq.common.foundation.mmap.MappedFileQueue;

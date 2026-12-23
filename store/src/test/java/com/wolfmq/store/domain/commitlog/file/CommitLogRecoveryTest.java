@@ -5,7 +5,7 @@ import com.wolfmq.common.foundation.mmap.MappedFileQueue;
 import com.wolfmq.common.domain.message.MessageBO;
 import com.wolfmq.common.domain.message.enums.MessageStatus;
 import com.wolfmq.common.domain.offset.QueueProgress;
-import com.wolfmq.common.domain.offset.commitlog.OffsetCodec;
+import com.wolfmq.store.domain.offset.commitlog.OffsetCodec;
 import java.util.List;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;

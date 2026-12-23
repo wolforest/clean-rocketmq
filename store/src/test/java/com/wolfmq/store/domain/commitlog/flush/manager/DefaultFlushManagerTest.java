@@ -7,7 +7,7 @@ import com.wolfmq.common.domain.messagequeue.dto.EnqueueFuture;
 import com.wolfmq.common.foundation.mmap.InsertResult;
 import com.wolfmq.common.foundation.mmap.MappedFileQueue;
 import com.wolfmq.common.domain.offset.QueueProgress;
-import com.wolfmq.common.domain.offset.commitlog.OffsetCodec;
+import com.wolfmq.store.domain.offset.commitlog.OffsetCodec;
 import com.wolfmq.store.domain.commitlog.file.FileCommitLog;
 import com.wolfmq.store.domain.commitlog.file.flush.manager.DefaultFlushManager;
 import com.wolfmq.store.infra.file.DefaultMappedFileQueue;

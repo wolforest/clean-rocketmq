@@ -6,7 +6,7 @@ import com.wolfmq.common.domain.message.codec.MessageEncoder;
 import com.wolfmq.store.domain.commitlog.file.flush.manager.DefaultFlushManager;
 import com.wolfmq.store.domain.commitlog.file.flush.manager.FlushManager;
 import com.wolfmq.common.domain.offset.QueueProgress;
-import com.wolfmq.common.domain.offset.commitlog.OffsetCodec;
+import com.wolfmq.store.domain.offset.commitlog.OffsetCodec;
 import com.wolfmq.store.domain.commitlog.vo.InsertContext;
 import com.wolfmq.common.config.store.CommitConfig;
 import com.wolfmq.common.config.business.MessageConfig;

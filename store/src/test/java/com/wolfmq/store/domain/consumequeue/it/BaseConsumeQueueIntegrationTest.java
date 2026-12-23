@@ -1,9 +1,9 @@
 package com.wolfmq.store.domain.consumequeue.it;
 
-import com.wolfmq.common.domain.offset.DefaultQueueProgress;
-import com.wolfmq.common.domain.offset.checkpoint.store.FileCheckpointStore;
-import com.wolfmq.common.domain.offset.consumequeue.QueueOffsetManager;
-import com.wolfmq.common.domain.offset.index.IndexOffsetManager;
+import com.wolfmq.store.domain.offset.DefaultQueueProgress;
+import com.wolfmq.store.domain.offset.checkpoint.store.FileCheckpointStore;
+import com.wolfmq.store.domain.offset.consumequeue.QueueOffsetManager;
+import com.wolfmq.store.domain.offset.index.IndexOffsetManager;
 
 
 import cn.coderule.common.arch.container.ApplicationContext;
@@ -20,7 +20,7 @@ import com.wolfmq.store.domain.consumequeue.service.ConsumeQueueFacade;
 import com.wolfmq.store.domain.consumequeue.file.ConsumeQueueFlusher;
 import com.wolfmq.store.domain.consumequeue.file.ConsumeQueueLoader;
 import com.wolfmq.store.domain.consumequeue.file.ConsumeQueueRecovery;
-import com.wolfmq.common.domain.offset.commitlog.OffsetCodec;
+import com.wolfmq.store.domain.offset.commitlog.OffsetCodec;
 import com.wolfmq.store.infra.file.AllocateMappedFileService;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;

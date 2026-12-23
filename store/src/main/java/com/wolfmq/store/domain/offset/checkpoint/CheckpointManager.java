@@ -1,0 +1,47 @@
+package com.wolfmq.store.domain.offset.checkpoint;
+
+import cn.coderule.common.arch.service.Lifecycle;
+import com.wolfmq.common.config.server.StoreConfig;
+import com.wolfmq.common.config.store.CheckpointConfig;
+import com.wolfmq.store.domain.offset.checkpoint.store.CheckpointStore;
+import com.wolfmq.store.domain.offset.checkpoint.store.FileCheckpointStore;
+import com.wolfmq.common.server.ServerScheduler;
+import java.util.concurrent.TimeUnit;
+import lombok.Getter;
+
+public class CheckpointManager implements Lifecycle {
+    private final CheckpointConfig checkpointConfig;
+    @Getter
+    private final CheckpointFacade checkpoint;
+    @Getter
+    private final CheckpointStore checkpointStore;
+    private final ServerScheduler scheduler;
+
+    public CheckpointManager(StoreConfig storeConfig, ServerScheduler scheduler) {
+        this.scheduler = scheduler;
+        this.checkpointConfig = storeConfig.getCheckpoint();
+
+        checkpointStore = new FileCheckpointStore(storeConfig);
+        checkpoint = new CheckpointFacade(checkpointStore);
+    }
+
+    @Override
+    public void initialize() throws Exception {
+        checkpointStore.load();
+    }
+
+    @Override
+    public void start() throws Exception {
+        scheduler.scheduleAtFixedRate(
+            checkpointStore::save,
+            checkpointConfig.getInitialDelay(),
+            checkpointConfig.getFlushInterval(),
+            TimeUnit.MILLISECONDS
+        );
+    }
+
+    @Override
+    public void shutdown() throws Exception {
+        checkpointStore.save();
+    }
+}
