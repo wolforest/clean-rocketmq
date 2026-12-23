@@ -33,11 +33,6 @@ public class HandleData implements Serializable {
     }
 
     @Override
-    public int hashCode() {
-        return BeanUtil.hashCode(semaphore, needRemove, messageReceipt);
-    }
-
-    @Override
     public String toString() {
         return BeanUtil.toStringBuilder(this)
             .append("semaphore", semaphore)
