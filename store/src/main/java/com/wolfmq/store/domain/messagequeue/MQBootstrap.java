@@ -6,7 +6,7 @@ import com.wolfmq.common.foundation.lock.queue.DequeueLock;
 import com.wolfmq.common.server.store.api.MQStore;
 import com.wolfmq.store.domain.commitlog.CommitLogFacade;
 import com.wolfmq.store.domain.consumequeue.service.ConsumeQueueFacade;
-import com.wolfmq.common.domain.offset.ConsumerOffsetService;
+import com.wolfmq.common.domain.offset.ConsumeProgress;
 import com.wolfmq.common.domain.meta.service.ConsumeOrderService;
 import com.wolfmq.common.domain.messagequeue.MQService;
 import com.wolfmq.common.domain.consumer.consume.InflightCounter;
@@ -100,7 +100,7 @@ public class MQBootstrap implements Lifecycle {
 
         CommitLogFacade commitLogFacade = context.getBean(CommitLogFacade.class);
         ConsumeQueueFacade consumeQueue = context.getBean(ConsumeQueueFacade.class);
-        ConsumerOffsetService consumerOffsetService = context.getBean(ConsumerOffsetService.class);
+        ConsumeProgress consumerOffsetService = context.getBean(ConsumeProgress.class);
         ConsumeOrderService orderService = context.getBean(ConsumeOrderService.class);
 
         AckService ackService = context.getBean(AckService.class);

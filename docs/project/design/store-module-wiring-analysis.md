@@ -74,7 +74,7 @@ graph TD
 | 消费方 initialize 需要 | 供给方 | 装配序是否满足 |
 |---|---|---|
 | `StoreState` | Store T0（manager 之外） | ✓ |
-| `QueueProgress`、`ConsumerOffsetService` | OffsetBootstrap（domain 第 1） | ✓ 供 Meta / ConsumeQueueRecovery / Dispatcher |
+| `QueueProgress`、`ConsumeProgress` | OffsetBootstrap（domain 第 1） | ✓ 供 Meta / ConsumeQueueRecovery / Dispatcher |
 | `TopicService` | MetaBootstrap（第 2） | ✓ 供 ConsumeQueueFactory / StoreRegister(经 lambda 延迟) |
 | `CommitLogManager` | CommitLogBootstrap（第 3） | ✓ 供 DispatcherBootstrap（第 4） |
 | `CommitHandlerManager` | DispatcherBootstrap（第 4） | ✓ 供 ConsumeQueue(5)/Index(6) 注册 handler |
@@ -105,7 +105,7 @@ graph TD
 | 对象 | 键 | 位置 | 备注 |
 |---|---|---|---|
 | DefaultQueueProgress | `QueueProgress.class` | registerQueueProgress L96 | 4 参构造（含 `IndexOffsetManager`，2026-12-17/18 接线；**IndexOffsetManager 本身不注册**，只能经 QueueProgress 到达）；带 shutdownSuccessfully 标志 |
-| DefaultConsumerOffsetService | `ConsumerOffsetService.class` | registerConsumerOffset L68 | 随后 `offsetService.load()` |
+| DefaultConsumeProgress | `ConsumeProgress.class` | registerConsumerOffset L68 | 随后 `offsetService.load()` |
 | ConsumeOffsetStoreImpl | **API + 默认 双注册** | L71 / L72 | |
 
 **domain.MetaBootstrap**（7 处）：

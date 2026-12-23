@@ -1,7 +1,7 @@
 package com.wolfmq.store.domain.messagequeue.ack;
 
 import com.wolfmq.common.foundation.lock.queue.DequeueLock;
-import com.wolfmq.common.domain.offset.ConsumerOffsetService;
+import com.wolfmq.common.domain.offset.ConsumeProgress;
 import com.wolfmq.common.domain.meta.service.ConsumeOrderService;
 import com.wolfmq.common.domain.consumer.ack.AckConverter;
 import com.wolfmq.common.domain.consumer.ack.AckInfo;
@@ -14,14 +14,14 @@ import lombok.extern.slf4j.Slf4j;
 @Slf4j
 public class AckOffset {
     private final DequeueLock dequeueLock;
-    private final ConsumerOffsetService consumerOffsetService;
+    private final ConsumeProgress consumerOffsetService;
     private final ConsumeOrderService consumeOrderService;
     private final InflightCounter inflightCounter;
 
     public AckOffset(
         DequeueLock dequeueLock,
         InflightCounter inflightCounter,
-        ConsumerOffsetService consumerOffsetService,
+        ConsumeProgress consumerOffsetService,
         ConsumeOrderService consumeOrderService
     ) {
         this.dequeueLock = dequeueLock;

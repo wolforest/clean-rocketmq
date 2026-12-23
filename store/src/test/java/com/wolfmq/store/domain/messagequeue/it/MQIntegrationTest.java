@@ -12,7 +12,7 @@ import com.wolfmq.common.domain.messagequeue.dto.DequeueResult;
 import com.wolfmq.common.domain.messagequeue.dto.EnqueueFuture;
 import com.wolfmq.common.domain.messagequeue.dto.EnqueueResult;
 import com.wolfmq.common.testing.MessageMock;
-import com.wolfmq.common.domain.offset.ConsumerOffsetService;
+import com.wolfmq.common.domain.offset.ConsumeProgress;
 import com.wolfmq.common.domain.meta.service.ConsumeOrderService;
 import com.wolfmq.store.domain.messagequeue.DefaultMQService;
 import com.wolfmq.store.domain.messagequeue.ack.AckOffset;
@@ -371,8 +371,8 @@ class MQIntegrationTest extends BaseMQIntegrationTest {
         com.wolfmq.common.foundation.lock.queue.DequeueLock dequeueLock = new com.wolfmq.common.foundation.lock.queue.DequeueLock();
         InflightCounter inflightCounter = new InflightCounter();
 
-        ConsumerOffsetService consumerOffsetService =
-            mock(ConsumerOffsetService.class);
+        ConsumeProgress consumerOffsetService =
+            mock(ConsumeProgress.class);
         ConsumeOrderService consumeOrderService =
             mock(ConsumeOrderService.class);
 

@@ -2,7 +2,7 @@ package com.wolfmq.store.domain.meta;
 
 import cn.coderule.common.arch.service.Lifecycle;
 import com.wolfmq.common.config.server.StoreConfig;
-import com.wolfmq.common.domain.offset.ConsumerOffsetService;
+import com.wolfmq.common.domain.offset.ConsumeProgress;
 import com.wolfmq.common.server.store.api.meta.SubscriptionStore;
 import com.wolfmq.common.server.store.api.meta.TopicStore;
 import com.wolfmq.store.domain.consumequeue.service.ConsumeQueueFacade;
@@ -57,7 +57,7 @@ public class MetaBootstrap implements Lifecycle {
     private void initTopic() {
         StoreConfig storeConfig = context.getBean(StoreConfig.class);
         StoreState storeState = context.getBean(StoreState.class);
-        ConsumerOffsetService offsetService = context.getBean(ConsumerOffsetService.class);
+        ConsumeProgress offsetService = context.getBean(ConsumeProgress.class);
         topicService = new DefaultTopicService(storeState, storeConfig, storeConfig.getPath().getTopicPath(), offsetService);
         context.register(topicService, TopicService.class);
 
@@ -72,7 +72,7 @@ public class MetaBootstrap implements Lifecycle {
         StoreConfig storeConfig = context.getBean(StoreConfig.class);
         String storePath = storeConfig.getPath().getSubscriptionGroupPath();
         StoreState storeState = context.getBean(StoreState.class);
-        ConsumerOffsetService offsetService = context.getBean(ConsumerOffsetService.class);
+        ConsumeProgress offsetService = context.getBean(ConsumeProgress.class);
         subscriptionService = new DefaultSubscriptionService(storeState, storePath, offsetService);
         context.register(subscriptionService, SubscriptionService.class);
 

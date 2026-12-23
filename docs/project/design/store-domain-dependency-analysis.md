@@ -52,7 +52,7 @@ graph TD
 | index | `index`(3) `file`(4) `rocksdb`(1) `memory`(1) `cloud`(1) | 消息索引（按 key/tag） | 根包 → `dispatcher.CommitHandlerManager`；`file` → `infra.file` |
 | messagequeue | `messagequeue`(2) `queue`(4) `ack`(5) `offset`(2) | 存取编排：MQService 实现 | `queue` → `commitlog 门面`、`consumequeue.service`、`ack`、`offset`、`server.ha`；`offset` → `commitlog 门面`、`consumequeue.service`、`ack` |
 | meta | `meta`(7) | Topic/Subscription/ConsumeOrder 的 store 侧实现 + 系统 topic/group 注册 | → `consumequeue.service`（`MetaBootstrap`、`DefaultTopicService` → `ConsumeQueueFacade`，start 期注入）；另有上行 → `server.bootstrap.StoreRegister` |
-| offset | `offset`(1) | `OffsetBootstrap`：装配 QueueProgress/QueueOffsetManager/CheckpointManager/ConsumerOffsetService | common（模型全在 common 模块） |
+| offset | `offset`(1) | `OffsetBootstrap`：装配 QueueProgress/QueueOffsetManager/CheckpointManager/ConsumeProgress | common（模型全在 common 模块） |
 | timer | `timer`(2) `service`(3) `wheel`(6) `rocksdb`(1) | 定时消息：策略选择 + 时间轮实现 | `service`↔`wheel`；`wheel`/`service` → `messagequeue.queue.MessageService` |
 | retention | `retention`(1) `cleanup`(2) `cleanup/cleaner`(6) `compaction`(2) `transfer`(2) | 过期清理/压实/转存 | `cleanup` → `cleaner`；compaction/transfer 仅依赖 common 的 CommitHandler SPI |
 

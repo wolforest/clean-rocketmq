@@ -7,7 +7,7 @@ import com.wolfmq.common.config.server.StoreConfig;
 import com.wolfmq.common.domain.meta.topic.Topic;
 import com.wolfmq.common.domain.meta.topic.utils.TopicMap;
 import com.wolfmq.store.domain.consumequeue.service.ConsumeQueueFacade;
-import com.wolfmq.common.domain.offset.ConsumerOffsetService;
+import com.wolfmq.common.domain.offset.ConsumeProgress;
 import com.wolfmq.common.domain.meta.service.TopicService;
 import com.wolfmq.common.domain.meta.topic.utils.KeyBuilder;
 import com.wolfmq.store.server.bootstrap.StoreRegister;
@@ -20,7 +20,7 @@ public class DefaultTopicService implements TopicService {
     private final StoreState storeState;
     private final StoreConfig storeConfig;
     private final String storePath;
-    private final ConsumerOffsetService consumerOffsetService;
+    private final ConsumeProgress consumerOffsetService;
 
     // dependency from other package, injected by module manager
     private ConsumeQueueFacade consumeQueueFacade;
@@ -33,7 +33,7 @@ public class DefaultTopicService implements TopicService {
         StoreState storeState,
         StoreConfig storeConfig,
         String storePath,
-        ConsumerOffsetService consumerOffsetService
+        ConsumeProgress consumerOffsetService
     ) {
         this.storeState = storeState;
         this.storePath = storePath;

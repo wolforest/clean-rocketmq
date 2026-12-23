@@ -6,7 +6,7 @@ import com.wolfmq.common.domain.consumer.consume.constant.ConsumeStrategy;
 import com.wolfmq.store.domain.commitlog.CommitLogFacade;
 import com.wolfmq.common.domain.messagequeue.dto.DequeueRequest;
 import com.wolfmq.common.domain.messagequeue.dto.DequeueResult;
-import com.wolfmq.common.domain.offset.ConsumerOffsetService;
+import com.wolfmq.common.domain.offset.ConsumeProgress;
 import com.wolfmq.common.domain.meta.service.ConsumeOrderService;
 import com.wolfmq.store.domain.consumequeue.service.ConsumeQueueFacade;
 import com.wolfmq.store.domain.messagequeue.ack.AckService;
@@ -30,7 +30,7 @@ class OffsetServiceTest {
         CommitLogFacade commitLogFacade = mock(CommitLogFacade.class);
         AckService ackService = mock(AckService.class);
         ConsumeQueueFacade consumeQueue = mock(ConsumeQueueFacade.class);
-        ConsumerOffsetService consumerOffsetService = mock(ConsumerOffsetService.class);
+        ConsumeProgress consumerOffsetService = mock(ConsumeProgress.class);
         ConsumeOrderService consumeOrderService = mock(ConsumeOrderService.class);
 
         when(consumerOffsetService.getOffset("GROUP_A", "TOPIC_A", 0)).thenReturn(5L);
@@ -64,7 +64,7 @@ class OffsetServiceTest {
         CommitLogFacade commitLogFacade = mock(CommitLogFacade.class);
         AckService ackService = mock(AckService.class);
         ConsumeQueueFacade consumeQueue = mock(ConsumeQueueFacade.class);
-        ConsumerOffsetService consumerOffsetService = mock(ConsumerOffsetService.class);
+        ConsumeProgress consumerOffsetService = mock(ConsumeProgress.class);
         ConsumeOrderService consumeOrderService = mock(ConsumeOrderService.class);
 
         when(consumerOffsetService.getOffset("GROUP_B", "TOPIC_B", 1)).thenReturn(-1L);
@@ -101,7 +101,7 @@ class OffsetServiceTest {
         CommitLogFacade commitLogFacade = mock(CommitLogFacade.class);
         AckService ackService = mock(AckService.class);
         ConsumeQueueFacade consumeQueue = mock(ConsumeQueueFacade.class);
-        ConsumerOffsetService consumerOffsetService = mock(ConsumerOffsetService.class);
+        ConsumeProgress consumerOffsetService = mock(ConsumeProgress.class);
         ConsumeOrderService consumeOrderService = mock(ConsumeOrderService.class);
 
         OffsetService service = new OffsetService(

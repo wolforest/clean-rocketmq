@@ -2,14 +2,14 @@ package com.wolfmq.store.domain.meta;
 
 import com.wolfmq.common.config.server.StoreConfig;
 import com.wolfmq.common.testing.ConfigMock;
-import com.wolfmq.common.domain.offset.consumer.DefaultConsumerOffsetService;
+import com.wolfmq.common.domain.offset.consumer.DefaultConsumeProgress;
 import java.nio.file.Path;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
 import static org.junit.jupiter.api.Assertions.*;
 
-class DefaultConsumerOffsetServiceTest {
+class DefaultConsumeProgressTest {
 
     @TempDir
     Path tempDir;
@@ -18,7 +18,7 @@ class DefaultConsumerOffsetServiceTest {
     void load_WhenFileMissing_ShouldInitializeAndSupportPutGet() {
         StoreConfig storeConfig = ConfigMock.createStoreConfig(tempDir.toString());
         String storePath = tempDir.resolve("consume-offset.json").toString();
-        DefaultConsumerOffsetService service = new DefaultConsumerOffsetService(storeConfig, storePath);
+        DefaultConsumeProgress service = new DefaultConsumeProgress(storeConfig, storePath);
 
         service.load();
         service.putOffset("g1", "t1", 0, 123L);
@@ -33,12 +33,12 @@ class DefaultConsumerOffsetServiceTest {
         StoreConfig storeConfig = ConfigMock.createStoreConfig(tempDir.toString());
         String storePath = tempDir.resolve("consume-offset.json").toString();
 
-        DefaultConsumerOffsetService service = new DefaultConsumerOffsetService(storeConfig, storePath);
+        DefaultConsumeProgress service = new DefaultConsumeProgress(storeConfig, storePath);
         service.load();
         service.putOffset("g1", "t1", 1, 456L);
         service.store();
 
-        DefaultConsumerOffsetService reloaded = new DefaultConsumerOffsetService(storeConfig, storePath);
+        DefaultConsumeProgress reloaded = new DefaultConsumeProgress(storeConfig, storePath);
         reloaded.load();
 
         assertEquals(456L, reloaded.getOffset("g1", "t1", 1));

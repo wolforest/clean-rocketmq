@@ -1,6 +1,6 @@
 package com.wolfmq.test.integration.store.offset;
 
-import com.wolfmq.common.domain.offset.ConsumerOffsetService;
+import com.wolfmq.common.domain.offset.ConsumeProgress;
 import com.wolfmq.common.domain.offset.QueueProgress;
 import com.wolfmq.common.foundation.constant.ContextNamespace;
 import com.wolfmq.common.server.store.api.ConsumeOffsetStore;
@@ -19,7 +19,7 @@ import static org.junit.jupiter.api.Assertions.assertSame;
 
 /**
  * OffsetBootstrap.initialize() registers exactly:
- *  - ConsumerOffsetService (the DefaultConsumerOffsetService)
+ *  - ConsumeProgress (the DefaultConsumeProgress)
  *  - ConsumeOffsetStoreImpl under the ConsumeOffsetStore SPI key, in the API
  *    namespace and again in the default one
  *  - QueueProgress (the DefaultQueueProgress; the IndexOffsetManager it wraps
@@ -48,7 +48,7 @@ class OffsetBootstrapRegisterTest {
     void initialize_ShouldRegisterExactlyTheOffsetBeans() {
         assertEquals(
             Set.of(
-                ConsumerOffsetService.class.getName(),
+                ConsumeProgress.class.getName(),
                 ConsumeOffsetStore.class.getName(),
                 QueueProgress.class.getName()
             ),

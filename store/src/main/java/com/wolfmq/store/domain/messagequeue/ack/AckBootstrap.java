@@ -8,7 +8,7 @@ import com.wolfmq.common.domain.consumer.ack.AckBuffer;
 import com.wolfmq.common.domain.consumer.consume.InflightCounter;
 import com.wolfmq.common.domain.meta.service.ConsumeOrderService;
 import com.wolfmq.common.domain.meta.topic.utils.KeyBuilder;
-import com.wolfmq.common.domain.offset.ConsumerOffsetService;
+import com.wolfmq.common.domain.offset.ConsumeProgress;
 import com.wolfmq.store.domain.messagequeue.queue.EnqueueService;
 import cn.coderule.common.arch.container.ApplicationContext;
 
@@ -65,7 +65,7 @@ public class AckBootstrap implements Lifecycle {
         return new AckOffset(
             context.getBean(DequeueLock.class),
             context.getBean(InflightCounter.class),
-            context.getBean(ConsumerOffsetService.class),
+            context.getBean(ConsumeProgress.class),
             context.getBean(ConsumeOrderService.class)
         );
     }

@@ -8,7 +8,7 @@ import com.wolfmq.common.domain.meta.service.ConsumeOrderService;
 import com.wolfmq.common.domain.meta.service.SubscriptionService;
 import com.wolfmq.common.domain.meta.service.TopicService;
 import com.wolfmq.common.domain.messagequeue.MQService;
-import com.wolfmq.common.domain.offset.ConsumerOffsetService;
+import com.wolfmq.common.domain.offset.ConsumeProgress;
 import com.wolfmq.common.domain.offset.QueueProgress;
 import com.wolfmq.common.foundation.constant.ContextNamespace;
 import com.wolfmq.common.foundation.lock.queue.DequeueLock;
@@ -96,7 +96,7 @@ class StoreWiringTest {
         ComponentRegister.class,
         // offset
         QueueProgress.class,
-        ConsumerOffsetService.class,
+        ConsumeProgress.class,
         // meta
         TopicService.class,
         SubscriptionService.class,

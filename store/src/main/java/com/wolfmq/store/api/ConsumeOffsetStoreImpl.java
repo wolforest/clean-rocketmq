@@ -6,13 +6,13 @@ import com.wolfmq.common.domain.offset.dto.OffsetRequest;
 import com.wolfmq.common.domain.offset.dto.OffsetResult;
 import com.wolfmq.common.domain.offset.dto.TopicResult;
 import com.wolfmq.common.server.store.api.ConsumeOffsetStore;
-import com.wolfmq.common.domain.offset.ConsumerOffsetService;
+import com.wolfmq.common.domain.offset.ConsumeProgress;
 import java.util.Set;
 
 public class ConsumeOffsetStoreImpl implements ConsumeOffsetStore {
-    private final ConsumerOffsetService offsetService;
+    private final ConsumeProgress offsetService;
 
-    public ConsumeOffsetStoreImpl(ConsumerOffsetService offsetService) {
+    public ConsumeOffsetStoreImpl(ConsumeProgress offsetService) {
         this.offsetService = offsetService;
     }
 

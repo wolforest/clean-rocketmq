@@ -5,7 +5,7 @@ import com.wolfmq.common.domain.offset.utils.OffsetFilter;
 import com.wolfmq.common.domain.offset.dto.OffsetRequest;
 import com.wolfmq.common.domain.offset.dto.OffsetResult;
 import com.wolfmq.common.domain.offset.dto.TopicResult;
-import com.wolfmq.common.domain.offset.ConsumerOffsetService;
+import com.wolfmq.common.domain.offset.ConsumeProgress;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
@@ -16,12 +16,12 @@ import static org.mockito.Mockito.*;
 
 class ConsumeOffsetStoreImplTest {
 
-    private ConsumerOffsetService offsetService;
+    private ConsumeProgress offsetService;
     private ConsumeOffsetStoreImpl store;
 
     @BeforeEach
     void setUp() {
-        offsetService = mock(ConsumerOffsetService.class);
+        offsetService = mock(ConsumeProgress.class);
         store = new ConsumeOffsetStoreImpl(offsetService);
     }
 

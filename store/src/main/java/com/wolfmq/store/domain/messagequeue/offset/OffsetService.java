@@ -9,7 +9,7 @@ import com.wolfmq.common.domain.consumer.consume.pop.helper.PopConverter;
 import com.wolfmq.common.domain.meta.order.OrderRequest;
 import com.wolfmq.store.domain.commitlog.CommitLogFacade;
 import com.wolfmq.store.domain.consumequeue.service.ConsumeQueueFacade;
-import com.wolfmq.common.domain.offset.ConsumerOffsetService;
+import com.wolfmq.common.domain.offset.ConsumeProgress;
 import com.wolfmq.common.domain.meta.service.ConsumeOrderService;
 import com.wolfmq.store.domain.messagequeue.ack.AckService;
 import lombok.extern.slf4j.Slf4j;
@@ -22,7 +22,7 @@ public class OffsetService {
     private final AckService ackService;
     private final ConsumeQueueFacade consumeQueue;
 
-    private final ConsumerOffsetService consumerOffsetService;
+    private final ConsumeProgress consumerOffsetService;
     private final ConsumeOrderService consumeOrderService;
 
     private final NextOffsetSetter nextOffsetSetter;
@@ -32,7 +32,7 @@ public class OffsetService {
         CommitLogFacade commitLogFacade,
         AckService ackService,
         ConsumeQueueFacade consumeQueue,
-        ConsumerOffsetService consumerOffsetService,
+        ConsumeProgress consumerOffsetService,
         ConsumeOrderService consumeOrderService
     ) {
         this.messageConfig = storeConfig.getMessage();

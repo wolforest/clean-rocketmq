@@ -4,7 +4,7 @@ import com.wolfmq.common.foundation.lock.queue.DequeueLock;
 import com.wolfmq.common.domain.consumer.ack.AckInfo;
 import com.wolfmq.common.domain.consumer.ack.store.AckMessage;
 import com.wolfmq.common.domain.consumer.consume.InflightCounter;
-import com.wolfmq.common.domain.offset.ConsumerOffsetService;
+import com.wolfmq.common.domain.offset.ConsumeProgress;
 import com.wolfmq.common.domain.meta.service.ConsumeOrderService;
 import com.wolfmq.common.domain.meta.topic.utils.KeyBuilder;
 import org.junit.jupiter.api.Test;
@@ -20,7 +20,7 @@ class AckOffsetTest {
     @Test
     void ackSkipsWhenNotOrderly() {
         DequeueLock dequeueLock = mock(DequeueLock.class);
-        ConsumerOffsetService consumerOffsetService = mock(ConsumerOffsetService.class);
+        ConsumeProgress consumerOffsetService = mock(ConsumeProgress.class);
         ConsumeOrderService consumeOrderService = mock(ConsumeOrderService.class);
         InflightCounter inflightCounter = mock(InflightCounter.class);
 
@@ -45,7 +45,7 @@ class AckOffsetTest {
     @Test
     void ackSkipsWhenOffsetIsOld() {
         DequeueLock dequeueLock = mock(DequeueLock.class);
-        ConsumerOffsetService consumerOffsetService = mock(ConsumerOffsetService.class);
+        ConsumeProgress consumerOffsetService = mock(ConsumeProgress.class);
         ConsumeOrderService consumeOrderService = mock(ConsumeOrderService.class);
         InflightCounter inflightCounter = mock(InflightCounter.class);
 
@@ -72,7 +72,7 @@ class AckOffsetTest {
     @Test
     void ackUpdatesOffsetAndDecrementsCounter() {
         DequeueLock dequeueLock = mock(DequeueLock.class);
-        ConsumerOffsetService consumerOffsetService = mock(ConsumerOffsetService.class);
+        ConsumeProgress consumerOffsetService = mock(ConsumeProgress.class);
         ConsumeOrderService consumeOrderService = mock(ConsumeOrderService.class);
         InflightCounter inflightCounter = mock(InflightCounter.class);
 

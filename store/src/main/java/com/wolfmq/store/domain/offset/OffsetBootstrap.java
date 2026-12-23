@@ -4,14 +4,14 @@ import cn.coderule.common.arch.container.ApplicationContext;
 import cn.coderule.common.arch.service.Lifecycle;
 import com.wolfmq.common.config.server.StoreConfig;
 import com.wolfmq.common.foundation.constant.ContextNamespace;
-import com.wolfmq.common.domain.offset.ConsumerOffsetService;
+import com.wolfmq.common.domain.offset.ConsumeProgress;
 import com.wolfmq.common.domain.offset.DefaultQueueProgress;
 import com.wolfmq.common.domain.offset.QueueProgress;
 import com.wolfmq.common.domain.offset.checkpoint.CheckpointManager;
 import com.wolfmq.common.domain.offset.commitlog.OffsetCodec;
 import com.wolfmq.common.domain.offset.consumequeue.QueueOffsetManager;
 import com.wolfmq.common.domain.offset.index.IndexOffsetManager;
-import com.wolfmq.common.domain.offset.consumer.DefaultConsumerOffsetService;
+import com.wolfmq.common.domain.offset.consumer.DefaultConsumeProgress;
 import com.wolfmq.common.server.ServerScheduler;
 import com.wolfmq.common.server.store.StoreState;
 import com.wolfmq.common.server.store.api.ConsumeOffsetStore;
@@ -23,7 +23,7 @@ public class OffsetBootstrap implements Lifecycle {
     private final CheckpointManager checkpointManager;
     private final QueueOffsetManager queueOffsetManager;
 
-    private ConsumerOffsetService offsetService;
+    private ConsumeProgress offsetService;
 
     public OffsetBootstrap(ApplicationContext context) {
         this.context = context;
@@ -66,8 +66,8 @@ public class OffsetBootstrap implements Lifecycle {
 
     private void registerConsumerOffset() {
         StoreConfig storeConfig = context.getBean(StoreConfig.class);
-        offsetService = new DefaultConsumerOffsetService(storeConfig, storeConfig.getPath().getConsumerOffsetPath());
-        context.register(offsetService, ConsumerOffsetService.class);
+        offsetService = new DefaultConsumeProgress(storeConfig, storeConfig.getPath().getConsumerOffsetPath());
+        context.register(offsetService, ConsumeProgress.class);
 
         ConsumeOffsetStore offsetStore = new ConsumeOffsetStoreImpl(offsetService);
         context.register(offsetStore, ConsumeOffsetStore.class, ContextNamespace.API);

@@ -5,7 +5,7 @@ import cn.coderule.common.util.lang.StringUtil;
 import cn.coderule.common.util.io.JSONUtil;
 import com.wolfmq.common.domain.meta.subscription.SubscriptionGroup;
 import com.wolfmq.common.domain.meta.subscription.SubscriptionMap;
-import com.wolfmq.common.domain.offset.ConsumerOffsetService;
+import com.wolfmq.common.domain.offset.ConsumeProgress;
 import com.wolfmq.common.domain.meta.service.SubscriptionService;
 import com.wolfmq.common.server.store.StoreState;
 import lombok.Getter;
@@ -15,14 +15,14 @@ import lombok.extern.slf4j.Slf4j;
 public class DefaultSubscriptionService implements SubscriptionService {
     private final StoreState storeState;
     private final String storePath;
-    private final ConsumerOffsetService consumerOffsetService;
+    private final ConsumeProgress consumerOffsetService;
     @Getter
     private SubscriptionMap subscriptionMap;
 
     public DefaultSubscriptionService(
         StoreState storeState,
         String storePath,
-        ConsumerOffsetService consumerOffsetService
+        ConsumeProgress consumerOffsetService
     ) {
         this.storeState = storeState;
         this.storePath = storePath;

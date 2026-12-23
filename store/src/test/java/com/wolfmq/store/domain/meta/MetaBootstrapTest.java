@@ -7,7 +7,7 @@ import com.wolfmq.common.config.server.StoreConfig;
 import com.wolfmq.common.server.store.api.meta.SubscriptionStore;
 import com.wolfmq.common.server.store.StoreState;
 import com.wolfmq.common.server.store.api.meta.TopicStore;
-import com.wolfmq.common.domain.offset.ConsumerOffsetService;
+import com.wolfmq.common.domain.offset.ConsumeProgress;
 import com.wolfmq.common.domain.meta.service.ConsumeOrderService;
 import com.wolfmq.common.domain.meta.service.TopicService;
 import com.wolfmq.common.testing.ConfigMock;
@@ -48,12 +48,12 @@ class MetaBootstrapTest {
         StoreRegister storeRegister = mock(StoreRegister.class);
         context.register(consumeQueueFacade, ConsumeQueueFacade.class);
         context.register(storeRegister, StoreRegister.class);
-        context.register(mock(ConsumerOffsetService.class), ConsumerOffsetService.class);
+        context.register(mock(ConsumeProgress.class), ConsumeProgress.class);
 
         MetaBootstrap bootstrap = new MetaBootstrap(context);
         bootstrap.initialize();
 
-        ConsumerOffsetService offsetService = context.getBean(ConsumerOffsetService.class);
+        ConsumeProgress offsetService = context.getBean(ConsumeProgress.class);
         assertNotNull(offsetService);
 
         ConsumeOrderService orderService = context.getBean(ConsumeOrderService.class);

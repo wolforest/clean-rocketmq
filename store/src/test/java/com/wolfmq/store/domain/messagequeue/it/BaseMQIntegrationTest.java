@@ -7,7 +7,7 @@ import com.wolfmq.common.config.server.StoreConfig;
 import com.wolfmq.common.config.store.CommitConfig;
 import com.wolfmq.common.config.store.ConsumeQueueConfig;
 import com.wolfmq.common.domain.commitlog.CommitLog;
-import com.wolfmq.common.domain.offset.ConsumerOffsetService;
+import com.wolfmq.common.domain.offset.ConsumeProgress;
 import com.wolfmq.common.domain.meta.service.ConsumeOrderService;
 import com.wolfmq.common.domain.meta.service.TopicService;
 import com.wolfmq.common.domain.offset.QueueProgress;
@@ -55,7 +55,7 @@ public abstract class BaseMQIntegrationTest {
     protected ConsumeQueueFacade consumeQueueFacade;
     protected MessageService messageService;
     protected EnqueueService enqueueService;
-    protected ConsumerOffsetService consumerOffsetService;
+    protected ConsumeProgress consumerOffsetService;
     protected ConsumeOrderService consumeOrderService;
 
     @BeforeEach
@@ -159,7 +159,7 @@ public abstract class BaseMQIntegrationTest {
     }
 
     private void initMetaServices() {
-        consumerOffsetService = mock(ConsumerOffsetService.class);
+        consumerOffsetService = mock(ConsumeProgress.class);
         consumeOrderService = mock(ConsumeOrderService.class);
     }
 

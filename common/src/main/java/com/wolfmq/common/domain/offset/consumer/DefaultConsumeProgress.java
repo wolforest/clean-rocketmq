@@ -4,16 +4,16 @@ import cn.coderule.common.util.io.FileUtil;
 import cn.coderule.common.util.lang.StringUtil;
 import cn.coderule.common.util.io.JSONUtil;
 import com.wolfmq.common.config.server.StoreConfig;
-import com.wolfmq.common.domain.offset.ConsumerOffsetService;
+import com.wolfmq.common.domain.offset.ConsumeProgress;
 import java.util.Set;
 
-public class DefaultConsumerOffsetService implements ConsumerOffsetService {
+public class DefaultConsumeProgress implements ConsumeProgress {
     private final String storePath;
     private final StoreConfig storeConfig;
 
     private ConsumeOffset consumeOffset;
 
-    public DefaultConsumerOffsetService(StoreConfig storeConfig, String storePath) {
+    public DefaultConsumeProgress(StoreConfig storeConfig, String storePath) {
         this.storePath = storePath;
         this.storeConfig = storeConfig;
     }
