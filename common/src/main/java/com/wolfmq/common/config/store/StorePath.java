@@ -1,6 +1,6 @@
 package com.wolfmq.common.config.store;
 
-import cn.coderule.common.util.io.DirUtil;
+import cn.coderule.common.util.io.file.DirUtil;
 import java.io.File;
 import lombok.Data;
 

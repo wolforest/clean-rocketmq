@@ -1,6 +1,6 @@
 package com.wolfmq.store.infra.file;
 
-import cn.coderule.common.util.io.FileUtil;
+import cn.coderule.common.util.io.file.FileUtil;
 import cn.coderule.common.util.collection.CollectionUtil;
 import com.wolfmq.common.foundation.mmap.MappedFile;
 import com.wolfmq.common.foundation.mmap.MappedFileQueue;

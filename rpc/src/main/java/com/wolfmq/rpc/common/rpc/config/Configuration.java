@@ -1,8 +1,8 @@
 
 package com.wolfmq.rpc.common.rpc.config;
 
-import cn.coderule.common.util.io.FileUtil;
-import cn.coderule.common.util.io.PropertyUtil;
+import cn.coderule.common.util.io.file.FileUtil;
+import cn.coderule.common.util.io.codec.PropertyUtil;
 import com.wolfmq.common.domain.meta.DataVersion;
 import com.alibaba.fastjson2.JSON;
 import java.lang.reflect.Field;

@@ -1,6 +1,6 @@
 package com.wolfmq.common.foundation.lock.server;
 
-import cn.coderule.common.util.io.FileUtil;
+import cn.coderule.common.util.io.file.FileUtil;
 import cn.coderule.common.util.lang.SystemUtil;
 import java.io.File;
 import java.io.IOException;

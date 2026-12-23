@@ -4,7 +4,7 @@
  * $Id: TopicRouteData.java 1835 2013-05-16 02:00:50Z vintagewang@apache.org $
  */package com.wolfmq.common.server.registry.route;
 
-import cn.coderule.common.util.io.JSONUtil;
+import cn.coderule.common.util.io.codec.JSONUtil;
 import com.wolfmq.common.server.registry.GroupInfo;
 import com.wolfmq.common.domain.message.enums.MessageType;
 import com.wolfmq.common.domain.meta.statictopic.TopicQueueMappingInfo;

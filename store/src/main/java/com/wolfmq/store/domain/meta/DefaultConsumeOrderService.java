@@ -1,7 +1,7 @@
 package com.wolfmq.store.domain.meta;
 
-import cn.coderule.common.util.io.FileUtil;
-import cn.coderule.common.util.io.JSONUtil;
+import cn.coderule.common.util.io.file.FileUtil;
+import cn.coderule.common.util.io.codec.JSONUtil;
 import cn.coderule.common.util.lang.StringUtil;
 import com.wolfmq.common.config.server.StoreConfig;
 import com.wolfmq.common.domain.meta.order.ConsumeOrder;

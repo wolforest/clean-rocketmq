@@ -3,7 +3,7 @@ package com.wolfmq.store.infra.memory;
 import com.sun.jna.NativeLong;
 import com.sun.jna.Pointer;
 import cn.coderule.common.arch.service.Lifecycle;
-import cn.coderule.common.util.io.ByteUtil;
+import cn.coderule.common.util.io.binary.ByteUtil;
 import java.nio.ByteBuffer;
 import java.util.Deque;
 import java.util.concurrent.ConcurrentLinkedDeque;

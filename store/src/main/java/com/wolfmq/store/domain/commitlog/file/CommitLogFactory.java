@@ -1,6 +1,6 @@
 package com.wolfmq.store.domain.commitlog.file;
 
-import cn.coderule.common.util.io.DirUtil;
+import cn.coderule.common.util.io.file.DirUtil;
 import com.wolfmq.common.config.server.StoreConfig;
 import com.wolfmq.common.config.store.CommitConfig;
 import com.wolfmq.common.domain.commitlog.CommitLog;

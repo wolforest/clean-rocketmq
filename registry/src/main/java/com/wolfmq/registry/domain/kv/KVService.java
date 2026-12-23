@@ -1,6 +1,6 @@
 package com.wolfmq.registry.domain.kv;
 
-import cn.coderule.common.util.io.FileUtil;
+import cn.coderule.common.util.io.file.FileUtil;
 import com.wolfmq.common.config.server.RegistryConfig;
 import com.wolfmq.rpc.registry.protocol.body.KVTable;
 import java.util.HashMap;

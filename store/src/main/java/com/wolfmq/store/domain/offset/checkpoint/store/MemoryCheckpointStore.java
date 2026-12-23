@@ -1,6 +1,6 @@
 package com.wolfmq.store.domain.offset.checkpoint.store;
 
-import cn.coderule.common.util.io.JSONUtil;
+import cn.coderule.common.util.io.codec.JSONUtil;
 import cn.coderule.common.util.lang.StringUtil;
 import com.wolfmq.common.config.server.StoreConfig;
 import com.wolfmq.common.domain.offset.CheckpointService;

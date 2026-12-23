@@ -1,8 +1,8 @@
 package com.wolfmq.broker.domain.consumer.revive;
 
-import cn.coderule.common.util.io.ByteUtil;
+import cn.coderule.common.util.io.binary.ByteUtil;
 import cn.coderule.common.util.collection.CollectionUtil;
-import cn.coderule.common.util.io.JSONUtil;
+import cn.coderule.common.util.io.codec.JSONUtil;
 import com.wolfmq.common.config.business.MessageConfig;
 import com.wolfmq.common.domain.consumer.consume.pop.PopConstants;
 import com.wolfmq.common.domain.messagequeue.dto.DequeueRequest;

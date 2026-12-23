@@ -1,6 +1,6 @@
 package com.wolfmq.store.infra.file;
 
-import cn.coderule.common.util.io.FileUtil;
+import cn.coderule.common.util.io.file.FileUtil;
 import com.wolfmq.common.foundation.mmap.InsertStatus;
 import com.wolfmq.common.foundation.mmap.InsertResult;
 import com.wolfmq.common.foundation.mmap.MappedFile;

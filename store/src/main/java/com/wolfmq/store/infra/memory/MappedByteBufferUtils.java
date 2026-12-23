@@ -1,6 +1,6 @@
 package com.wolfmq.store.infra.memory;
 
-import cn.coderule.common.util.io.ByteUtil;
+import cn.coderule.common.util.io.binary.ByteUtil;
 import java.lang.reflect.Method;
 import java.nio.MappedByteBuffer;
 import lombok.extern.slf4j.Slf4j;

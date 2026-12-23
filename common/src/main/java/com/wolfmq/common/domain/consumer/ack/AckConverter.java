@@ -1,6 +1,6 @@
 package com.wolfmq.common.domain.consumer.ack;
 
-import cn.coderule.common.util.io.JSONUtil;
+import cn.coderule.common.util.io.codec.JSONUtil;
 import com.wolfmq.common.foundation.constant.MQConstants;
 import com.wolfmq.common.domain.consumer.consume.pop.PopConstants;
 import com.wolfmq.common.domain.consumer.ack.broker.AckRequest;

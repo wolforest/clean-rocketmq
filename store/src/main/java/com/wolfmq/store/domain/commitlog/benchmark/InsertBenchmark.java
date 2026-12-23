@@ -1,7 +1,7 @@
 package com.wolfmq.store.domain.commitlog.benchmark;
 
 import cn.coderule.common.lang.type.Pair;
-import cn.coderule.common.util.io.DirUtil;
+import cn.coderule.common.util.io.file.DirUtil;
 import cn.coderule.common.util.lang.SystemUtil;
 import com.wolfmq.common.config.server.StoreConfig;
 import com.wolfmq.common.config.store.CommitConfig;
