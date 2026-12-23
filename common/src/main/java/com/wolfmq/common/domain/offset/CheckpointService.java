@@ -1,4 +1,4 @@
-package com.wolfmq.common.domain.offset.checkpoint;
+package com.wolfmq.common.domain.offset;
 
 import java.util.Map;
 

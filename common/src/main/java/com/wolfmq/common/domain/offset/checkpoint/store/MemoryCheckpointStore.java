@@ -3,7 +3,7 @@ package com.wolfmq.common.domain.offset.checkpoint.store;
 import cn.coderule.common.util.io.JSONUtil;
 import cn.coderule.common.util.lang.StringUtil;
 import com.wolfmq.common.config.server.StoreConfig;
-import com.wolfmq.common.domain.offset.checkpoint.CheckpointService;
+import com.wolfmq.common.domain.offset.CheckpointService;
 import com.wolfmq.common.domain.offset.utils.KeyUtils;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;

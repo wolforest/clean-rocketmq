@@ -1,5 +1,6 @@
 package com.wolfmq.common.domain.offset.checkpoint;
 
+import com.wolfmq.common.domain.offset.CheckpointService;
 import com.wolfmq.common.domain.offset.checkpoint.store.CheckpointStore;
 import java.util.Map;
 
