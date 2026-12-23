@@ -52,6 +52,14 @@ class AckResultTest {
     }
 
     @Test
+    void testBuilder_defaultValues() {
+        AckResult result = AckResult.builder().build();
+
+        assertEquals("", result.getExtraInfo());
+        assertEquals("", result.getReceiptStr());
+    }
+
+    @Test
     void testSettersAndGetters() {
         AckResult result = new AckResult();
 

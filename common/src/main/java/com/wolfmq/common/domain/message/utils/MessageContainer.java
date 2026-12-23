@@ -16,6 +16,7 @@ import lombok.NoArgsConstructor;
 @NoArgsConstructor
 @AllArgsConstructor
 public class MessageContainer implements Serializable {
+    @Builder.Default
     private List<MessageBO> messageList = new ArrayList<>();
 
     private String brokerName;

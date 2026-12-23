@@ -17,6 +17,7 @@ public class ClientChannelInfo implements Serializable {
     private String clientId;
     private LanguageCode language;
     private int version;
+    @Builder.Default
     private volatile long lastUpdateTime = System.currentTimeMillis();
 
     public ClientChannelInfo(Channel channel) {
@@ -28,5 +29,6 @@ public class ClientChannelInfo implements Serializable {
         this.clientId = clientId;
         this.language = language;
         this.version = version;
+        this.lastUpdateTime = System.currentTimeMillis();
     }
 }

@@ -32,6 +32,7 @@ public class Topic implements Serializable {
     public static final int DEFAULT_WRITE_QUEUE_NUMS = 16;
 
     // not compatible with rocketmq
+    @Builder.Default
     private MessageType messageType = null;
 
     private String topicName;

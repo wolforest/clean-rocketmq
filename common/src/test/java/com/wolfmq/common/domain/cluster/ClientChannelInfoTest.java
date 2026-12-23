@@ -25,6 +25,7 @@ class ClientChannelInfoTest {
         assertEquals("client-123", info.getClientId());
         assertEquals(LanguageCode.JAVA, info.getLanguage());
         assertEquals(1, info.getVersion());
+        assertTrue(info.getLastUpdateTime() > 0);
     }
 
     @Test

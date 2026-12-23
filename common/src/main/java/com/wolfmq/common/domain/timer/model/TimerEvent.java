@@ -34,6 +34,7 @@ public class TimerEvent implements Serializable {
      */
     private long delayTime;
 
+    @Builder.Default
     private long batchTime = 0L;
     /**
      * magic code, always equals TimerMessageAccepter.MAGIC_DEFAULT (1)

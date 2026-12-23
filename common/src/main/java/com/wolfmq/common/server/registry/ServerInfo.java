@@ -2,6 +2,7 @@ package com.wolfmq.common.server.registry;
 
 import java.io.Serializable;
 import lombok.AllArgsConstructor;
+import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 import lombok.experimental.SuperBuilder;
@@ -21,5 +22,6 @@ public class ServerInfo implements Serializable {
     protected Integer heartbeatInterval;
     protected Integer heartbeatTimeout;
 
+    @Builder.Default
     protected boolean inContainer = false;
 }

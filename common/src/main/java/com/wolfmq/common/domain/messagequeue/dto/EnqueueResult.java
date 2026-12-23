@@ -24,6 +24,7 @@ public class EnqueueResult implements Serializable {
     private int queueId;
     private long queueOffset;
     private long commitOffset;
+    @Builder.Default
     private boolean enableTrace = false;
 
     public EnqueueResult(EnqueueStatus status) {

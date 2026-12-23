@@ -34,6 +34,8 @@ class MessageContainerTest {
         assertEquals("msg123", container.getMsgId());
         assertEquals(500L, container.getCommitLogOffset());
         assertEquals(MessageVersion.V1, container.getVersion());
+        assertNotNull(container.getMessageList());
+        assertTrue(container.getMessageList().isEmpty());
     }
 
     @Test

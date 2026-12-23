@@ -15,7 +15,9 @@ import lombok.ToString;
 @AllArgsConstructor
 public class AckResult implements Serializable {
     private AckStatus status;
+    @Builder.Default
     private String extraInfo = "";
+    @Builder.Default
     private String receiptStr = "";
 
     private long popTime;
