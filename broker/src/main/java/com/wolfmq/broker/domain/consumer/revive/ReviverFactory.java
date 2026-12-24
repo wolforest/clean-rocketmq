@@ -1,6 +1,6 @@
 package com.wolfmq.broker.domain.consumer.revive;
 
-import cn.coderule.common.arch.service.Lifecycle;
+import cn.coderule.common.arch.component.Lifecycle;
 import com.wolfmq.common.server.task.QueueTask;
 import com.wolfmq.common.server.task.TaskFactory;
 import java.util.concurrent.ConcurrentHashMap;

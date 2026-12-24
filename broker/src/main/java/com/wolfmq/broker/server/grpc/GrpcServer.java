@@ -1,6 +1,6 @@
 package com.wolfmq.broker.server.grpc;
 
-import cn.coderule.common.arch.service.Lifecycle;
+import cn.coderule.common.arch.component.Lifecycle;
 import cn.coderule.common.concurrent.thread.pool.ThreadPoolFactory;
 import cn.coderule.common.lang.exception.SystemException;
 import com.wolfmq.common.config.network.GrpcConfig;

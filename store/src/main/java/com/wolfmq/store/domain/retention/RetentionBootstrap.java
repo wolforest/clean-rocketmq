@@ -1,6 +1,6 @@
 package com.wolfmq.store.domain.retention;
 
-import cn.coderule.common.arch.service.Lifecycle;
+import cn.coderule.common.arch.component.Lifecycle;
 
 public class RetentionBootstrap implements Lifecycle {
     @Override

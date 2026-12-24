@@ -1,9 +1,9 @@
 package com.wolfmq.broker;
 
 import cn.coderule.common.arch.container.ApplicationContext;
-import cn.coderule.common.arch.service.Lifecycle;
+import cn.coderule.common.arch.component.Lifecycle;
 import com.wolfmq.common.foundation.constant.ContextNamespace;
-import cn.coderule.common.arch.service.LifecycleManager;
+import cn.coderule.common.arch.component.LifecycleManager;
 import com.wolfmq.broker.server.ComponentRegister;
 import com.wolfmq.broker.server.bootstrap.ContextInitializer;
 import lombok.extern.slf4j.Slf4j;

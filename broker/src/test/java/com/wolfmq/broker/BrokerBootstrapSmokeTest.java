@@ -4,7 +4,7 @@ import apache.rocketmq.v2.MessagingServiceGrpc;
 import apache.rocketmq.v2.QueryRouteRequest;
 import apache.rocketmq.v2.QueryRouteResponse;
 import apache.rocketmq.v2.Resource;
-import cn.coderule.common.arch.service.LifecycleManager;
+import cn.coderule.common.arch.component.LifecycleManager;
 import io.grpc.ManagedChannel;
 import io.grpc.ManagedChannelBuilder;
 import io.grpc.Metadata;

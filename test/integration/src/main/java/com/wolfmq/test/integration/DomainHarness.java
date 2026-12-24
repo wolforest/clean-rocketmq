@@ -1,7 +1,7 @@
 package com.wolfmq.test.integration;
 
 import cn.coderule.common.arch.container.ApplicationContext;
-import cn.coderule.common.arch.service.Lifecycle;
+import cn.coderule.common.arch.component.Lifecycle;
 import com.wolfmq.common.foundation.constant.ContextNamespace;
 import java.util.List;
 

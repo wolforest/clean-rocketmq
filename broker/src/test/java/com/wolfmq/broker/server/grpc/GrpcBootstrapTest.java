@@ -14,6 +14,6 @@ class GrpcBootstrapTest {
 
     @Test
     void testImplementsLifecycle() {
-        assertInstanceOf(cn.coderule.common.arch.service.Lifecycle.class, bootstrap);
+        assertInstanceOf(cn.coderule.common.arch.component.Lifecycle.class, bootstrap);
     }
 }

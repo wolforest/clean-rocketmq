@@ -18,7 +18,7 @@ import com.wolfmq.common.config.server.BrokerConfig;
 import com.wolfmq.rpc.common.grpc.RequestPipeline;
 import com.wolfmq.rpc.common.grpc.activity.RejectActivity;
 import com.wolfmq.broker.server.grpc.activity.TransactionActivity;
-import cn.coderule.common.arch.service.Lifecycle;
+import cn.coderule.common.arch.component.Lifecycle;
 import cn.coderule.common.concurrent.thread.pool.ThreadPoolFactory;
 import cn.coderule.common.lang.exception.server.StartupException;
 import com.wolfmq.broker.api.ConsumerController;

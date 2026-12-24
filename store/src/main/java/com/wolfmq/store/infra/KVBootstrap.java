@@ -1,6 +1,6 @@
 package com.wolfmq.store.infra;
 
-import cn.coderule.common.arch.service.Lifecycle;
+import cn.coderule.common.arch.component.Lifecycle;
 
 public class KVBootstrap implements Lifecycle {
     private final KVStore kvStore = new KVStore();

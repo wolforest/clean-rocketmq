@@ -1,6 +1,6 @@
 package com.wolfmq.broker.domain.timer.service;
 
-import cn.coderule.common.arch.service.Lifecycle;
+import cn.coderule.common.arch.component.Lifecycle;
 import com.wolfmq.broker.domain.timer.context.TimerContext;
 import com.wolfmq.broker.domain.timer.transit.TimerQueueConsumer;
 import com.wolfmq.common.server.task.QueueTask;

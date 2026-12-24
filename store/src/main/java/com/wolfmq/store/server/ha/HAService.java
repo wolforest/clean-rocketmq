@@ -1,6 +1,6 @@
 package com.wolfmq.store.server.ha;
 
-import cn.coderule.common.arch.service.Lifecycle;
+import cn.coderule.common.arch.component.Lifecycle;
 import com.wolfmq.common.domain.messagequeue.dto.EnqueueFuture;
 import com.wolfmq.common.domain.messagequeue.dto.EnqueueResult;
 import com.wolfmq.store.server.ha.client.HAClient;

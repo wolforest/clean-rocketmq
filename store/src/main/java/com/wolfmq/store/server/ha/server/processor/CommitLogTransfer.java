@@ -1,6 +1,6 @@
 package com.wolfmq.store.server.ha.server.processor;
 
-import cn.coderule.common.arch.service.Lifecycle;
+import cn.coderule.common.arch.component.Lifecycle;
 import cn.coderule.common.concurrent.thread.ServiceThread;
 import cn.coderule.common.concurrent.thread.WakeupCoordinator;
 import cn.coderule.common.util.concurrent.ThreadUtil;

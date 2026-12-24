@@ -1,7 +1,7 @@
 package com.wolfmq.store.domain.timer.service;
 
 import com.wolfmq.common.domain.timer.Flushable;
-import cn.coderule.common.arch.service.Lifecycle;
+import cn.coderule.common.arch.component.Lifecycle;
 import cn.coderule.common.util.io.file.DirUtil;
 import cn.coderule.common.util.io.file.FileUtil;
 import cn.coderule.common.util.io.binary.ByteUtil;

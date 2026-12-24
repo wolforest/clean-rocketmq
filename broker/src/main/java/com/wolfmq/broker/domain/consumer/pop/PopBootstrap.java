@@ -3,7 +3,7 @@ package com.wolfmq.broker.domain.consumer.pop;
 
 import cn.coderule.common.arch.container.ApplicationContext;
 
-import cn.coderule.common.arch.service.Lifecycle;
+import cn.coderule.common.arch.component.Lifecycle;
 import com.wolfmq.broker.domain.consumer.consumer.ConsumerManager;
 import com.wolfmq.broker.domain.route.RouteService;
 import com.wolfmq.broker.infra.store.MQStore;

@@ -4,7 +4,7 @@ import com.wolfmq.common.server.ServerScheduler;
 
 import cn.coderule.common.arch.container.ApplicationContext;
 
-import cn.coderule.common.arch.service.LifecycleManager;
+import cn.coderule.common.arch.component.LifecycleManager;
 import com.wolfmq.common.config.server.StoreConfig;
 import com.wolfmq.common.testing.ConfigMock;
 import com.wolfmq.rpc.common.rpc.netty.NettyClient;

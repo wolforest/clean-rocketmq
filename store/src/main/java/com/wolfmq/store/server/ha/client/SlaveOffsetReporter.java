@@ -1,6 +1,6 @@
 package com.wolfmq.store.server.ha.client;
 
-import cn.coderule.common.arch.service.Lifecycle;
+import cn.coderule.common.arch.component.Lifecycle;
 import com.wolfmq.common.config.server.StoreConfig;
 import com.wolfmq.common.server.store.api.CommitLogStore;
 import java.io.IOException;

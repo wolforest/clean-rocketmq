@@ -4,7 +4,7 @@ package com.wolfmq.broker.server.grpc;
 import cn.coderule.common.arch.container.ApplicationContext;
 
 import com.wolfmq.broker.server.grpc.service.MessageBootstrap;
-import cn.coderule.common.arch.service.Lifecycle;
+import cn.coderule.common.arch.component.Lifecycle;
 import com.wolfmq.common.config.server.BrokerConfig;
 import com.wolfmq.common.config.network.GrpcConfig;
 

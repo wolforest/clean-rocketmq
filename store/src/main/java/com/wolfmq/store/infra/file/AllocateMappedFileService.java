@@ -1,7 +1,7 @@
 package com.wolfmq.store.infra.file;
 
 import com.wolfmq.store.infra.memory.TransientPool;
-import cn.coderule.common.arch.service.Lifecycle;
+import cn.coderule.common.arch.component.Lifecycle;
 import cn.coderule.common.concurrent.thread.ServiceThread;
 import cn.coderule.common.util.concurrent.ThreadUtil;
 import com.wolfmq.common.config.server.StoreConfig;

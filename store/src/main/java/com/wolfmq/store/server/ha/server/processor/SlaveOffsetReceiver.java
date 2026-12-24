@@ -1,6 +1,6 @@
 package com.wolfmq.store.server.ha.server.processor;
 
-import cn.coderule.common.arch.service.Lifecycle;
+import cn.coderule.common.arch.component.Lifecycle;
 import cn.coderule.common.concurrent.thread.ServiceThread;
 import com.wolfmq.common.config.server.StoreConfig;
 import com.wolfmq.store.server.ha.client.DefaultHAClient;

@@ -3,7 +3,7 @@ package com.wolfmq.broker.infra.remote;
 
 import cn.coderule.common.arch.container.ApplicationContext;
 
-import cn.coderule.common.arch.service.Lifecycle;
+import cn.coderule.common.arch.component.Lifecycle;
 import com.wolfmq.rpc.common.rpc.RpcClient;
 import com.wolfmq.rpc.common.rpc.netty.NettyClient;
 import com.wolfmq.rpc.registry.route.RouteLoader;

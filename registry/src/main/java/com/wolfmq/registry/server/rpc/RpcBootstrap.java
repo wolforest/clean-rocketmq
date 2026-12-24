@@ -1,7 +1,7 @@
 package com.wolfmq.registry.server.rpc;
 
 import cn.coderule.common.arch.container.ApplicationContext;
-import cn.coderule.common.arch.service.Lifecycle;
+import cn.coderule.common.arch.component.Lifecycle;
 import com.wolfmq.common.config.network.RpcServerConfig;
 import com.wolfmq.common.config.server.RegistryConfig;
 import com.wolfmq.registry.domain.store.service.ChannelCloser;

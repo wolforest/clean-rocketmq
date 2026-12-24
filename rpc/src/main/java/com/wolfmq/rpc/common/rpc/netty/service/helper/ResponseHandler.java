@@ -1,6 +1,6 @@
 package com.wolfmq.rpc.common.rpc.netty.service.helper;
 
-import cn.coderule.common.arch.service.Lifecycle;
+import cn.coderule.common.arch.component.Lifecycle;
 import com.wolfmq.rpc.common.rpc.core.invoke.ResponseFuture;
 import com.wolfmq.rpc.common.rpc.core.invoke.RpcCommand;
 import io.netty.channel.Channel;

@@ -1,6 +1,6 @@
 package com.wolfmq.registry.server.rpc;
 
-import cn.coderule.common.arch.service.Lifecycle;
+import cn.coderule.common.arch.component.Lifecycle;
 import cn.coderule.common.util.collection.MapUtil;
 import com.wolfmq.common.config.server.RegistryConfig;
 import com.wolfmq.registry.domain.store.model.Route;

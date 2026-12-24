@@ -1,6 +1,6 @@
 package com.wolfmq.broker.server.rpc;
 
-import cn.coderule.common.arch.service.Lifecycle;
+import cn.coderule.common.arch.component.Lifecycle;
 
 public class RpcBootstrap implements Lifecycle {
     @Override

@@ -2,7 +2,7 @@ package com.wolfmq.store.server.bootstrap;
 
 import cn.coderule.common.arch.container.ApplicationContext;
 import cn.coderule.common.arch.container.EventBus;
-import cn.coderule.common.arch.service.LifecycleManager;
+import cn.coderule.common.arch.component.LifecycleManager;
 import com.wolfmq.common.config.server.StoreConfig;
 import com.wolfmq.common.domain.meta.service.TopicService;
 import com.wolfmq.rpc.common.rpc.netty.NettyClient;

@@ -1,6 +1,6 @@
 package com.wolfmq.broker.domain.transaction.check;
 
-import cn.coderule.common.arch.service.Lifecycle;
+import cn.coderule.common.arch.component.Lifecycle;
 import com.wolfmq.broker.domain.transaction.check.context.TransactionContext;
 import com.wolfmq.common.server.task.QueueTask;
 import com.wolfmq.common.server.task.TaskFactory;

@@ -4,7 +4,7 @@ import apache.rocketmq.v2.ClientType;
 import apache.rocketmq.v2.CustomizedBackoff;
 import apache.rocketmq.v2.ExponentialBackoff;
 import apache.rocketmq.v2.Settings;
-import cn.coderule.common.arch.service.Lifecycle;
+import cn.coderule.common.arch.component.Lifecycle;
 import cn.coderule.common.concurrent.thread.ServiceThread;
 import cn.coderule.common.util.collection.ArrayUtil;
 import com.wolfmq.broker.api.ConsumerController;

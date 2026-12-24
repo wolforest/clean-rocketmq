@@ -3,7 +3,7 @@ package com.wolfmq.broker.infra.task;
 
 import cn.coderule.common.arch.container.ApplicationContext;
 
-import cn.coderule.common.arch.service.Lifecycle;
+import cn.coderule.common.arch.component.Lifecycle;
 import com.wolfmq.common.config.server.BrokerConfig;
 import com.wolfmq.common.server.task.TaskLoader;
 

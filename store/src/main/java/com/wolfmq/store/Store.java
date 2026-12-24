@@ -1,7 +1,7 @@
 package com.wolfmq.store;
 
-import cn.coderule.common.arch.service.Lifecycle;
-import cn.coderule.common.arch.service.LifecycleManager;
+import cn.coderule.common.arch.component.Lifecycle;
+import cn.coderule.common.arch.component.LifecycleManager;
 import com.wolfmq.common.config.cli.StoreArgument;
 import com.wolfmq.common.config.cli.StoreConfigLoader;
 import com.wolfmq.common.foundation.lock.server.StartupLock;

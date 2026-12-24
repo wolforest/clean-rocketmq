@@ -4,7 +4,7 @@ package com.wolfmq.broker.domain.consumer.revive;
 import cn.coderule.common.arch.container.ApplicationContext;
 
 import cn.coderule.common.arch.container.EventBus;
-import cn.coderule.common.arch.service.Lifecycle;
+import cn.coderule.common.arch.component.Lifecycle;
 import com.wolfmq.broker.infra.store.ConsumeOffsetStore;
 import com.wolfmq.broker.infra.store.MQStore;
 import com.wolfmq.broker.infra.store.SubscriptionStore;

@@ -1,7 +1,7 @@
 package com.wolfmq.broker.server;
 
 import cn.coderule.common.arch.container.ApplicationContext;
-import cn.coderule.common.arch.service.LifecycleManager;
+import cn.coderule.common.arch.component.LifecycleManager;
 import cn.coderule.common.util.lang.StringUtil;
 import com.wolfmq.broker.domain.consumer.ConsumerBootstrap;
 import com.wolfmq.broker.domain.producer.ProducerBootstrap;

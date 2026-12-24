@@ -1,6 +1,6 @@
 package com.wolfmq.registry.server.bootstrap;
 
-import cn.coderule.common.arch.service.Lifecycle;
+import cn.coderule.common.arch.component.Lifecycle;
 import cn.coderule.common.concurrent.thread.DefaultThreadFactory;
 import cn.coderule.common.util.concurrent.ThreadUtil;
 import com.wolfmq.common.config.server.RegistryConfig;

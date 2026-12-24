@@ -1,6 +1,6 @@
 package com.wolfmq.store.domain.meta;
 
-import cn.coderule.common.arch.service.Lifecycle;
+import cn.coderule.common.arch.component.Lifecycle;
 import com.wolfmq.common.config.server.StoreConfig;
 import com.wolfmq.common.domain.offset.ConsumeProgress;
 import com.wolfmq.common.server.store.api.meta.SubscriptionStore;

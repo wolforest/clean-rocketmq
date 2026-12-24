@@ -1,6 +1,6 @@
 package com.wolfmq.broker.domain.producer;
 
-import cn.coderule.common.arch.service.Lifecycle;
+import cn.coderule.common.arch.component.Lifecycle;
 import cn.coderule.common.concurrent.thread.pool.ThreadPoolFactory;
 import cn.coderule.common.util.lang.StringUtil;
 import cn.coderule.common.util.collection.CollectionUtil;

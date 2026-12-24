@@ -1,7 +1,7 @@
 package com.wolfmq.registry.server;
 
 import cn.coderule.common.arch.container.ApplicationContext;
-import cn.coderule.common.arch.service.LifecycleManager;
+import cn.coderule.common.arch.component.LifecycleManager;
 import com.wolfmq.common.config.server.RegistryConfig;
 import com.wolfmq.registry.domain.broker.BrokerBootstrap;
 import com.wolfmq.registry.domain.kv.KVBootstrap;

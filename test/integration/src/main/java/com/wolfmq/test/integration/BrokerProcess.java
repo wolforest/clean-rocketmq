@@ -1,7 +1,7 @@
 package com.wolfmq.test.integration;
 
 import cn.coderule.common.arch.container.ApplicationContext;
-import cn.coderule.common.arch.service.LifecycleManager;
+import cn.coderule.common.arch.component.LifecycleManager;
 import com.wolfmq.broker.server.ComponentRegister;
 import com.wolfmq.broker.server.bootstrap.ContextInitializer;
 import com.wolfmq.common.foundation.constant.ContextNamespace;

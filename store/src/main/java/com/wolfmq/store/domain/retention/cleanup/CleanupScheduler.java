@@ -1,6 +1,6 @@
 package com.wolfmq.store.domain.retention.cleanup;
 
-import cn.coderule.common.arch.service.Lifecycle;
+import cn.coderule.common.arch.component.Lifecycle;
 
 public class CleanupScheduler implements Lifecycle {
     @Override

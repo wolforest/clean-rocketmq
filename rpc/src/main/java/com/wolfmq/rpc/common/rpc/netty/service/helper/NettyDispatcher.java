@@ -1,6 +1,6 @@
 package com.wolfmq.rpc.common.rpc.netty.service.helper;
 
-import cn.coderule.common.arch.service.Lifecycle;
+import cn.coderule.common.arch.component.Lifecycle;
 import cn.coderule.common.lang.type.Pair;
 import cn.coderule.common.util.lang.ExceptionUtil;
 import cn.coderule.common.util.collection.CollectionUtil;
