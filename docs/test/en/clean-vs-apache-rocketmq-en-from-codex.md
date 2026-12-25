@@ -601,7 +601,7 @@ So these two repositories are not simply substitutes for each other:
 
 ### 11.1 clean-rocketmq
 
-- `README.md`
+- `../../../.wolf/common/src/main/java/cn/coderule/common/arch/sm/demo/README.md`
 - `pom.xml`
 - `broker/src/main/java/cn/coderule/wolfmq/broker/server/ComponentRegister.java`
 - `broker/src/main/java/cn/coderule/wolfmq/broker/infra/store/StoreBootstrap.java`

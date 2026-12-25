@@ -60,7 +60,7 @@
   * 三个项目一条线：读懂 → 重构 → 沉淀 → 重写。
   * 框架要素：版本与依赖管理、utils、领域层抽象（领域对象 / DTO / VO / 异常约定 / 锁 / 服务接口）、代码规则约束（命名、分层）、测试支撑、RPC 抽象。
   * RocketMQ 对照：上游的框架散落在巨类和工具包里，BrokerController 一个对象 3000 行、125 个依赖对象。
-  * 素材：`README.md`、`docs/book/rocketmq-framework.md`、`docs/article/rocketmq/why-rewrite-rocketmq.md`、rocketmq-wolf 的 `README.md`。
+  * 素材：`../../../.wolf/common/src/main/java/cn/coderule/common/arch/sm/demo/README.md`、`docs/book/rocketmq-framework.md`、`docs/article/rocketmq/why-rewrite-rocketmq.md`、rocketmq-wolf 的 `../../../.wolf/common/src/main/java/cn/coderule/common/arch/sm/demo/README.md`。
 
 - [x] **2. 重构 RocketMQ，重写 WolfMQ** `refactor-vs-rewrite.md` ｜ 已落地
   * 观点：重构解决"可读"，重写才解决"结构"。
@@ -68,7 +68,7 @@
   * 重构动不了的：要保留 `org.apache.rocketmq` 的包名和协议，依赖方向、磁盘格式、偏移模型都碰不到。
   * 重写才有的（wolfmq）：模块依赖重新定向、CommitLog 分片与偏移编码、以 wolf 为底座。
   * 代价：测试与生态要重建，目前 gRPC 与移植的 remoting 并存。
-  * 素材：两个项目的 `README.md`、`docs/article/rocketmq/clean-rocketmq.md`、`docs/project/plan.md`。
+  * 素材：两个项目的 `../../../.wolf/common/src/main/java/cn/coderule/common/arch/sm/demo/README.md`、`docs/article/rocketmq/clean-rocketmq.md`、`docs/project/plan.md`。
 
 - [x] **3. WolfMQ 框架全景** `framework-overview.md` ｜ 已落地
   * 观点：一个微框架、一个共享内核、三个节点。
