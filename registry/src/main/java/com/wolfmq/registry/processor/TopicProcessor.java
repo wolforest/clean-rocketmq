@@ -1,6 +1,6 @@
 package com.wolfmq.registry.processor;
 
-import cn.coderule.common.util.lang.StringUtil;
+import cn.coderule.common.util.lang.text.StringUtil;
 import com.wolfmq.common.config.server.RegistryConfig;
 import com.wolfmq.registry.domain.store.service.RouteService;
 import com.wolfmq.rpc.common.rpc.RpcProcessor;

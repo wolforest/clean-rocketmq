@@ -1,7 +1,7 @@
 package com.wolfmq.registry.domain.store;
 
 import cn.coderule.common.arch.component.Lifecycle;
-import cn.coderule.common.util.lang.StringUtil;
+import cn.coderule.common.util.lang.text.StringUtil;
 import cn.coderule.common.util.collection.CollectionUtil;
 import com.wolfmq.common.config.server.RegistryConfig;
 import com.wolfmq.common.foundation.constant.MQConstants;
