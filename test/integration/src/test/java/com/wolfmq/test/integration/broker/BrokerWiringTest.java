@@ -1,6 +1,6 @@
 package com.wolfmq.test.integration.broker;
 
-import cn.coderule.common.arch.container.EventBus;
+import cn.coderule.common.arch.event.EventBus;
 import com.wolfmq.broker.api.ConsumerController;
 import com.wolfmq.broker.api.ProducerController;
 import com.wolfmq.broker.api.RouteController;

@@ -1,6 +1,6 @@
 package com.wolfmq.test.integration.store;
 
-import cn.coderule.common.arch.container.EventBus;
+import cn.coderule.common.arch.event.EventBus;
 import cn.coderule.common.lang.exception.lang.ClassNotFoundException;
 import com.wolfmq.common.config.server.StoreConfig;
 import com.wolfmq.common.domain.consumer.consume.InflightCounter;

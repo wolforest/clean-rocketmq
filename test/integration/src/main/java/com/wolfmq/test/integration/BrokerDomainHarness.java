@@ -1,7 +1,7 @@
 package com.wolfmq.test.integration;
 
 import cn.coderule.common.arch.container.ApplicationContext;
-import cn.coderule.common.arch.container.EventBus;
+import cn.coderule.common.arch.event.EventBus;
 import cn.coderule.common.arch.component.Lifecycle;
 import com.wolfmq.broker.domain.consumer.ConsumerBootstrap;
 import com.wolfmq.broker.domain.producer.ProducerBootstrap;
