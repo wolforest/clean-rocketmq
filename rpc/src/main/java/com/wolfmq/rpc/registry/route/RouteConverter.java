@@ -1,6 +1,6 @@
 package com.wolfmq.rpc.registry.route;
 
-import cn.coderule.common.util.lang.StringUtil;
+import cn.coderule.common.util.lang.text.StringUtil;
 import cn.coderule.common.util.collection.MapUtil;
 import com.wolfmq.common.foundation.constant.MQConstants;
 import com.wolfmq.common.domain.meta.topic.constant.PermName;

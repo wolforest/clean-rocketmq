@@ -1,6 +1,6 @@
 package com.wolfmq.rpc.common.rpc.core.invoke;
 
-import cn.coderule.common.util.lang.StringUtil;
+import cn.coderule.common.util.lang.text.StringUtil;
 import com.wolfmq.rpc.common.rpc.core.exception.RemotingCommandException;
 import com.wolfmq.rpc.common.rpc.protocol.header.CommandHeader;
 import com.wolfmq.rpc.common.rpc.core.annotation.CFNotNull;

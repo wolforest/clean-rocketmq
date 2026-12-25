@@ -1,6 +1,6 @@
 package com.wolfmq.rpc.common.rpc.netty.handler;
 
-import cn.coderule.common.util.lang.StringUtil;
+import cn.coderule.common.util.lang.text.StringUtil;
 import cn.coderule.common.util.collection.CollectionUtil;
 import com.wolfmq.rpc.common.core.constants.HAProxyConstants;
 import com.wolfmq.rpc.common.rpc.core.constant.RpcKeys;

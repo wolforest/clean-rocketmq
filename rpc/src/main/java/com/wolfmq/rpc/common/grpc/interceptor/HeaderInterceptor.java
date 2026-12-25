@@ -1,7 +1,7 @@
 
 package com.wolfmq.rpc.common.grpc.interceptor;
 
-import cn.coderule.common.util.lang.StringUtil;
+import cn.coderule.common.util.lang.text.StringUtil;
 import com.wolfmq.rpc.common.grpc.core.constants.GrpcKeys;
 import com.wolfmq.rpc.common.grpc.core.constants.GrpcConstants;
 import com.wolfmq.rpc.common.core.constants.HAProxyConstants;
