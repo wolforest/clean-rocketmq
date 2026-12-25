@@ -1,6 +1,6 @@
 package com.wolfmq.store.domain.commitlog.file.route;
 
-import cn.coderule.common.util.lang.StringUtil;
+import cn.coderule.common.util.lang.text.StringUtil;
 import com.wolfmq.common.config.store.CommitConfig;
 import com.wolfmq.common.domain.meta.service.TopicService;
 

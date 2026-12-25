@@ -1,7 +1,7 @@
 package com.wolfmq.store.domain.consumequeue.file;
 
 import cn.coderule.common.concurrent.thread.ServiceThread;
-import cn.coderule.common.util.lang.StringUtil;
+import cn.coderule.common.util.lang.text.StringUtil;
 import com.wolfmq.common.config.store.ConsumeQueueConfig;
 import com.wolfmq.common.domain.offset.QueueProgress;
 import com.wolfmq.common.foundation.mmap.MappedFileQueue;

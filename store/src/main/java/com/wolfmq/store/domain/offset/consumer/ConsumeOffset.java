@@ -1,6 +1,6 @@
 package com.wolfmq.store.domain.offset.consumer;
 
-import cn.coderule.common.util.lang.StringUtil;
+import cn.coderule.common.util.lang.text.StringUtil;
 import com.wolfmq.common.config.server.StoreConfig;
 import com.wolfmq.common.config.store.MetaConfig;
 import com.wolfmq.common.domain.meta.DataVersion;

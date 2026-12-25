@@ -1,7 +1,7 @@
 package com.wolfmq.store.domain.offset.consumequeue;
 
 import cn.coderule.common.arch.component.Lifecycle;
-import cn.coderule.common.util.lang.StringUtil;
+import cn.coderule.common.util.lang.text.StringUtil;
 import com.wolfmq.store.domain.offset.checkpoint.store.CheckpointStore;
 import com.wolfmq.common.domain.offset.utils.KeyUtils;
 import java.util.Arrays;

@@ -1,6 +1,6 @@
 package com.wolfmq.store.server.rpc.processor;
 
-import cn.coderule.common.util.lang.StringUtil;
+import cn.coderule.common.util.lang.text.StringUtil;
 import com.wolfmq.common.foundation.constant.MQConstants;
 import com.wolfmq.common.server.store.api.ConsumeOffsetStore;
 import com.wolfmq.rpc.common.rpc.RpcProcessor;
