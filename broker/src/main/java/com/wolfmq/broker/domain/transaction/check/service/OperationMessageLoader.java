@@ -1,6 +1,6 @@
 package com.wolfmq.broker.domain.transaction.check.service;
 
-import cn.coderule.common.util.lang.StringUtil;
+import cn.coderule.common.util.lang.text.StringUtil;
 import cn.coderule.common.util.lang.number.NumberUtil;
 import com.wolfmq.broker.domain.transaction.check.context.CheckContext;
 import com.wolfmq.broker.domain.transaction.check.context.TransactionContext;

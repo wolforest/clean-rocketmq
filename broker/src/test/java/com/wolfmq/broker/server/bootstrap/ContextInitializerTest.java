@@ -1,7 +1,7 @@
 package com.wolfmq.broker.server.bootstrap;
 
 import cn.coderule.common.arch.container.ApplicationContext;
-import cn.coderule.common.arch.container.EventBus;
+import cn.coderule.common.arch.event.EventBus;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;

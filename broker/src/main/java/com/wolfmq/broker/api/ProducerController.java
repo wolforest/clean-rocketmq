@@ -1,6 +1,6 @@
 package com.wolfmq.broker.api;
 
-import cn.coderule.common.util.lang.StringUtil;
+import cn.coderule.common.util.lang.text.StringUtil;
 import cn.coderule.common.util.collection.CollectionUtil;
 import com.wolfmq.broker.api.validator.MessageValidator;
 import com.wolfmq.broker.api.validator.ServerValidator;

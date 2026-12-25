@@ -4,7 +4,7 @@ import apache.rocketmq.v2.Encoding;
 import apache.rocketmq.v2.Message;
 import apache.rocketmq.v2.MessageType;
 import apache.rocketmq.v2.SendMessageRequest;
-import cn.coderule.common.util.lang.StringUtil;
+import cn.coderule.common.util.lang.text.StringUtil;
 import cn.coderule.common.util.net.NetworkUtil;
 import com.wolfmq.common.domain.message.property.MessageConst;
 import com.wolfmq.common.domain.message.property.MessageSysFlag;
@@ -21,7 +21,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
-import static cn.coderule.common.util.lang.StringUtil.containControlCharacter;
+import static cn.coderule.common.util.lang.text.StringUtil.containControlCharacter;
 
 public class MessageConverter {
 

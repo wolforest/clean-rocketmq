@@ -1,6 +1,6 @@
 package com.wolfmq.broker.domain.consumer.pop;
 
-import cn.coderule.common.util.lang.StringUtil;
+import cn.coderule.common.util.lang.text.StringUtil;
 import com.wolfmq.broker.domain.route.RouteService;
 import com.wolfmq.common.config.server.BrokerConfig;
 import com.wolfmq.common.foundation.constant.code.BrokerExceptionCode;

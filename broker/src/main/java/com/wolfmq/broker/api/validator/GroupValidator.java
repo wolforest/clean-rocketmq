@@ -1,6 +1,6 @@
 package com.wolfmq.broker.api.validator;
 
-import cn.coderule.common.util.lang.StringUtil;
+import cn.coderule.common.util.lang.text.StringUtil;
 import com.wolfmq.common.foundation.constant.MQConstants;
 import com.wolfmq.common.foundation.constant.code.InvalidCode;
 import com.wolfmq.common.foundation.exception.InvalidParameterException;

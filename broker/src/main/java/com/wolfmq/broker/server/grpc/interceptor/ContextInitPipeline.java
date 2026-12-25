@@ -1,6 +1,6 @@
 package com.wolfmq.broker.server.grpc.interceptor;
 
-import cn.coderule.common.util.lang.StringUtil;
+import cn.coderule.common.util.lang.text.StringUtil;
 import com.wolfmq.rpc.common.core.channel.ChannelProtocolType;
 import com.wolfmq.common.server.broker.RequestContext;
 import com.wolfmq.rpc.common.grpc.RequestPipeline;
