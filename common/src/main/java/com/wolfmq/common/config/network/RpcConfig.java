@@ -1,6 +1,6 @@
 package com.wolfmq.common.config.network;
 
-import cn.coderule.common.util.lang.SystemUtil;
+import cn.coderule.common.util.lang.system.SystemUtil;
 import cn.coderule.common.util.net.NetworkUtil;
 import com.wolfmq.common.config.base.ConfigAttribute;
 import java.io.Serializable;

@@ -1,7 +1,7 @@
 package com.wolfmq.common.foundation.lock.server;
 
 import cn.coderule.common.util.io.file.FileUtil;
-import cn.coderule.common.util.lang.SystemUtil;
+import cn.coderule.common.util.lang.system.SystemUtil;
 import java.io.File;
 import java.io.IOException;
 import lombok.extern.slf4j.Slf4j;

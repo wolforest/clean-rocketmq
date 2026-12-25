@@ -1,6 +1,6 @@
 package com.wolfmq.common.testing;
 
-import cn.coderule.common.util.lang.StringUtil;
+import cn.coderule.common.util.lang.text.StringUtil;
 import java.util.concurrent.ThreadLocalRandom;
 
 public class QueueMock {
