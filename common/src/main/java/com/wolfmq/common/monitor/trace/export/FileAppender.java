@@ -1,4 +1,4 @@
-package com.wolfmq.common.monitor.trace.wolf;
+package com.wolfmq.common.monitor.trace.export;
 
 import java.io.BufferedWriter;
 import java.io.IOException;
@@ -14,6 +14,9 @@ import java.util.Objects;
 import java.util.concurrent.locks.ReentrantLock;
 import lombok.Getter;
 
+/**
+ * Lock-based append-only file writer, used by {@link FileSpanExporter}.
+ */
 public final class FileAppender implements AutoCloseable {
     private static final int DEFAULT_BUFFER_SIZE = 8192;
 

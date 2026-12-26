@@ -1,104 +1,157 @@
 package com.wolfmq.common.monitor.trace.wolf;
 
-import com.wolfmq.common.monitor.context.Labels;
 import com.wolfmq.common.monitor.trace.Span;
-import com.wolfmq.common.monitor.context.Context;
+import com.wolfmq.common.monitor.trace.TraceContext;
+import com.wolfmq.common.monitor.trace.export.SpanData;
+import com.wolfmq.common.monitor.trace.export.SpanExporter;
 import com.wolfmq.common.monitor.trace.utils.Status;
-import lombok.Setter;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.concurrent.atomic.AtomicBoolean;
 
 public class WolfSpan implements Span {
-    private static final String ERROR_PREFIX = "Span Error: ";
-    private final Context context;
+    static final int MAX_ATTRIBUTES = 32;
 
-    private String spanId;
-    private String spanName;
-    private Labels labels;
+    static final String EXCEPTION_TYPE = "exception.type";
+    static final String EXCEPTION_MESSAGE = "exception.message";
+    static final String ERROR_MESSAGE = "error.message";
 
-    private Status status = Status.UNKNOWN;
+    private final List<SpanExporter> exporters;
+    private final String name;
 
-    private String errorMessage;
-    private Throwable error;
+    /** This span's own identity. */
+    private final TraceContext context;
 
-    public WolfSpan(Context context) {
+    /** The parent's span id, empty for a root. */
+    private final String parentSpanId;
+
+    /** A span with a valid but unsampled context propagates and records nothing. */
+    private final boolean recording;
+
+    private final long startEpochMillis;
+    private final long startNanos;
+
+    private Map<String, Object> attributes;
+    private Status status = Status.UNSET;
+
+    /** Guards the hand-off to the exporters, so a double end exports once. */
+    private final AtomicBoolean ended = new AtomicBoolean();
+
+    WolfSpan(String name, TraceContext context, String parentSpanId, List<SpanExporter> exporters) {
+        this.name = name == null ? "" : name;
         this.context = context;
-        this.labels = new Labels();
+        this.parentSpanId = parentSpanId;
+        this.exporters = exporters;
+        this.recording = context.isSampled();
+        this.startEpochMillis = System.currentTimeMillis();
+        this.startNanos = System.nanoTime();
     }
 
     @Override
-    public Span spanId(String spanId) {
-        this.spanId = spanId;
-        return this;
-    }
-
-    @Override
-    public Span attribute(String... kvs) {
-        labels.putPairs(kvs);
-        return this;
-    }
-
-    @Override
-    public Context context() {
+    public TraceContext context() {
         return context;
     }
 
     @Override
     public boolean isRecording() {
-        return false;
+        return recording;
     }
 
     @Override
-    public Span start(String spanName) {
-        this.spanName = spanName;
+    public Span attribute(String key, String value) {
+        if (key == null || key.isEmpty() || value == null) {
+            return this;
+        }
+        return putAttribute(key, value);
+    }
+
+    @Override
+    public Span attribute(String key, long value) {
+        if (key == null || key.isEmpty()) {
+            return this;
+        }
+        return putAttribute(key, value);
+    }
+
+    @Override
+    public Span error(Throwable throwable) {
+        if (throwable == null || !acceptsData()) {
+            return this;
+        }
+        if (status == Status.ERROR) {
+            return this; // the first error is the root cause
+        }
+        putAttribute(EXCEPTION_TYPE, throwable.getClass().getName());
+        if (throwable.getMessage() != null) {
+            putAttribute(EXCEPTION_MESSAGE, throwable.getMessage());
+        }
+        status = Status.ERROR;
+        return this;
+    }
+
+    @Override
+    public Span error(String message) {
+        if (message == null || !acceptsData()) {
+            return this;
+        }
+        if (status == Status.ERROR) {
+            return this; // the first error is the root cause
+        }
+        if (!message.isEmpty()) {
+            putAttribute(ERROR_MESSAGE, message);
+        }
+        status = Status.ERROR;
         return this;
     }
 
     @Override
     public void end() {
-        if (status == Status.UNKNOWN) {
-            this.status = Status.UNSET;
+        if (!recording || !ended.compareAndSet(false, true)) {
+            return;
+        }
+        if (exporters.isEmpty()) {
+            return;
+        }
+
+        SpanData data = new SpanData(
+            name,
+            context,
+            parentSpanId,
+            status == Status.ERROR ? Status.ERROR : Status.OK,
+            startEpochMillis,
+            System.nanoTime() - startNanos,
+            attributes == null ? Map.of() : attributes
+        );
+        for (SpanExporter exporter : exporters) {
+            try {
+                exporter.export(data);
+            } catch (Throwable ignored) {
+                // telemetry never breaks the message path
+            }
         }
     }
 
     @Override
-    public Span event(String eventName) {
-        return null;
+    public void close() {
+        end();
     }
 
-    @Override
-    public Span event(String eventName, String... kvs) {
-        return null;
+    private Span putAttribute(String key, Object value) {
+        if (!acceptsData()) {
+            return this;
+        }
+        if (attributes == null) {
+            attributes = new LinkedHashMap<>();
+        }
+        if (attributes.size() >= MAX_ATTRIBUTES && !attributes.containsKey(key)) {
+            return this;
+        }
+        attributes.put(key, value);
+        return this;
     }
 
-    @Override
-    public void success() {
-        this.status = Status.OK;
-        this.end();
-    }
-
-    @Override
-    public void failure() {
-        failure(defaultErrorMessage());
-    }
-
-    @Override
-    public void failure(String error) {
-        this.status = Status.ERROR;
-        this.errorMessage = error;
-        this.end();
-    }
-
-    @Override
-    public void failure(Throwable t) {
-        this.status = Status.ERROR;
-        this.error = t;
-        this.errorMessage = t.getMessage();
-        this.end();
-    }
-
-    private String defaultErrorMessage() {
-        return ERROR_PREFIX
-            + "spanName=" + spanName
-            + ", spanId=" + spanId
-            + ", status=" + status;
+    private boolean acceptsData() {
+        return recording && !ended.get();
     }
 }

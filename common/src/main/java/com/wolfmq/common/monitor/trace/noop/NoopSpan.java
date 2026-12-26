@@ -1,14 +1,17 @@
 package com.wolfmq.common.monitor.trace.noop;
 
 import com.wolfmq.common.monitor.trace.Span;
-import com.wolfmq.common.monitor.context.Context;
+import com.wolfmq.common.monitor.trace.TraceContext;
 
-public class NoopSpan implements Span {
-    public final static NoopSpan INSTANCE = new NoopSpan();
+public final class NoopSpan implements Span {
+    public static final NoopSpan INSTANCE = new NoopSpan();
+
+    private NoopSpan() {
+    }
 
     @Override
-    public Context context() {
-        return null;
+    public TraceContext context() {
+        return TraceContext.INVALID;
     }
 
     @Override
@@ -17,47 +20,30 @@ public class NoopSpan implements Span {
     }
 
     @Override
-    public Span start(String spanName) {
-        return null;
+    public Span attribute(String key, String value) {
+        return this;
+    }
+
+    @Override
+    public Span attribute(String key, long value) {
+        return this;
+    }
+
+    @Override
+    public Span error(Throwable throwable) {
+        return this;
+    }
+
+    @Override
+    public Span error(String message) {
+        return this;
     }
 
     @Override
     public void end() {
-
     }
 
     @Override
-    public Span event(String eventName) {
-        return null;
-    }
-
-    @Override
-    public Span event(String eventName, String... kvs) {
-        return null;
-    }
-
-    @Override
-    public Span attribute(String... keyAndValue) {
-        return null;
-    }
-
-    @Override
-    public void success() {
-
-    }
-
-    @Override
-    public void failure() {
-
-    }
-
-    @Override
-    public void failure(String error) {
-
-    }
-
-    @Override
-    public void failure(Throwable t) {
-
+    public void close() {
     }
 }
