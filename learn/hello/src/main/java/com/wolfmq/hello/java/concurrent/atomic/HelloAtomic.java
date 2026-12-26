@@ -1,6 +1,6 @@
 package com.wolfmq.hello.java.concurrent.atomic;
 
-import cn.coderule.common.arch.test.Timer;
+import cn.coderule.common.lang.type.recorder.Timer;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.concurrent.atomic.AtomicInteger;

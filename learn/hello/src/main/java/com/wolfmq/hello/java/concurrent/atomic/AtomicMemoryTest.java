@@ -1,6 +1,6 @@
 package com.wolfmq.hello.java.concurrent.atomic;
 
-import cn.coderule.common.arch.test.MemoryRecoder;
+import cn.coderule.common.lang.type.recorder.MemoryRecorder;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.concurrent.atomic.AtomicIntegerFieldUpdater;
 import lombok.extern.slf4j.Slf4j;
@@ -10,20 +10,20 @@ public class AtomicMemoryTest {
     private static final int COUNT = 10_000_000;
 
     public static void main(String[] args) {
-        MemoryRecoder memoryRecoder = new MemoryRecoder();
+        MemoryRecorder memoryRecorder = new MemoryRecorder();
 
-        memoryRecoder.start();
+        memoryRecorder.start();
         for (int i = 0; i < COUNT; i++) {
             new VolatileObject();
         }
-        memoryRecoder.record("AtomicIntegerFieldUpdater");
+        memoryRecorder.record("AtomicIntegerFieldUpdater");
 
         for (int i = 0; i < COUNT; i++) {
             new AtomicObject();
         }
-        memoryRecoder.record("AtomicInteger");
+        memoryRecorder.record("AtomicInteger");
 
-        log.info("{}", memoryRecoder);
+        log.info("{}", memoryRecorder);
     }
 
     static class AtomicObject {

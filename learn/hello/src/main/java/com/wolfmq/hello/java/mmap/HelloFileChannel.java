@@ -1,7 +1,7 @@
 package com.wolfmq.hello.java.mmap;
 
+import cn.coderule.common.lang.type.recorder.Timer;
 import cn.coderule.common.util.lang.number.RandomUtil;
-import cn.coderule.common.arch.test.Timer;
 import java.io.File;
 import java.io.IOException;
 import java.io.RandomAccessFile;
