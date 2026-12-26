@@ -62,7 +62,7 @@ public class MessageConverter {
 
     private static void validateProperty(Map<String, String> properties) {
         for (Map.Entry<String, String> entry : properties.entrySet()) {
-            if (!MessageConst.STRING_HASH_SET.contains(entry.getKey())) {
+            if (MessageConst.STRING_HASH_SET.contains(entry.getKey())) {
                 throw new InvalidRequestException(
                     InvalidCode.ILLEGAL_MESSAGE_PROPERTY_KEY,
                     "property key " + entry.getKey() + " is not allowed"
