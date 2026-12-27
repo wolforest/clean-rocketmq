@@ -1,9 +1,12 @@
 package com.wolfmq.store.server.ha.core.monitor;
 
-import com.wolfmq.store.server.ha.core.ConnectionState;
+import com.wolfmq.store.server.ha.core.connection.ConnectionState;
+import java.io.Serializable;
 import java.util.concurrent.CompletableFuture;
+import lombok.Getter;
 
-public class StateRequest {
+@Getter
+public class StateRequest implements Serializable {
     private final CompletableFuture<Boolean> requestFuture = new CompletableFuture<>();
     private final ConnectionState expectState;
     private final String remoteAddr;
@@ -15,19 +18,4 @@ public class StateRequest {
         this.notifyWhenShutdown = notifyWhenShutdown;
     }
 
-    public CompletableFuture<Boolean> getRequestFuture() {
-        return requestFuture;
-    }
-
-    public String getRemoteAddr() {
-        return remoteAddr;
-    }
-
-    public boolean isNotifyWhenShutdown() {
-        return notifyWhenShutdown;
-    }
-
-    public ConnectionState getExpectState() {
-        return expectState;
-    }
 }
