@@ -97,6 +97,13 @@ public class StoreConfig extends ServerIdentity {
     private long stateMachineVersion = 0;
 
     private boolean enableHA = false;
+    /**
+     * write is answered only after a slave acknowledged it
+     * (RocketMQ name: BrokerRole.SYNC_MASTER).
+     * Without it the commitLog is replicated in the background.
+     * A write waits at most slaveTimeout.
+     */
+    private boolean syncReplication = false;
     private String masterAddress;
     /**
      * Slave will act master when failover.
