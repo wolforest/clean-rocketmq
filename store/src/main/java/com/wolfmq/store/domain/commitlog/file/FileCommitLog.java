@@ -1,5 +1,6 @@
 package com.wolfmq.store.domain.commitlog.file;
 
+import cn.coderule.common.util.lang.system.SystemUtil;
 import com.wolfmq.common.config.server.StoreConfig;
 import com.wolfmq.common.domain.message.utils.MessageInstance;
 import com.wolfmq.common.domain.message.codec.MessageEncoder;
@@ -112,19 +113,13 @@ public class FileCommitLog implements CommitLog {
 
         this.commitLogLock.lock();
         try {
-            byte[] propertyBytes = messageBO.getPropertiesBytes();
-            int messageLength = MessageEncoder.calculateMessageLength(
-                messageBO.getVersion(),
-                messageBO.getSysFlag(),
-                messageBO.getTopicLength(),
-                messageBO.getBodyLength(),
-                propertyBytes.length
-            );
+            byte[] property = messageBO.getPropertiesBytes();
+            MessageEncoder.calculateMessageLength(messageBO, property.length);
 
-            MappedFile mappedFile = getMappedFile(messageLength);
+            MappedFile mappedFile = getAvailableMappedFile(messageBO.getMessageLength());
             assignCommitOffset(messageBO, mappedFile);
 
-            ByteBuffer messageBuffer = context.getEncoder().encode(messageBO, messageLength, propertyBytes);
+            ByteBuffer messageBuffer = context.getEncoder().encode(messageBO, property);
             InsertResult insertResult = mappedFile.insert(messageBuffer);
             handleInsertError(insertResult);
 
@@ -136,11 +131,18 @@ public class FileCommitLog implements CommitLog {
         }
     }
 
+    /**
+     * slave append path for M/S mode:
+     * the data a master pushed is written right behind
+     * what the shard already holds, a file is only created forwardly.
+     * So an out of order or overlapping frame fails visibly
+     * instead of producing a layout the master doesn't have.
+     */
     @Override
     public InsertResult insert(long offset, byte[] data, int dataStart, int insertSize) {
         this.commitLogLock.lock();
         try {
-            MappedFile mappedFile = mappedFileQueue.getMappedFileByOffset(offset);
+            MappedFile mappedFile = mappedFileQueue.getOrCreateLastMappedFile(offset);
             if (mappedFile == null) {
                 return InsertResult.failure();
             }
@@ -185,10 +187,10 @@ public class FileCommitLog implements CommitLog {
         int size = byteBuffer.getInt();
         byteBuffer.limit(size);
         byteBuffer.rewind();
-        MessageBO messageBO = MessageDecoder.decode(buffer.getByteBuffer());
 
+        MessageBO message = MessageDecoder.decode(buffer.getByteBuffer());
         buffer.release();
-        return messageBO;
+        return message;
     }
 
     /**
@@ -201,16 +203,13 @@ public class FileCommitLog implements CommitLog {
      */
     public MessageBO select(ByteBuffer byteBuffer) {
         if (byteBuffer.remaining() < Integer.BYTES) {
-            return null;
+            return MessageInstance.notFound();
         }
 
         int position = byteBuffer.position();
         int size = byteBuffer.getInt(position);
-        if (0 == size) {
-            return MessageInstance.blankMessage();
-        }
         if (size < 0 || size > byteBuffer.remaining()) {
-            return null;
+            return MessageInstance.notFound();
         }
 
         ByteBuffer record = byteBuffer.slice();
@@ -245,14 +244,13 @@ public class FileCommitLog implements CommitLog {
     /**
      * find the nearest valid record boundary after the dirty data at fromOffset.
      *
-     * <p>each call scans at most RESYNC_SCAN_MAX_SIZE bytes and returns the scan end
-     * if no valid record is found, so the caller can re-invoke it progressively
-     * until a valid record is found or the commitlog maxOffset is reached.
+     * <p>each call scans at most RESYNC_SCAN_MAX_SIZE bytes
+     * and returns the scan end if no valid record is found,
+     * so the caller can re-invoke it progressively
+     * until a valid record is found or the commitlog maxOffset reached.
      */
     public Long findNextMessageOffset(long fromOffset) {
-        long maxOffset = getMaxOffset();
-        if (fromOffset >= maxOffset) {
-            // caught up: nothing to skip, tell the caller to wait for new records
+        if (fromOffset >= getMaxOffset()) {
             return null;
         }
 
@@ -349,11 +347,18 @@ public class FileCommitLog implements CommitLog {
             .build();
     }
 
-    private MappedFile getMappedFile(int size) {
-        MappedFile mappedFile = mappedFileQueue.getOrCreateMappedFileForSize(size);
-        mappedFile.setFileMode(CLibrary.MADV_RANDOM);
+    private MappedFile getAvailableMappedFile(int size) {
+        MappedFile file = mappedFileQueue.getOrCreateMappedFileForSize(size);
 
-        return mappedFile;
+        if (shouldSetNewFileReadMode(file)) {
+            file.setFileMode(CLibrary.MADV_RANDOM);
+        }
+
+        return file;
+    }
+
+    private boolean shouldSetNewFileReadMode(MappedFile file) {
+        return file.isEmpty() && !SystemUtil.isWindows() && commitConfig.isEnableNewFileReadMode();
     }
 
     /**
@@ -370,9 +375,12 @@ public class FileCommitLog implements CommitLog {
     private void handleInsertError(InsertResult insertResult) {
         switch (insertResult.getStatus()) {
             case PUT_OK -> {}
-            case END_OF_FILE -> throw new EnqueueException(EnqueueStatus.END_OF_FILE);
-            case MESSAGE_SIZE_EXCEEDED, PROPERTIES_SIZE_EXCEEDED -> throw new EnqueueException(EnqueueStatus.MESSAGE_ILLEGAL);
-            default -> throw new EnqueueException(EnqueueStatus.UNKNOWN_ERROR);
+            case END_OF_FILE ->
+                throw new EnqueueException(EnqueueStatus.END_OF_FILE);
+            case MESSAGE_SIZE_EXCEEDED, PROPERTIES_SIZE_EXCEEDED ->
+                throw new EnqueueException(EnqueueStatus.MESSAGE_ILLEGAL);
+            default ->
+                throw new EnqueueException(EnqueueStatus.UNKNOWN_ERROR);
         }
     }
 
@@ -394,7 +402,11 @@ public class FileCommitLog implements CommitLog {
 
     private void load() {
         mappedFileQueue.load();
-        mappedFileQueue.setFileMode(CLibrary.MADV_RANDOM);
+
+        if (!SystemUtil.isWindows() && commitConfig.isEnableLoadFileReadMode()) {
+            mappedFileQueue.setFileMode(CLibrary.MADV_RANDOM);
+        }
+
         mappedFileQueue.checkSelf();
     }
 
