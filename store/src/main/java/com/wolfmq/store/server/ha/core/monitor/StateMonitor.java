@@ -4,8 +4,8 @@ import cn.coderule.common.concurrent.thread.ServiceThread;
 import com.wolfmq.common.config.server.StoreConfig;
 import com.wolfmq.store.server.ha.client.HAClient;
 import com.wolfmq.store.server.ha.server.HAServer;
-import com.wolfmq.store.server.ha.core.ConnectionState;
-import com.wolfmq.store.server.ha.core.HAConnection;
+import com.wolfmq.store.server.ha.core.connection.ConnectionState;
+import com.wolfmq.store.server.ha.core.connection.HAConnection;
 import java.net.InetSocketAddress;
 import lombok.extern.slf4j.Slf4j;
 
