@@ -10,6 +10,8 @@ public class CommitConfig implements Serializable {
     private String dirName = "commitlog";
     private boolean enableMultiDir = false;
     private boolean enableWriteCache = ConfigAttribute.ENABLE_COMMITLOG_CACHE;
+    private boolean enableNewFileReadMode = false;
+    private boolean enableLoadFileReadMode = false;
 
     private boolean enableDisruptor = ConfigAttribute.ENABLE_DISRUPTOR;
     private int defaultOfferTimeout = 3_000;
