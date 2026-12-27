@@ -83,6 +83,11 @@ public class DefaultMappedFile extends ReferenceResource implements MappedFile {
     }
 
     @Override
+    public boolean isEmpty() {
+        return 0 == WRITE_POSITION_UPDATER.get(this);
+    }
+
+    @Override
     public boolean canWrite(int size) {
         return WRITE_POSITION_UPDATER.get(this) + size <= this.fileSize;
     }
@@ -124,11 +129,6 @@ public class DefaultMappedFile extends ReferenceResource implements MappedFile {
         WRITE_POSITION_UPDATER.set(this, insertPosition);
         COMMIT_POSITION_UPDATER.set(this, insertPosition);
         FLUSH_POSITION_UPDATER.set(this, insertPosition);
-    }
-
-    @Override
-    public InsertResult insert(byte[] data) {
-        return insert(data, 0, data.length);
     }
 
     @Override
@@ -191,13 +191,33 @@ public class DefaultMappedFile extends ReferenceResource implements MappedFile {
             buffer.position(currentPosition);
             buffer.put(data, offset, length);
 
-            this.storeTimestamp = System.currentTimeMillis();
             WRITE_POSITION_UPDATER.addAndGet(this, length);
             return InsertResult.success(currentPosition, length);
         } catch (Throwable e) {
             log.error("Error occurred when append message to mappedFile.", e);
             return InsertResult.failure();
         }
+    }
+
+    @Override
+    public InsertResult insertToChannel(byte[] data, int offset, int length) {
+        int currentPosition = WRITE_POSITION_UPDATER.get(this);
+        if ((currentPosition + length) > this.fileSize) {
+            return InsertResult.endOfFile();
+        }
+
+        try {
+            this.fileChannel.position(currentPosition);
+            ByteBuffer buffer = ByteBuffer.wrap(data, offset, length);
+            this.fileChannel.write(buffer);
+
+            WRITE_POSITION_UPDATER.addAndGet(this, length);
+            return InsertResult.success(currentPosition, length);
+        } catch (Throwable e) {
+            log.error("Error occurred when append message to mappedFile.", e);
+            return InsertResult.failure();
+        }
+
     }
 
     @Override
