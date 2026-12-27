@@ -40,9 +40,10 @@ public class CommitLogFacade {
 
     /**
      * insert byte data to commitlog.
-     * slave use this method to append data pull from master.
+     * slave use this method to append data received from its master.
      *
-     * @param offset commitOffset, to locate commitLog, but useless while insert
+     * @param offset commitOffset, where the data belongs: it must follow right behind
+     *               what the shard already holds, see FileCommitLog#insert(long, byte[], int, int)
      * @param data data
      * @param dataStart dataStart
      * @param insertSize insertSize
