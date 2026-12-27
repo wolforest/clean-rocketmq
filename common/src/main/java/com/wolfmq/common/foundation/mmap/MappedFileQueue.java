@@ -55,6 +55,20 @@ public interface MappedFileQueue {
     MappedFile getOrCreateMappedFileForOffset(long offset);
 
     /**
+     * get or create last MappedFile:
+     *  if last MappedFile exists and is not full:
+     *      return last MappedFile
+     *  else if last MappedFile exists and is full:
+     *      create and return next MappedFile
+     *  else:
+     *      create file startOffset is
+     *      offset - offset % fileSize
+     * @param offset offset
+     * @return the last MappedFile
+     */
+    MappedFile getOrCreateLastMappedFile(long offset);
+
+    /**
      * get the mappedFile contains the offset
      *
      * @param offset offset
