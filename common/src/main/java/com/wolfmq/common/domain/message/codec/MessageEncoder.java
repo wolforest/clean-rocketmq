@@ -111,6 +111,17 @@ public class MessageEncoder {
         return messageLength;
     }
 
+    public static void calculateMessageLength(MessageBO messageBO, int propertiesLength) {
+        int messageLength = calculateMessageLength(
+            messageBO.getVersion(),
+            messageBO.getSysFlag(),
+            messageBO.getTopicLength(),
+            messageBO.getBodyLength(),
+            propertiesLength
+        );
+        messageBO.setMessageLength(messageLength);
+    }
+
     public static int calculateMessageLength(MessageVersion messageVersion,
         int sysFlag, int topicLength, int bodyLength, int propertiesLength) {
 
@@ -137,21 +148,22 @@ public class MessageEncoder {
     }
 
     public ByteBuffer encode(MessageBO messageBO) {
-        return encode(messageBO, -1, null);
+        return encode(messageBO,  null);
     }
 
-    public ByteBuffer encode(MessageBO messageBO, int messageLength, byte[] propertyBytes) {
+    public ByteBuffer encode(MessageBO messageBO, byte[] propertyBytes) {
         buffer.clear();
 
         if (null == propertyBytes) {
             propertyBytes = messageBO.getPropertiesBytes();
         }
-        if (messageLength < 0) {
-            messageLength = calculate(messageBO, propertyBytes.length);
+
+        if (messageBO.getMessageLength() < 0) {
+            calculateMessageLength(messageBO, propertyBytes.length);
         }
 
         // 1 TOTAL_SIZE
-        buffer.writeInt(messageLength);
+        buffer.writeInt(messageBO.getMessageLength());
         // 2 MAGIC_CODE
         buffer.writeInt(messageBO.getVersion().getMagicCode());
         // 3 BODY_CRC
@@ -187,19 +199,7 @@ public class MessageEncoder {
         // 18 CRC
         buffer.writerIndex(buffer.writerIndex() + propertyCRCLength);
 
-        return buffer.nioBuffer(0, messageLength);
-    }
-
-    private int calculate(MessageBO messageBO, int propertyLength) {
-        int messageLength = calculateMessageLength(
-            messageBO.getVersion(),
-            messageBO.getSysFlag(),
-            messageBO.getTopicLength(),
-            messageBO.getBodyLength(),
-            propertyLength
-        );
-        messageBO.setMessageLength(messageLength);
-        return messageLength;
+        return buffer.nioBuffer(0, messageBO.getMessageLength());
     }
 
     private void writeBody(MessageBO messageBO) {
