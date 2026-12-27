@@ -1,4 +1,4 @@
-package com.wolfmq.store.server.ha.core;
+package com.wolfmq.store.server.ha.core.monitor;
 
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
