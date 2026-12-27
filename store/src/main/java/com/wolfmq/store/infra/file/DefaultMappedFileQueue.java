@@ -149,21 +149,31 @@ public class DefaultMappedFileQueue implements MappedFileQueue {
 
     @Override
     public MappedFile getOrCreateMappedFileForOffset(long offset) {
-        long fileOffset;
         MappedFile last = getLastMappedFile();
 
-        // if offset greater than max offset of last mappedFile
-        // this will cause service can't restart
-        if (null == last || !last.containsOffset(offset)) {
-            fileOffset = offset - offset % fileSize;
+        if (null == last || !last.containsOffset(offset) || last.isFull()) {
+            long fileOffset = offset - offset % fileSize;
             return createMappedFileByStartOffset(fileOffset);
         }
 
-        if (!last.isFull()) {
+        return last;
+    }
+
+    @Override
+    public MappedFile getOrCreateLastMappedFile(long offset) {
+        MappedFile last = getLastMappedFile();
+
+        if (null != last && !last.isFull()) {
             return last;
         }
 
-        fileOffset = last.getMinOffset() + this.fileSize;
+        long fileOffset = -1;
+        if (null == last) {
+            fileOffset = offset - offset % fileSize;
+        } else if (last.isFull()) {
+            fileOffset = last.getMinOffset() + offset % fileSize;
+        }
+
         return createMappedFileByStartOffset(fileOffset);
     }
 
