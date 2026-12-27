@@ -12,7 +12,11 @@ import lombok.Setter;
 import lombok.extern.slf4j.Slf4j;
 
 /**
- * Thread-safe Direct Memory Pool
+ * Thread-safe Direct Memory Pool.
+ *
+ * <p>not wired into any write path yet: nothing fills the buffers it lends, so a running
+ * committer would copy them over real data. {@code ComponentRegister} refuses
+ * {@code enableTransientPool} until the transient-commit feature lands whole.
  */
 @Slf4j
 public class TransientPool implements Lifecycle {

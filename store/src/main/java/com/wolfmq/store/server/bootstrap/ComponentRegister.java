@@ -17,7 +17,6 @@ import com.wolfmq.store.domain.offset.OffsetBootstrap;
 import com.wolfmq.store.domain.timer.TimerBootstrap;
 import com.wolfmq.common.server.ServerScheduler;
 import com.wolfmq.store.infra.file.AllocateMappedFileService;
-import com.wolfmq.store.infra.memory.TransientPool;
 import com.wolfmq.store.server.ha.HABootstrap;
 import com.wolfmq.store.server.rpc.RpcBootstrap;
 
@@ -138,14 +137,16 @@ public class ComponentRegister {
 
     private void registerMappedFileService() {
         StoreConfig storeConfig = context.getBean(StoreConfig.class);
-        TransientPool transientPool = null;
         if (storeConfig.isEnableTransientPool()) {
-            transientPool = new TransientPool(storeConfig.getTransientPoolSize(), storeConfig.getTransientFileSize());
-            manager.register(transientPool);
-            context.register(transientPool);
+            // the pool is not wired into any write path yet: MappedFile.insert writes mmap directly
+            // and only advances writePosition, while the committer would copy the never-filled
+            // writeCache over exactly those bytes and zero them out. Refuse the option until the
+            // feature lands whole, instead of letting it corrupt the store silently.
+            throw new IllegalStateException("enableTransientPool is not supported yet: "
+                + "the transient pool has no write path, keep it disabled");
         }
 
-        AllocateMappedFileService component = new AllocateMappedFileService(storeConfig, transientPool);
+        AllocateMappedFileService component = new AllocateMappedFileService(storeConfig, null);
         manager.register(component);
         context.register(component);
     }

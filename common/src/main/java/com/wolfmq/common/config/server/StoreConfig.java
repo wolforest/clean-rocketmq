@@ -89,6 +89,11 @@ public class StoreConfig extends ServerIdentity {
     private int schedulerPoolSize = 1;
     private int schedulerShutdownTimeout = 3;
 
+    /**
+     * not supported yet: nothing ever writes into the pool buffers, so enabling it would have
+     * the committer copy the never-filled writeCache over the commitLog and zero the data.
+     * {@code ComponentRegister} refuses a store configured with it.
+     */
     private boolean enableTransientPool = false;
     private int transientPoolSize = 5;
     private int transientFileSize = 100 * 1024 * 1024;

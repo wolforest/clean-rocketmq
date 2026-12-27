@@ -66,4 +66,14 @@ class ComponentRegisterTest {
 
         assertNotNull(context.getBean(ServerScheduler.class));
     }
+
+    @Test
+    void registerRefusesTheUnwiredTransientPool() {
+        StoreConfig storeConfig = ConfigMock.createStoreConfig(tempDir.toString());
+        storeConfig.setEnableTransientPool(true);
+        context.register(storeConfig);
+        context.register(mock(NettyClient.class));
+
+        assertThrows(IllegalStateException.class, () -> new ComponentRegister(context).register());
+    }
 }
