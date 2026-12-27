@@ -41,6 +41,8 @@ public interface MappedFile {
      */
     boolean isFull();
 
+    boolean isEmpty();
+
     /**
      *
      * @renamed from hasSpace to canWrite
@@ -64,12 +66,19 @@ public interface MappedFile {
     void setFileMode(int mode);
 
     /**
-     * Appends a raw message data represents by a byte array to the current {@code MappedFile}.
+     * Appends a raw message data represents by a byte array to the current {@code MappedFile},
+     * starting at the given offset in the array.
      *
      * @param data the byte array to append
+     * @param offset the offset within the array of the first byte to be read
+     * @param length the number of bytes to be read from the given array
      * @return AppendResult
      */
-    InsertResult insert(byte[] data);
+    InsertResult insert(byte[] data, int offset, int length);
+
+    default InsertResult insert(byte[] data) {
+        return insert(data, 0, data.length);
+    }
 
     /**
      * Appends a raw message data represents by a byte array to the current {@code MappedFile}.
@@ -85,16 +94,13 @@ public interface MappedFile {
      * @return InsertResult
      */
     InsertResult insertToChannel(ByteBuffer data);
-    /**
-     * Appends a raw message data represents by a byte array to the current {@code MappedFile},
-     * starting at the given offset in the array.
-     *
-     * @param data the byte array to append
-     * @param offset the offset within the array of the first byte to be read
-     * @param length the number of bytes to be read from the given array
-     * @return AppendResult
-     */
-    InsertResult insert(byte[] data, int offset, int length);
+
+
+    InsertResult insertToChannel(byte[] data, int offset, int length);
+
+    default InsertResult insertToChannel(byte[] data) {
+        return insertToChannel(data, 0, data.length);
+    }
 
     /**
      * Marks the end of the file. The end-of-file marker (the remaining size of the file followed
