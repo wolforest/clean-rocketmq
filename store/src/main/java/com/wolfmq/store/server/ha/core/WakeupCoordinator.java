@@ -71,7 +71,7 @@ public class WakeupCoordinator {
     }
 
     public void awaitAll(long interval) {
-        long currentThreadId = Thread.currentThread().getId();
+        long currentThreadId = Thread.currentThread().threadId();
         AtomicBoolean notified = this.waitingMap.computeIfAbsent(
             currentThreadId,
             k -> new AtomicBoolean(false)
@@ -97,7 +97,7 @@ public class WakeupCoordinator {
     }
 
     public void removeCurrentThread() {
-        long currentThreadId = Thread.currentThread().getId();
+        long currentThreadId = Thread.currentThread().threadId();
         synchronized (this) {
             this.waitingMap.remove(currentThreadId);
         }
