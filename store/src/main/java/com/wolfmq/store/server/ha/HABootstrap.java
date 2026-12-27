@@ -1,17 +1,37 @@
 package com.wolfmq.store.server.ha;
 
 import cn.coderule.common.arch.component.Lifecycle;
-import com.wolfmq.common.config.server.StoreConfig;
-import com.wolfmq.store.server.bootstrap.StoreRegister;
 import cn.coderule.common.arch.container.ApplicationContext;
+import com.wolfmq.common.config.server.StoreConfig;
+import com.wolfmq.common.foundation.constant.ContextNamespace;
+import com.wolfmq.common.server.store.api.CommitLogStore;
+import com.wolfmq.store.server.bootstrap.StoreRegister;
+import com.wolfmq.store.server.ha.client.HAClientGroup;
 import com.wolfmq.store.server.ha.core.ClusterService;
+import com.wolfmq.store.server.ha.server.DefaultHAServer;
+import com.wolfmq.store.server.ha.server.HAServer;
 import com.wolfmq.store.server.ha.server.processor.CommitLogSynchronizer;
+import lombok.extern.slf4j.Slf4j;
 
+/**
+ * HA of the store: the commitLog is replicated from a master to its slaves.
+ * <ul>
+ *   <li>a slave holds one connection to the master per commitLog shard</li>
+ *   <li>the master listens on a single port (haPort), the shard is told in the handshake</li>
+ *   <li>a slave connects to StoreConfig.haAddress: configured statically, or refreshed from
+ *       the registry by StoreRegister</li>
+ * </ul>
+ * With HA off only the registry registration is left, and the write path's hook is a pass-through.
+ */
+@Slf4j
 public class HABootstrap implements Lifecycle {
+
     private final ApplicationContext context;
 
-    private StoreConfig storeConfig;
     private ClusterService clusterService;
+    private HAServer haServer;
+    private HAClientGroup haClientGroup;
+    private CommitLogSynchronizer commitLogSynchronizer;
 
     public HABootstrap(ApplicationContext context) {
         this.context = context;
@@ -19,24 +39,85 @@ public class HABootstrap implements Lifecycle {
 
     @Override
     public void initialize() throws Exception {
-        this.storeConfig = context.getBean(StoreConfig.class);
+        StoreConfig storeConfig = context.getBean(StoreConfig.class);
         StoreRegister storeRegister = context.getBean(StoreRegister.class);
 
-        CommitLogSynchronizer commitLogSynchronizer = new CommitLogSynchronizer(storeConfig);
+        this.clusterService = new ClusterService(storeConfig, storeRegister);
+
+        initServerOrClient(storeConfig);
+
+        // EnqueueService picks it up in start(): the hook of the write path
+        this.commitLogSynchronizer = new CommitLogSynchronizer(storeConfig, haServer);
         context.register(commitLogSynchronizer);
-
-
-        clusterService = new ClusterService(storeConfig, storeRegister);
     }
 
     @Override
     public void start() throws Exception {
         clusterService.start();
+
+        // a master that can't listen for its slaves must not start
+        if (null != haServer) {
+            haServer.start();
+        }
+        if (null != haClientGroup) {
+            haClientGroup.start();
+        }
     }
 
+    /**
+     * replication stops before the store it reads goes down: slave clients, master server,
+     * then the write path's hook and the registration.
+     * A failing step doesn't keep the others from shutting down.
+     */
     @Override
     public void shutdown() throws Exception {
-        clusterService.shutdown();
+        Exception failure;
+
+        failure = shutdown("HA clients", haClientGroup, null);
+        failure = shutdown("HA server", haServer, failure);
+
+        if (null != commitLogSynchronizer) {
+            failure = shutdown(CommitLogSynchronizer.class.getSimpleName(), commitLogSynchronizer, failure);
+        }
+
+        failure = shutdown(ClusterService.class.getSimpleName(), clusterService, failure);
+
+        if (null != failure) {
+            throw failure;
+        }
     }
 
+    private void initServerOrClient(StoreConfig storeConfig) {
+        if (!storeConfig.isEnableHA()) {
+            return ;
+        }
+
+        CommitLogStore logStore = context.getBean(CommitLogStore.class, ContextNamespace.API);
+
+        if (storeConfig.isMaster()) {
+            this.haServer = new DefaultHAServer(storeConfig, logStore);
+            context.register(haServer, HAServer.class);
+        } else {
+            this.haClientGroup = new HAClientGroup(storeConfig, logStore);
+            context.register(haClientGroup);
+        }
+
+    }
+
+    private Exception shutdown(String name, Lifecycle component, Exception failure) {
+        if (null == component) {
+            return failure;
+        }
+
+        try {
+            component.shutdown();
+        } catch (Exception e) {
+            log.error("shutdown {} failed", name, e);
+            if (null == failure) {
+                failure = e;
+            }
+        }
+
+        return failure;
+    }
 }
