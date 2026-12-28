@@ -175,6 +175,25 @@ public class MultiDirMappedFileQueue implements MappedFileQueue {
     }
 
     @Override
+    public MappedFile getOrCreateLastMappedFile(long offset) {
+        MappedFile last = getLastMappedFile();
+
+        if (null != last && !last.isFull()) {
+            return last;
+        }
+
+        long fileOffset;
+        if (null == last) {
+            fileOffset = offset - offset % fileSize;
+        } else {
+            fileOffset = last.getMinOffset() + offset % fileSize;
+        }
+
+        DefaultMappedFileQueue target = nextQueue();
+        return target.createMappedFileByStartOffset(fileOffset);
+    }
+
+    @Override
     public MappedFile getMappedFileByOffset(long offset) {
         for (DefaultMappedFileQueue queue : queues) {
             MappedFile file = queue.getMappedFileByOffset(offset);

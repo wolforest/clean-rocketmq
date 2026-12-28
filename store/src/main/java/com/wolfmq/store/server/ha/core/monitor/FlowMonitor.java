@@ -4,9 +4,7 @@ import cn.coderule.common.concurrent.thread.ServiceThread;
 import com.wolfmq.common.config.server.StoreConfig;
 import java.util.concurrent.atomic.AtomicLong;
 import lombok.Getter;
-import lombok.extern.slf4j.Slf4j;
 
-@Slf4j
 public class FlowMonitor extends ServiceThread {
     private final AtomicLong transferredByte = new AtomicLong(0L);
     @Getter

@@ -1,5 +1,6 @@
 package com.wolfmq.common.config.server;
 
+import cn.coderule.common.lang.exception.server.IllegalConfigException;
 import cn.coderule.common.util.lang.system.SystemUtil;
 import cn.coderule.common.util.net.NetworkUtil;
 import com.wolfmq.common.config.base.Common;
@@ -170,5 +171,13 @@ public class StoreConfig extends ServerIdentity {
         // StorePath.createDirectories() only runs in its constructor
         // recreate for test env which changes rootDir
         this.path = new StorePath(rootDir);
+    }
+
+    public int getHaPort() {
+        if (haPort <= 0) {
+            throw new IllegalConfigException("HA port must be greater than 0");
+        }
+
+        return haPort;
     }
 }
