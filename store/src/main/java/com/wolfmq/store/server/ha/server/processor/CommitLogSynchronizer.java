@@ -81,7 +81,7 @@ public class CommitLogSynchronizer extends ServiceThread implements Lifecycle {
      */
     public CompletableFuture<EnqueueResult> sync(EnqueueFuture request) {
         CompletableFuture<EnqueueResult> future = request.getFuture();
-        if (null == shardRegistry || !request.isInsertSuccess() || null == future) {
+        if (shouldSkip(request)) {
             return future;
         }
 
@@ -91,6 +91,13 @@ public class CommitLogSynchronizer extends ServiceThread implements Lifecycle {
 
         // the message is still being flushed: go on where the flusher completes it
         return future.thenCompose(this::replicate);
+    }
+
+    private boolean shouldSkip(EnqueueFuture request) {
+        return null == request.getFuture()
+            || !storeConfig.isEnableHA()
+            || null == shardRegistry
+            || !request.isInsertSuccess();
     }
 
     /**
