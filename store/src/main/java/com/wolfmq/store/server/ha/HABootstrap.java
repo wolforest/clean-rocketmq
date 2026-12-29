@@ -10,7 +10,10 @@ import com.wolfmq.store.server.ha.client.HAClientGroup;
 import com.wolfmq.store.server.ha.core.ClusterService;
 import com.wolfmq.store.server.ha.server.DefaultHAServer;
 import com.wolfmq.store.server.ha.server.HAServer;
+import com.wolfmq.store.server.ha.core.connection.ConnectionPool;
 import com.wolfmq.store.server.ha.server.processor.CommitLogSynchronizer;
+import com.wolfmq.store.server.ha.server.service.HandshakeService;
+import com.wolfmq.store.server.ha.server.shard.ShardRegistry;
 import lombok.extern.slf4j.Slf4j;
 
 /**
@@ -30,6 +33,10 @@ public class HABootstrap implements Lifecycle {
 
     private ClusterService clusterService;
     private HAServer haServer;
+    /**
+     * the master's shard table: null on a slave or with HA off, which keeps the hook a pass-through
+     */
+    private ShardRegistry shardRegistry;
     private HAClientGroup haClientGroup;
     private CommitLogSynchronizer commitLogSynchronizer;
 
@@ -47,7 +54,7 @@ public class HABootstrap implements Lifecycle {
         initServerOrClient(storeConfig);
 
         // EnqueueService picks it up in start(): the hook of the write path
-        this.commitLogSynchronizer = new CommitLogSynchronizer(storeConfig, haServer);
+        this.commitLogSynchronizer = new CommitLogSynchronizer(storeConfig, shardRegistry);
         context.register(commitLogSynchronizer);
     }
 
@@ -95,7 +102,10 @@ public class HABootstrap implements Lifecycle {
         CommitLogStore logStore = context.getBean(CommitLogStore.class, ContextNamespace.API);
 
         if (storeConfig.isMaster()) {
-            this.haServer = new DefaultHAServer(storeConfig, logStore);
+            this.shardRegistry = new ShardRegistry(storeConfig.getCommit());
+            HandshakeService handshakeService = new HandshakeService(shardRegistry, logStore);
+            this.haServer = new DefaultHAServer(storeConfig, logStore, shardRegistry, handshakeService,
+                new ConnectionPool());
             context.register(haServer, HAServer.class);
         } else {
             this.haClientGroup = new HAClientGroup(storeConfig, logStore);

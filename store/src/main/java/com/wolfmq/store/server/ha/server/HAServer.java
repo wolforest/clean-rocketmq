@@ -14,14 +14,6 @@ public interface HAServer extends Lifecycle {
      */
     List<HAConnection> getConnectionList();
 
-    /**
-     * data was appended to the shard: wake the transfer threads of the shard's connections.
-     * Called by the write path, without it the transfers only start on their next poll.
-     */
-    void wakeupTransfers(int shardId);
-
-    /**
-     * whether a slave of the shard acknowledged everything up to the encoded offset
-     */
-    boolean isReplicated(int shardId, long encodedOffset);
+    int getConnectionCount();
+    int getAcceptedCount();
 }
