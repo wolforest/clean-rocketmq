@@ -2,44 +2,73 @@ package com.wolfmq.store.server.ha.server.processor;
 
 import cn.coderule.common.arch.component.Lifecycle;
 import cn.coderule.common.concurrent.thread.ServiceThread;
-import cn.coderule.common.concurrent.thread.WakeupCoordinator;
 import com.wolfmq.common.config.server.StoreConfig;
-import com.wolfmq.common.foundation.constant.MQConstants;
-import com.wolfmq.common.domain.messagequeue.dto.EnqueueStatus;
-import com.wolfmq.common.foundation.lock.commitlog.CommitLogLock;
-import com.wolfmq.common.foundation.lock.commitlog.CommitLogSpinLock;
-import com.wolfmq.common.domain.commitlog.flush.GroupCommitEvent;
 import com.wolfmq.common.domain.messagequeue.dto.EnqueueResult;
+import com.wolfmq.common.domain.messagequeue.dto.EnqueueStatus;
 import com.wolfmq.common.domain.messagequeue.dto.EnqueueFuture;
-import com.wolfmq.common.server.store.api.CommitLogStore;
-import com.wolfmq.store.server.ha.core.HAConnection;
-import com.wolfmq.store.server.ha.server.ConnectionPool;
-import com.wolfmq.store.server.ha.server.SlaveOffsetCounter;
-import java.util.LinkedList;
+import com.wolfmq.store.domain.offset.commitlog.OffsetCodec;
+import com.wolfmq.store.server.ha.server.shard.ShardRegistry;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.atomic.AtomicBoolean;
 import lombok.extern.slf4j.Slf4j;
 
+/**
+ * hook of the write path on the master, EnqueueService calls sync() once the message reached
+ * the commitLog:
+ * <ul>
+ *   <li>wake the transfer threads of the message's shard, so the replication starts right away</li>
+ *   <li>in SYNC mode (StoreConfig.syncReplication) write is answered only after a slave
+ *       acknowledged it, like RocketMQ's SYNC_MASTER: with no slave connected it runs into
+ *       slaveTimeout and answers FLUSH_SLAVE_TIMEOUT</li>
+ * </ul>
+ * With HA off, or on a slave, sync() is a pass-through.
+ *
+ * <p>the waiting is done by this service's thread: the thread which completes the local flush
+ * (the group flusher) is never blocked. The checker starts with the first SYNC write and
+ * polls only while writes are waiting.
+ */
 @Slf4j
 public class CommitLogSynchronizer extends ServiceThread implements Lifecycle {
+
+    /**
+     * how often the pending writes are checked against the slaves' acknowledgements
+     */
+    private static final long CHECK_INTERVAL_MS = 1;
+    /**
+     * how long the checker sleeps while no write waits for a slave: a new waiter wakes it up
+     */
+    private static final long IDLE_INTERVAL_MS = 1_000;
+
     private final StoreConfig storeConfig;
-    private CommitLogStore commitLogStore;
-    private WakeupCoordinator wakeupCoordinator;
-    private ConnectionPool connectionPool;
-    private SlaveOffsetCounter slaveOffsetCounter;
+    /**
+     * null when HA is off or the store is a slave
+     */
+    private final ShardRegistry shardRegistry;
+    private final OffsetCodec codec;
 
-    private final CommitLogLock lock;
-
-    private volatile List<GroupCommitEvent> writeRequests;
-    private volatile List<GroupCommitEvent> readRequests;
-
+    /**
+     * writes waiting for a slave, guarded by itself
+     */
+    private final List<ReplicaWaiter> waiters = new ArrayList<>();
+    private final AtomicBoolean startedOnce = new AtomicBoolean(false);
+    /**
+     * set by shutdown(). The thread's own stopped flag isn't enough: it is only set for a
+     * thread that was started, and the checker starts with the first SYNC write
+     */
+    private final AtomicBoolean shutdownRequested = new AtomicBoolean(false);
 
     public CommitLogSynchronizer(StoreConfig storeConfig) {
-        this.lock = new CommitLogSpinLock();
-        this.readRequests = new LinkedList<>();
-        this.writeRequests = new LinkedList<>();
+        this(storeConfig, null);
+    }
 
+    public CommitLogSynchronizer(StoreConfig storeConfig, ShardRegistry shardRegistry) {
         this.storeConfig = storeConfig;
+        this.shardRegistry = shardRegistry;
+        this.codec = new OffsetCodec(storeConfig.getCommit().getMaxShardingNumber());
+
+        this.setDaemon(true);
     }
 
     @Override
@@ -47,115 +76,154 @@ public class CommitLogSynchronizer extends ServiceThread implements Lifecycle {
         return CommitLogSynchronizer.class.getSimpleName();
     }
 
+    /**
+     * @return the future the caller waits for: the local one, or one completed by the slave's ack
+     */
+    public CompletableFuture<EnqueueResult> sync(EnqueueFuture request) {
+        CompletableFuture<EnqueueResult> future = request.getFuture();
+        if (null == shardRegistry || !request.isInsertSuccess() || null == future) {
+            return future;
+        }
+
+        if (future.isDone()) {
+            return replicate(future.join());
+        }
+
+        // the message is still being flushed: go on where the flusher completes it
+        return future.thenCompose(this::replicate);
+    }
+
+    /**
+     * the message is stored locally: start its replication and, in SYNC mode, wait for a slave.
+     * Never blocks: it may run on the group flusher's thread.
+     */
+    private CompletableFuture<EnqueueResult> replicate(EnqueueResult result) {
+        if (!result.isSuccess() || null == result.getInsertResult()) {
+            return CompletableFuture.completedFuture(result);
+        }
+
+        long commitOffset = result.getCommitOffset();
+        int shardId = codec.shardIdOf(commitOffset);
+
+        // let the transfer threads know there is something new to send
+        shardRegistry.wakeupTransfers(shardId);
+
+        if (!storeConfig.isSyncReplication()) {
+            return CompletableFuture.completedFuture(result);
+        }
+
+        // the encoded offset right behind the message: what a slave must have acknowledged.
+        // InsertResult.wroteOffset is a position inside one file, it can't be compared with
+        // what slaves report
+        long nextOffset = codec.encode(
+            codec.decode(commitOffset) + result.getInsertResult().getWroteBytes(), shardId);
+        if (shardRegistry.isReplicated(shardId, nextOffset)) {
+            return CompletableFuture.completedFuture(result);
+        }
+
+        return waitReplica(shardId, nextOffset, result);
+    }
+
+    private CompletableFuture<EnqueueResult> waitReplica(int shardId, long nextOffset, EnqueueResult result) {
+        ReplicaWaiter waiter = new ReplicaWaiter(
+            shardId, nextOffset, result, System.currentTimeMillis() + storeConfig.getSlaveTimeout());
+
+        synchronized (waiters) {
+            // looked at under the lock shutdown() empties the list with: nothing is added
+            // behind the back of a shutdown, where nobody would complete it
+            if (shutdownRequested.get()) {
+                return CompletableFuture.completedFuture(notReplicated(result, EnqueueStatus.SLAVE_NOT_AVAILABLE));
+            }
+            waiters.add(waiter);
+        }
+
+        // the checker thread only runs while it is needed
+        if (startedOnce.compareAndSet(false, true)) {
+            try {
+                this.start();
+            } catch (Exception e) {
+                log.error("start {} failed", getServiceName(), e);
+            }
+        }
+        this.wakeup();
+
+        return waiter.future;
+    }
+
     @Override
     public void run() {
-        log.info("{} service started", this.getServiceName());
+        log.info("{} service started", getServiceName());
 
-        while (!this.isStopped()) {
-            try {
-                this.await(10);
-                this.swapRequests();
-                this.waitTransfer();
-            } catch (Exception e) {
-                log.warn("{} occurs exception.", this.getServiceName(), e);
+        boolean waiting = false;
+        while (!isStopped() && !shutdownRequested.get()) {
+            await(waiting ? CHECK_INTERVAL_MS : IDLE_INTERVAL_MS);
+            waiting = checkWaiters();
+        }
+
+        log.info("{} service ended", getServiceName());
+    }
+
+    /**
+     * @return whether writes are still waiting for a slave
+     */
+    private boolean checkWaiters() {
+        List<ReplicaWaiter> pending;
+        synchronized (waiters) {
+            if (waiters.isEmpty()) {
+                return false;
             }
+            pending = List.copyOf(waiters);
         }
 
-        log.info("{} service end", this.getServiceName());
-    }
-
-    public CompletableFuture<EnqueueResult> sync(EnqueueFuture request) {
-        if (!storeConfig.isEnableHA()) {
-            return request.getFuture();
-        }
-
-        long timeout = storeConfig.getSlaveTimeout();
-        GroupCommitEvent event = new GroupCommitEvent(request, timeout);
-
-        lock.lock();
-        try {
-            this.writeRequests.add(event);
-        } finally {
-            lock.unlock();
-        }
-
-        wakeup();
-
-        return null;
-    }
-
-    public void wakeupCoordinator() {
-        wakeupCoordinator.wakeup();
-    }
-
-    private void waitTransfer() {
-        if (this.readRequests.isEmpty()) {
-            return;
-        }
-
-        for (GroupCommitEvent event : this.readRequests) {
-            boolean allDone = event.getAckNums() == MQConstants.ALL_ACK_IN_SYNC_STATE_SET;
-            boolean transferDone = waitTransfer(event, allDone);
-
-            if (!transferDone) {
-                log.warn("wait transfer timeout, offset: {}, request ack: {}",
-                    event.getNextOffset(), event.getAckNums());
-            }
-
-            EnqueueStatus status = transferDone
-                ? EnqueueStatus.PUT_OK
-                : EnqueueStatus.FLUSH_SLAVE_TIMEOUT;
-            event.wakeupCustomer(status);
-        }
-    }
-
-    private boolean waitTransfer(GroupCommitEvent event, boolean allDone) {
-        boolean transferDone = false;
-
-        for (int i=0; !transferDone && event.getDeadLine() - System.nanoTime() > 0; i++) {
-            if (i > 0) {
-                wakeupCoordinator.await(1);
-            }
-
-            if (!allDone && event.getAckNums() <= 1) {
-                transferDone = slaveOffsetCounter.getMaxOffset() >= event.getNextOffset();
+        long now = System.currentTimeMillis();
+        for (ReplicaWaiter waiter : pending) {
+            EnqueueStatus status = null;
+            if (shardRegistry.isReplicated(waiter.shardId, waiter.nextOffset)) {
+                // acknowledged by a slave
+            } else if (now >= waiter.deadline) {
+                status = EnqueueStatus.FLUSH_SLAVE_TIMEOUT;
+            } else {
+                // still waiting for a slave
                 continue;
             }
 
-            transferDone = waitTransfer(event);
-        }
-
-        return transferDone;
-    }
-
-    private boolean waitTransfer(GroupCommitEvent event) {
-        boolean transferDone = false;
-
-        int ackNums = 1;
-        for (HAConnection connection : connectionPool.getConnectionList()) {
-            if (connection.getSlaveOffset() >= event.getNextOffset()) {
-                ackNums++;
+            synchronized (waiters) {
+                waiters.remove(waiter);
             }
 
-            if (ackNums >= event.getAckNums()) {
-                transferDone = true;
-                break;
-            }
+            waiter.future.complete(null == status ? waiter.result : notReplicated(waiter.result, status));
         }
 
-        return transferDone;
-    }
-
-    private void swapRequests() {
-        lock.lock();
-        try {
-            List<GroupCommitEvent> tmp = this.writeRequests;
-            this.writeRequests = this.readRequests;
-            this.readRequests = tmp;
-        } finally {
-            lock.unlock();
+        synchronized (waiters) {
+            return !waiters.isEmpty();
         }
     }
 
+    private static EnqueueResult notReplicated(EnqueueResult result, EnqueueStatus status) {
+        EnqueueResult notReplicated = new EnqueueResult(status, result.getInsertResult());
+        notReplicated.setStoreGroup(result.getStoreGroup());
+        notReplicated.setMessageId(result.getMessageId());
+        notReplicated.setTransactionId(result.getTransactionId());
+        notReplicated.setRegion(result.getRegion());
+        notReplicated.setCommitOffset(result.getCommitOffset());
+        notReplicated.setQueueId(result.getQueueId());
+        notReplicated.setQueueOffset(result.getQueueOffset());
+        return notReplicated;
+    }
 
+    @Override
+    public void shutdown() throws Exception {
+        shutdownRequested.set(true);
+        super.shutdown();
+
+        // nobody waits for a store that goes down
+        List<ReplicaWaiter> pending;
+        synchronized (waiters) {
+            pending = List.copyOf(waiters);
+            waiters.clear();
+        }
+        for (ReplicaWaiter waiter : pending) {
+            waiter.future.complete(notReplicated(waiter.result, EnqueueStatus.SLAVE_NOT_AVAILABLE));
+        }
+    }
 }

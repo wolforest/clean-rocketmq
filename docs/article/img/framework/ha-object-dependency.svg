@@ -1,0 +1,234 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1500 1010" width="1500" height="1010" data-generator="fireworks-tech-graph" data-schema-version="1" data-text-metrics="heuristic-v1" data-style-id="1" data-visual-theme="Flat Icon" data-diagram-type="architecture" data-motion-scene="" data-semantic-profile="generic" data-semantic-valid="true" data-quality-profile="standard" data-max-bends-per-edge="12" data-max-total-bends="100" data-max-route-stretch="5.0" data-max-bridged-crossings="8" data-min-node-gap="0.0" data-min-container-gutter="0.0" data-min-label-clearance="2.0" data-min-segment-length="0.0">
+  <defs>
+    <marker id="arrowA" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto">
+      <polygon points="0 0, 10 3.5, 0 7" fill="#7c3aed"/>
+    </marker>
+    <marker id="arrowB" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto">
+      <polygon points="0 0, 10 3.5, 0 7" fill="#10b981"/>
+    </marker>
+    <marker id="arrowC" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto">
+      <polygon points="0 0, 10 3.5, 0 7" fill="#2563eb"/>
+    </marker>
+    <marker id="arrowE" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto">
+      <polygon points="0 0, 10 3.5, 0 7" fill="#f97316"/>
+    </marker>
+    <marker id="arrowF" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto">
+      <polygon points="0 0, 10 3.5, 0 7" fill="#7c3aed"/>
+    </marker>
+    <marker id="arrowG" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto">
+      <polygon points="0 0, 10 3.5, 0 7" fill="#ef4444"/>
+    </marker>
+    <marker id="arrowH" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto">
+      <polygon points="0 0, 10 3.5, 0 7" fill="#6b7280"/>
+    </marker>
+    <filter id="shadowSoft" x="-20%" y="-20%" width="140%" height="160%">
+      <feDropShadow dx="0" dy="3" stdDeviation="6" flood-color="#0f172a" flood-opacity="0.12"/>
+    </filter>
+    <filter id="shadowGlass" x="-20%" y="-20%" width="140%" height="160%">
+      <feDropShadow dx="0" dy="10" stdDeviation="16" flood-color="#020617" flood-opacity="0.28"/>
+    </filter>
+    <style>
+    text { font-family: 'Helvetica Neue', Helvetica, Arial, 'PingFang SC', 'Noto Sans CJK SC', 'Microsoft YaHei', 'Microsoft JhengHei', 'SimHei', sans-serif; }
+    .title { font-size: 30px; font-weight: 700; fill: #111827; }
+    .subtitle { font-size: 14px; font-weight: 500; fill: #6b7280; }
+    .section { font-size: 13px; font-weight: 700; fill: #2563eb; letter-spacing: 1.4px; }
+    .section-sub { font-size: 12px; font-weight: 500; fill: #64748b; }
+    .node-title { font-weight: 700; fill: #111827; }
+    .node-sub { font-weight: 500; fill: #6b7280; }
+    .node-type { font-size: 12px; font-weight: 700; fill: #64748b; letter-spacing: 0.08em; }
+    .arrow-label { font-size: 12px; font-weight: 600; fill: #6b7280; }
+    .legend { font-size: 12px; font-weight: 500; fill: #6b7280; }
+    .footnote { font-size: 12px; font-weight: 500; fill: #64748b; }
+    .metric-label { font-size: 8.5px; font-weight: 700; fill: #64748b; text-transform: uppercase; }
+    .metric-value { font-size: 9.5px; font-weight: 700; fill: #111827; }
+    </style>
+  </defs>
+  <rect data-graph-role="background" width="1500.0" height="1010.0" fill="#ffffff"/>
+  <text x="750.0" y="56" text-anchor="middle" class="title">com.wolfmq.store.server.ha 对象依赖图</text>
+  <text x="750.0" y="82" text-anchor="middle" class="subtitle">client（slave）／server（master）分区 · 两侧唯一耦合＝线上协议帧 · 基线 2026-12-29 工作区</text>
+  <g id="clientBox" data-graph-role="container" data-container-id="clientBox" data-semantic-role="boundary" data-graph-bounds="40,210,440,570">
+  <rect data-graph-role="container" x="40.0" y="210.0" width="400.0" height="360.0" rx="16.0" fill="none" stroke="#dbe5f1" stroke-width="1.4" stroke-dasharray="6 5"/>
+  <text x="58.0" y="234.0" class="section">CLIENT · CLIENT/ 包 · SLAVE 侧</text>
+    <rect id="clientBox-header" data-graph-role="reserved" data-reserved-kind="container-header" x="48" y="216" width="228.12" height="30" fill="none" stroke="none"/>
+  </g>
+  <g id="serverBox" data-graph-role="container" data-container-id="serverBox" data-semantic-role="boundary" data-graph-bounds="470,210,1460,570">
+  <rect data-graph-role="container" x="470.0" y="210.0" width="990.0" height="360.0" rx="16.0" fill="none" stroke="#dbe5f1" stroke-width="1.4" stroke-dasharray="6 5"/>
+  <text x="488.0" y="234.0" class="section">SERVER · SERVER/ ＋ CORE/CONNECTION · MASTER 侧</text>
+    <rect id="serverBox-header" data-graph-role="reserved" data-reserved-kind="container-header" x="478" y="216" width="359.94" height="30" fill="none" stroke="none"/>
+  </g>
+  <g id="sharedBox" data-graph-role="container" data-container-id="sharedBox" data-semantic-role="boundary" data-graph-bounds="40,610,1460,730">
+  <rect data-graph-role="container" x="40.0" y="610.0" width="1420.0" height="120.0" rx="16.0" fill="none" stroke="#dbe5f1" stroke-width="1.4" stroke-dasharray="6 5"/>
+  <text x="58.0" y="634.0" class="section">SHARED · PROTOCOL/ ＋ CORE/（两侧共用）</text>
+    <rect id="sharedBox-header" data-graph-role="reserved" data-reserved-kind="container-header" x="48" y="616" width="298.06" height="30" fill="none" stroke="none"/>
+  </g>
+  <g id="deadBox" data-graph-role="container" data-container-id="deadBox" data-semantic-role="boundary" data-graph-bounds="40,770,1460,860">
+  <rect data-graph-role="container" x="40.0" y="770.0" width="1420.0" height="90.0" rx="16.0" fill="none" stroke="#dbe5f1" stroke-width="1.4" stroke-dasharray="6 5"/>
+  <text x="58.0" y="794.0" class="section">未接线死面（不参与运行时装配）</text>
+    <rect id="deadBox-header" data-graph-role="reserved" data-reserved-kind="container-header" x="48" y="776" width="225" height="30" fill="none" stroke="none"/>
+  </g>
+  <g id="baseBox" data-graph-role="container" data-container-id="baseBox" data-semantic-role="boundary" data-graph-bounds="40,900,1460,970">
+  <rect data-graph-role="container" x="40.0" y="900.0" width="1420.0" height="70.0" rx="16.0" fill="none" stroke="#dbe5f1" stroke-width="1.4" stroke-dasharray="6 5"/>
+  <text x="58.0" y="924.0" class="section">包外底座</text>
+    <rect id="baseBox-header" data-graph-role="reserved" data-reserved-kind="container-header" x="48" y="906" width="82" height="30" fill="none" stroke="none"/>
+  </g>
+  <path id="a1" data-graph-role="edge" data-edge-id="a1" data-source="bootstrap" data-target="clusterService" data-edge-kind="flow" data-topic-id="" data-flow="control" data-motion-role="" data-motion-stage="" data-motion-order="" data-protocol="" data-via="" data-critical-path-id="" data-critical-hop="" data-critical-hops="" data-critical="false" data-bends="0" data-route-stretch="1.0" data-bridges="" d="M 430,125 L 360,125" fill="none" stroke="#7c3aed" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arrowA)"/>
+  <path id="a2" data-graph-role="edge" data-edge-id="a2" data-source="bootstrap" data-target="clientGroup" data-edge-kind="flow" data-topic-id="" data-flow="control" data-motion-role="" data-motion-stage="" data-motion-order="" data-protocol="" data-via="" data-critical-path-id="" data-critical-hop="" data-critical-hops="" data-critical="false" data-bends="4" data-route-stretch="1.0" data-bridges="" d="M 741,155 L 741,175.4 L 384,175.4 L 384,247.8 L 240,247.8 L 240,258" fill="none" stroke="#7c3aed" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arrowA)"/>
+  <path id="a3" data-graph-role="edge" data-edge-id="a3" data-source="bootstrap" data-target="haServer" data-edge-kind="flow" data-topic-id="" data-flow="control" data-motion-role="" data-motion-stage="" data-motion-order="" data-protocol="" data-via="" data-critical-path-id="" data-critical-hop="" data-critical-hops="" data-critical="false" data-bends="4" data-route-stretch="2.31" data-bridges="" d="M 759,155 L 759,206.4 L 478,206.4 L 478,247.8 L 630,247.8 L 630,258" fill="none" stroke="#7c3aed" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arrowA)"/>
+  <path id="c1" data-graph-role="edge" data-edge-id="c1" data-source="clientGroup" data-target="haClient" data-edge-kind="flow" data-topic-id="" data-flow="control" data-motion-role="" data-motion-stage="" data-motion-order="" data-protocol="" data-via="" data-critical-path-id="" data-critical-hop="" data-critical-hops="" data-critical="false" data-bends="0" data-route-stretch="1.0" data-bridges="" d="M 240,312 L 240,348" fill="none" stroke="#7c3aed" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arrowA)"/>
+  <path id="c2" data-graph-role="edge" data-edge-id="c2" data-source="haClient" data-target="receiver" data-edge-kind="flow" data-topic-id="" data-flow="control" data-motion-role="" data-motion-stage="" data-motion-order="" data-protocol="" data-via="" data-critical-path-id="" data-critical-hop="" data-critical-hops="" data-critical="false" data-bends="2" data-route-stretch="1.0" data-bridges="" d="M 231,414 L 231,432 L 145,432 L 145,458" fill="none" stroke="#7c3aed" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arrowA)"/>
+  <path id="c3" data-graph-role="edge" data-edge-id="c3" data-source="haClient" data-target="reporter" data-edge-kind="flow" data-topic-id="" data-flow="control" data-motion-role="" data-motion-stage="" data-motion-order="" data-protocol="" data-via="" data-critical-path-id="" data-critical-hop="" data-critical-hops="" data-critical="false" data-bends="2" data-route-stretch="1.0" data-bridges="" d="M 249,414 L 249,432 L 335,432 L 335,458" fill="none" stroke="#7c3aed" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arrowA)"/>
+  <path id="s1" data-graph-role="edge" data-edge-id="s1" data-source="haServer" data-target="acceptService" data-edge-kind="flow" data-topic-id="" data-flow="control" data-motion-role="" data-motion-stage="" data-motion-order="" data-protocol="" data-via="" data-critical-path-id="" data-critical-hop="" data-critical-hops="" data-critical="false" data-bends="2" data-route-stretch="1.0" data-bridges="" d="M 770,288 L 772,288 L 772,289 L 810,289" fill="none" stroke="#7c3aed" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arrowA)"/>
+  <path id="s2" data-graph-role="edge" data-edge-id="s2" data-source="acceptService" data-target="connectionFactory" data-edge-kind="flow" data-topic-id="" data-flow="control" data-motion-role="" data-motion-stage="" data-motion-order="" data-protocol="" data-via="" data-critical-path-id="" data-critical-hop="" data-critical-hops="" data-critical="false" data-bends="2" data-route-stretch="1.0" data-bridges="" d="M 905,316 L 905,318 L 595,318 L 595,352" fill="none" stroke="#7c3aed" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arrowA)"/>
+  <path id="s3" data-graph-role="edge" data-edge-id="s3" data-source="connectionFactory" data-target="connectionPool" data-edge-kind="flow" data-topic-id="" data-flow="control" data-motion-role="" data-motion-stage="" data-motion-order="" data-protocol="" data-via="" data-critical-path-id="" data-critical-hop="" data-critical-hops="" data-critical="false" data-bends="0" data-route-stretch="1.0" data-bridges="" d="M 700,380 L 730,380" fill="none" stroke="#7c3aed" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arrowA)"/>
+  <path id="s4" data-graph-role="edge" data-edge-id="s4" data-source="haConnection" data-target="offsetReceiver" data-edge-kind="flow" data-topic-id="" data-flow="control" data-motion-role="" data-motion-stage="" data-motion-order="" data-protocol="" data-via="" data-critical-path-id="" data-critical-hop="" data-critical-hops="" data-critical="false" data-bends="2" data-route-stretch="1.0" data-bridges="" d="M 1296,408 L 1296,432 L 615,432 L 615,472" fill="none" stroke="#7c3aed" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arrowA)"/>
+  <path id="s5" data-graph-role="edge" data-edge-id="s5" data-source="haConnection" data-target="transfer" data-edge-kind="flow" data-topic-id="" data-flow="control" data-motion-role="" data-motion-stage="" data-motion-order="" data-protocol="" data-via="" data-critical-path-id="" data-critical-hop="" data-critical-hops="" data-critical="false" data-bends="2" data-route-stretch="1.0" data-bridges="" d="M 1314,408 L 1314,434 L 886,434 L 886,472" fill="none" stroke="#7c3aed" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arrowA)"/>
+  <path id="s6-bridge-mask" data-graph-role="bridge-mask" data-owner="s6" d="M 904,472 L 904,438 L 1040,438 L 1040,408" fill="none" stroke="#ffffff" stroke-width="6.9" stroke-linecap="round" stroke-linejoin="round"/>
+  <path id="s6" data-graph-role="edge" data-edge-id="s6" data-source="transfer" data-target="haShard" data-edge-kind="flow" data-topic-id="" data-flow="control" data-motion-role="" data-motion-stage="" data-motion-order="" data-protocol="" data-via="" data-critical-path-id="" data-critical-hop="" data-critical-hops="" data-critical="false" data-bends="2" data-route-stretch="1.0" data-bridges="1040,432;1040,434" d="M 904,472 L 904,438 L 1040,438 L 1040,408" fill="none" stroke="#7c3aed" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arrowA)"/>
+  <path id="s7" data-graph-role="edge" data-edge-id="s7" data-source="haConnection" data-target="haShard" data-edge-kind="flow" data-topic-id="" data-flow="control" data-motion-role="" data-motion-stage="" data-motion-order="" data-protocol="" data-via="" data-critical-path-id="" data-critical-hop="" data-critical-hops="" data-critical="false" data-bends="0" data-route-stretch="1.0" data-bridges="" d="M 1180,380 L 1150,380" fill="none" stroke="#7c3aed" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arrowA)"/>
+  <path id="s8" data-graph-role="edge" data-edge-id="s8" data-source="handshakeService" data-target="shardRegistry" data-edge-kind="flow" data-topic-id="" data-flow="control" data-motion-role="" data-motion-stage="" data-motion-order="" data-protocol="" data-via="" data-critical-path-id="" data-critical-hop="" data-critical-hops="" data-critical="false" data-bends="0" data-route-stretch="1.0" data-bridges="" d="M 1230,289 L 1260,289" fill="none" stroke="#7c3aed" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arrowA)"/>
+  <path id="s9" data-graph-role="edge" data-edge-id="s9" data-source="synchronizer" data-target="replicaWaiter" data-edge-kind="flow" data-topic-id="" data-flow="control" data-motion-role="" data-motion-stage="" data-motion-order="" data-protocol="" data-via="" data-critical-path-id="" data-critical-hop="" data-critical-hops="" data-critical="false" data-bends="0" data-route-stretch="1.0" data-bridges="" d="M 1290,503 L 1310,503" fill="none" stroke="#7c3aed" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arrowA)"/>
+  <g id="node-bootstrap" data-graph-role="node" data-node-id="bootstrap" data-semantic-role="rect" data-motion-role="" data-motion-stage="" data-motion-order="" data-parent="" data-deployment-id="" data-topic-id="" data-span-id="" data-station-order="" data-status="" data-start-ms="" data-duration-ms="" data-parent-span="" data-graph-bounds="430,95,1070,155">
+  <rect x="430.0" y="95.0" width="640.0" height="60.0" rx="10.0" fill="#eff6ff" stroke="#2563eb" stroke-width="1.8"/>
+  <text data-text-role="title" data-full-text="HABootstrap（唯一装配入口）" data-text-max-width="616.0" x="750.0" y="125.0" text-anchor="middle" class="node-title" font-size="18">HABootstrap（唯一装配入口）</text>
+  <text data-text-role="subtitle" data-full-text="master→server 组 ／ slave→client 组 · 两侧均注册 CommitLogSynchronizer" data-text-max-width="616.0" x="750.0" y="147.0" text-anchor="middle" class="node-sub" font-size="12">master→server 组 ／ slave→client 组 · 两侧均注册 CommitLogSynchronizer</text>
+  </g>
+  <g id="node-clusterService" data-graph-role="node" data-node-id="clusterService" data-semantic-role="rect" data-motion-role="" data-motion-stage="" data-motion-order="" data-parent="" data-deployment-id="" data-topic-id="" data-span-id="" data-station-order="" data-status="" data-start-ms="" data-duration-ms="" data-parent-span="" data-graph-bounds="60,95,360,155">
+  <rect x="60.0" y="95.0" width="300.0" height="60.0" rx="10.0" fill="#eff6ff" stroke="#2563eb" stroke-width="1.8"/>
+  <text data-text-role="title" data-full-text="ClusterService" data-text-max-width="276.0" x="210.0" y="125.0" text-anchor="middle" class="node-title" font-size="18">ClusterService</text>
+  <text data-text-role="subtitle" data-full-text="注册中心注册 · 心跳" data-text-max-width="276.0" x="210.0" y="147.0" text-anchor="middle" class="node-sub" font-size="12">注册中心注册 · 心跳</text>
+  </g>
+  <g id="node-clientGroup" data-graph-role="node" data-node-id="clientGroup" data-semantic-role="rect" data-motion-role="" data-motion-stage="" data-motion-order="" data-parent="" data-deployment-id="" data-topic-id="" data-span-id="" data-station-order="" data-status="" data-start-ms="" data-duration-ms="" data-parent-span="" data-graph-bounds="60,258,420,312">
+  <rect x="60.0" y="258.0" width="360.0" height="54.0" rx="10.0" fill="#f0fdfa" stroke="#14b8a6" stroke-width="1.8"/>
+  <text data-text-role="title" data-full-text="HAClientGroup" data-text-max-width="336.0" x="240.0" y="285.0" text-anchor="middle" class="node-title" font-size="18">HAClientGroup</text>
+  <text data-text-role="subtitle" data-full-text="每 shard 1 个 DefaultHAClient" data-text-max-width="336.0" x="240.0" y="307.0" text-anchor="middle" class="node-sub" font-size="12">每 shard 1 个 DefaultHAClient</text>
+  </g>
+  <g id="node-haClient" data-graph-role="node" data-node-id="haClient" data-semantic-role="rect" data-motion-role="" data-motion-stage="" data-motion-order="" data-parent="" data-deployment-id="" data-topic-id="" data-span-id="" data-station-order="" data-status="" data-start-ms="" data-duration-ms="" data-parent-span="" data-graph-bounds="60,348,420,414">
+  <rect x="60.0" y="348.0" width="360.0" height="66.0" rx="10.0" fill="#f0fdfa" stroke="#14b8a6" stroke-width="1.8"/>
+  <text data-text-role="title" data-full-text="DefaultHAClient" data-text-max-width="336.0" x="240.0" y="381.0" text-anchor="middle" class="node-title" font-size="18">DefaultHAClient</text>
+  <text data-text-role="subtitle" data-full-text="每 shard 1 线程：连接 · 握手 · 收帧 · 心跳上报" data-text-max-width="336.0" x="240.0" y="403.0" text-anchor="middle" class="node-sub" font-size="12">每 shard 1 线程：连接 · 握手 · 收帧 · 心跳上报</text>
+  </g>
+  <g id="node-receiver" data-graph-role="node" data-node-id="receiver" data-semantic-role="rect" data-motion-role="" data-motion-stage="" data-motion-order="" data-parent="" data-deployment-id="" data-topic-id="" data-span-id="" data-station-order="" data-status="" data-start-ms="" data-duration-ms="" data-parent-span="" data-graph-bounds="60,458,230,528">
+  <rect x="60.0" y="458.0" width="170.0" height="70.0" rx="10.0" fill="#f0fdfa" stroke="#14b8a6" stroke-width="1.8"/>
+  <text data-text-role="title" data-full-text="CommitLogReceiver" data-text-max-width="146.0" x="145.0" y="493.0" text-anchor="middle" class="node-title" font-size="14.47">CommitLogReceiver</text>
+  <text data-text-role="subtitle" data-full-text="收帧→insert 落盘→触发上报" data-text-max-width="146.0" x="145.0" y="515.0" text-anchor="middle" class="node-sub" font-size="10.61">收帧→insert 落盘→触发上报</text>
+  </g>
+  <g id="node-reporter" data-graph-role="node" data-node-id="reporter" data-semantic-role="rect" data-motion-role="" data-motion-stage="" data-motion-order="" data-parent="" data-deployment-id="" data-topic-id="" data-span-id="" data-station-order="" data-status="" data-start-ms="" data-duration-ms="" data-parent-span="" data-graph-bounds="250,458,420,528">
+  <rect x="250.0" y="458.0" width="170.0" height="70.0" rx="10.0" fill="#f0fdfa" stroke="#14b8a6" stroke-width="1.8"/>
+  <text data-text-role="title" data-full-text="SlaveOffsetReporter" data-text-max-width="146.0" x="335.0" y="493.0" text-anchor="middle" class="node-title" font-size="12.56">SlaveOffsetReporter</text>
+  <text data-text-role="subtitle" data-full-text="8B maxOffset（变化才发）" data-text-max-width="146.0" x="335.0" y="515.0" text-anchor="middle" class="node-sub" font-size="10.61">8B maxOffset（变化才发）</text>
+  </g>
+  <g id="node-haServer" data-graph-role="node" data-node-id="haServer" data-semantic-role="double_rect" data-motion-role="" data-motion-stage="" data-motion-order="" data-parent="" data-deployment-id="" data-topic-id="" data-span-id="" data-station-order="" data-status="" data-start-ms="" data-duration-ms="" data-parent-span="" data-graph-bounds="490,258,770,318">
+  <rect x="490.0" y="258.0" width="280.0" height="60.0" rx="10.0" fill="#fff7ed" stroke="#ea580c" stroke-width="2.0"/>
+  <rect x="496.0" y="264.0" width="268.0" height="48.0" rx="7.0" fill="none" stroke="#ea580c" stroke-width="1.2" opacity="0.65"/>
+  <text data-text-role="title" data-full-text="DefaultHAServer" data-text-max-width="248.0" x="630.0" y="288.0" text-anchor="middle" class="node-title" font-size="18">DefaultHAServer</text>
+  <text data-text-role="subtitle" data-full-text="单端口编排 · 接口仅 getConnectionList" data-text-max-width="248.0" x="630.0" y="310.0" text-anchor="middle" class="node-sub" font-size="12">单端口编排 · 接口仅 getConnectionList</text>
+  </g>
+  <g id="node-acceptService" data-graph-role="node" data-node-id="acceptService" data-semantic-role="rect" data-motion-role="" data-motion-stage="" data-motion-order="" data-parent="" data-deployment-id="" data-topic-id="" data-span-id="" data-station-order="" data-status="" data-start-ms="" data-duration-ms="" data-parent-span="" data-graph-bounds="810,262,1000,316">
+  <rect x="810.0" y="262.0" width="190.0" height="54.0" rx="10.0" fill="#fff7ed" stroke="#ea580c" stroke-width="1.8"/>
+  <text data-text-role="title" data-full-text="AcceptService" data-text-max-width="166.0" x="905.0" y="289.0" text-anchor="middle" class="node-title" font-size="18">AcceptService</text>
+  <text data-text-role="subtitle" data-full-text="OP_ACCEPT select(500ms)" data-text-max-width="166.0" x="905.0" y="311.0" text-anchor="middle" class="node-sub" font-size="11.95">OP_ACCEPT select(500ms)</text>
+  </g>
+  <g id="node-handshakeService" data-graph-role="node" data-node-id="handshakeService" data-semantic-role="rect" data-motion-role="" data-motion-stage="" data-motion-order="" data-parent="" data-deployment-id="" data-topic-id="" data-span-id="" data-station-order="" data-status="" data-start-ms="" data-duration-ms="" data-parent-span="" data-graph-bounds="1030,262,1230,316">
+  <rect x="1030.0" y="262.0" width="200.0" height="54.0" rx="10.0" fill="#fff7ed" stroke="#ea580c" stroke-width="1.8"/>
+  <text data-text-role="title" data-full-text="HandshakeService" data-text-max-width="176.0" x="1130.0" y="289.0" text-anchor="middle" class="node-title" font-size="18">HandshakeService</text>
+  <text data-text-role="subtitle" data-full-text="六态裁决 + 结果计数 · buildAck" data-text-max-width="176.0" x="1130.0" y="311.0" text-anchor="middle" class="node-sub" font-size="11.07">六态裁决 + 结果计数 · buildAck</text>
+  </g>
+  <g id="node-shardRegistry" data-graph-role="node" data-node-id="shardRegistry" data-semantic-role="rect" data-motion-role="" data-motion-stage="" data-motion-order="" data-parent="" data-deployment-id="" data-topic-id="" data-span-id="" data-station-order="" data-status="" data-start-ms="" data-duration-ms="" data-parent-span="" data-graph-bounds="1260,262,1440,316">
+  <rect x="1260.0" y="262.0" width="180.0" height="54.0" rx="10.0" fill="#fff7ed" stroke="#ea580c" stroke-width="1.8"/>
+  <text data-text-role="title" data-full-text="ShardRegistry" data-text-max-width="156.0" x="1350.0" y="289.0" text-anchor="middle" class="node-title" font-size="18">ShardRegistry</text>
+  <text data-text-role="subtitle" data-full-text="分片表（shardingNumber）" data-text-max-width="156.0" x="1350.0" y="311.0" text-anchor="middle" class="node-sub" font-size="11.23">分片表（shardingNumber）</text>
+  </g>
+  <g id="node-connectionFactory" data-graph-role="node" data-node-id="connectionFactory" data-semantic-role="rect" data-motion-role="" data-motion-stage="" data-motion-order="" data-parent="" data-deployment-id="" data-topic-id="" data-span-id="" data-station-order="" data-status="" data-start-ms="" data-duration-ms="" data-parent-span="" data-graph-bounds="490,352,700,408">
+  <rect x="490.0" y="352.0" width="210.0" height="56.0" rx="10.0" fill="#fff7ed" stroke="#ea580c" stroke-width="1.8"/>
+  <text data-text-role="title" data-full-text="ConnectionFactory" data-text-max-width="186.0" x="595.0" y="380.0" text-anchor="middle" class="node-title" font-size="17.93">ConnectionFactory</text>
+  <text data-text-role="subtitle" data-full-text="core/connection" data-text-max-width="186.0" x="595.0" y="402.0" text-anchor="middle" class="node-sub" font-size="12">core/connection</text>
+  </g>
+  <g id="node-connectionPool" data-graph-role="node" data-node-id="connectionPool" data-semantic-role="rect" data-motion-role="" data-motion-stage="" data-motion-order="" data-parent="" data-deployment-id="" data-topic-id="" data-span-id="" data-station-order="" data-status="" data-start-ms="" data-duration-ms="" data-parent-span="" data-graph-bounds="730,352,900,408">
+  <rect x="730.0" y="352.0" width="170.0" height="56.0" rx="10.0" fill="#fff7ed" stroke="#ea580c" stroke-width="1.8"/>
+  <text data-text-role="title" data-full-text="ConnectionPool" data-text-max-width="146.0" x="815.0" y="380.0" text-anchor="middle" class="node-title" font-size="17.78">ConnectionPool</text>
+  <text data-text-role="subtitle" data-full-text="core/connection" data-text-max-width="146.0" x="815.0" y="402.0" text-anchor="middle" class="node-sub" font-size="12">core/connection</text>
+  </g>
+  <g id="node-haShard" data-graph-role="node" data-node-id="haShard" data-semantic-role="rect" data-motion-role="" data-motion-stage="" data-motion-order="" data-parent="" data-deployment-id="" data-topic-id="" data-span-id="" data-station-order="" data-status="" data-start-ms="" data-duration-ms="" data-parent-span="" data-graph-bounds="930,352,1150,408">
+  <rect x="930.0" y="352.0" width="220.0" height="56.0" rx="10.0" fill="#fff7ed" stroke="#ea580c" stroke-width="1.8"/>
+  <text data-text-role="title" data-full-text="HAShard" data-text-max-width="196.0" x="1040.0" y="380.0" text-anchor="middle" class="node-title" font-size="18">HAShard</text>
+  <text data-text-role="subtitle" data-full-text="server/shard · 连接组 + ack 判定" data-text-max-width="196.0" x="1040.0" y="402.0" text-anchor="middle" class="node-sub" font-size="10.89">server/shard · 连接组 + ack 判定</text>
+  </g>
+  <g id="node-haConnection" data-graph-role="node" data-node-id="haConnection" data-semantic-role="rect" data-motion-role="" data-motion-stage="" data-motion-order="" data-parent="" data-deployment-id="" data-topic-id="" data-span-id="" data-station-order="" data-status="" data-start-ms="" data-duration-ms="" data-parent-span="" data-graph-bounds="1180,352,1430,408">
+  <rect x="1180.0" y="352.0" width="250.0" height="56.0" rx="10.0" fill="#fff7ed" stroke="#ea580c" stroke-width="1.8"/>
+  <text data-text-role="title" data-full-text="DefaultHAConnection" data-text-max-width="226.0" x="1305.0" y="380.0" text-anchor="middle" class="node-title" font-size="18">DefaultHAConnection</text>
+  <text data-text-role="subtitle" data-full-text="core/connection · 反向边唯一" data-text-max-width="226.0" x="1305.0" y="402.0" text-anchor="middle" class="node-sub" font-size="12">core/connection · 反向边唯一</text>
+  </g>
+  <g id="node-offsetReceiver" data-graph-role="node" data-node-id="offsetReceiver" data-semantic-role="rect" data-motion-role="" data-motion-stage="" data-motion-order="" data-parent="" data-deployment-id="" data-topic-id="" data-span-id="" data-station-order="" data-status="" data-start-ms="" data-duration-ms="" data-parent-span="" data-graph-bounds="490,472,740,534">
+  <rect x="490.0" y="472.0" width="250.0" height="62.0" rx="10.0" fill="#fff7ed" stroke="#ea580c" stroke-width="1.8"/>
+  <text data-text-role="title" data-full-text="SlaveOffsetReceiver" data-text-max-width="226.0" x="615.0" y="503.0" text-anchor="middle" class="node-title" font-size="18">SlaveOffsetReceiver</text>
+  <text data-text-role="subtitle" data-full-text="读线程：握手（六态）+ report 解析" data-text-max-width="226.0" x="615.0" y="525.0" text-anchor="middle" class="node-sub" font-size="12">读线程：握手（六态）+ report 解析</text>
+  </g>
+  <g id="node-transfer" data-graph-role="node" data-node-id="transfer" data-semantic-role="rect" data-motion-role="" data-motion-stage="" data-motion-order="" data-parent="" data-deployment-id="" data-topic-id="" data-span-id="" data-station-order="" data-status="" data-start-ms="" data-duration-ms="" data-parent-span="" data-graph-bounds="770,472,1020,534">
+  <rect x="770.0" y="472.0" width="250.0" height="62.0" rx="10.0" fill="#fff7ed" stroke="#ea580c" stroke-width="1.8"/>
+  <text data-text-role="title" data-full-text="CommitLogTransfer" data-text-max-width="226.0" x="895.0" y="503.0" text-anchor="middle" class="node-title" font-size="18">CommitLogTransfer</text>
+  <text data-text-role="subtitle" data-full-text="写线程：select(mmap)→12B 帧头+body" data-text-max-width="226.0" x="895.0" y="525.0" text-anchor="middle" class="node-sub" font-size="11.44">写线程：select(mmap)→12B 帧头+body</text>
+  </g>
+  <g id="node-synchronizer" data-graph-role="node" data-node-id="synchronizer" data-semantic-role="rect" data-motion-role="" data-motion-stage="" data-motion-order="" data-parent="" data-deployment-id="" data-topic-id="" data-span-id="" data-station-order="" data-status="" data-start-ms="" data-duration-ms="" data-parent-span="" data-graph-bounds="1050,472,1290,534">
+  <rect x="1050.0" y="472.0" width="240.0" height="62.0" rx="10.0" fill="#fff7ed" stroke="#ea580c" stroke-width="1.8"/>
+  <text data-text-role="title" data-full-text="CommitLogSynchronizer" data-text-max-width="216.0" x="1170.0" y="503.0" text-anchor="middle" class="node-title" font-size="17.15">CommitLogSynchronizer</text>
+  <text data-text-role="subtitle" data-full-text="写路径钩子 · EnqueueService.sync()" data-text-max-width="216.0" x="1170.0" y="525.0" text-anchor="middle" class="node-sub" font-size="11.13">写路径钩子 · EnqueueService.sync()</text>
+  </g>
+  <g id="node-replicaWaiter" data-graph-role="node" data-node-id="replicaWaiter" data-semantic-role="rect" data-motion-role="" data-motion-stage="" data-motion-order="" data-parent="" data-deployment-id="" data-topic-id="" data-span-id="" data-station-order="" data-status="" data-start-ms="" data-duration-ms="" data-parent-span="" data-graph-bounds="1310,472,1440,534">
+  <rect x="1310.0" y="472.0" width="130.0" height="62.0" rx="10.0" fill="#fff7ed" stroke="#ea580c" stroke-width="1.8"/>
+  <text data-text-role="title" data-full-text="ReplicaWaiter" data-text-max-width="106.0" x="1375.0" y="503.0" text-anchor="middle" class="node-title" font-size="14.02">ReplicaWaiter</text>
+  <text data-text-role="subtitle" data-full-text="SYNC 等待项" data-text-max-width="106.0" x="1375.0" y="525.0" text-anchor="middle" class="node-sub" font-size="12">SYNC 等待项</text>
+  </g>
+  <g id="node-protocol" data-graph-role="node" data-node-id="protocol" data-semantic-role="rect" data-motion-role="" data-motion-stage="" data-motion-order="" data-parent="" data-deployment-id="" data-topic-id="" data-span-id="" data-station-order="" data-status="" data-start-ms="" data-duration-ms="" data-parent-span="" data-graph-bounds="60,658,760,712">
+  <rect x="60.0" y="658.0" width="700.0" height="54.0" rx="10.0" fill="#faf5ff" stroke="#7c3aed" stroke-width="1.8"/>
+  <text data-text-role="title" data-full-text="HAProtocol · Handshake · HandshakeAck · HandshakeResult · HandshakeStatus" data-text-max-width="676.0" x="410.0" y="685.0" text-anchor="middle" class="node-title" font-size="15.62">HAProtocol · Handshake · HandshakeAck · HandshakeResult · HandshakeStatus</text>
+  <text data-text-role="subtitle" data-full-text="握手 22B/ack 32B 带 magic · transfer 8+4 · report 裸 8B —— 被两侧直接调用" data-text-max-width="676.0" x="410.0" y="707.0" text-anchor="middle" class="node-sub" font-size="12">握手 22B/ack 32B 带 magic · transfer 8+4 · report 裸 8B —— 被两侧直接调用</text>
+  </g>
+  <g id="node-connectionState" data-graph-role="node" data-node-id="connectionState" data-semantic-role="rect" data-motion-role="" data-motion-stage="" data-motion-order="" data-parent="" data-deployment-id="" data-topic-id="" data-span-id="" data-station-order="" data-status="" data-start-ms="" data-duration-ms="" data-parent-span="" data-graph-bounds="790,658,960,712">
+  <rect x="790.0" y="658.0" width="170.0" height="54.0" rx="10.0" fill="#faf5ff" stroke="#7c3aed" stroke-width="1.8"/>
+  <text data-text-role="title" data-full-text="ConnectionState" data-text-max-width="146.0" x="875.0" y="685.0" text-anchor="middle" class="node-title" font-size="16.01">ConnectionState</text>
+  <text data-text-role="subtitle" data-full-text="四态 · 两侧共用" data-text-max-width="146.0" x="875.0" y="707.0" text-anchor="middle" class="node-sub" font-size="12">四态 · 两侧共用</text>
+  </g>
+  <g id="node-flowMonitor" data-graph-role="node" data-node-id="flowMonitor" data-semantic-role="rect" data-motion-role="" data-motion-stage="" data-motion-order="" data-parent="" data-deployment-id="" data-topic-id="" data-span-id="" data-station-order="" data-status="" data-start-ms="" data-duration-ms="" data-parent-span="" data-graph-bounds="990,658,1210,712">
+  <rect x="990.0" y="658.0" width="220.0" height="54.0" rx="10.0" fill="#faf5ff" stroke="#7c3aed" stroke-width="1.8"/>
+  <text data-text-role="title" data-full-text="FlowMonitor" data-text-max-width="196.0" x="1100.0" y="685.0" text-anchor="middle" class="node-title" font-size="18">FlowMonitor</text>
+  <text data-text-role="subtitle" data-full-text="每连接/client 1 线程 · 秒窗限速" data-text-max-width="196.0" x="1100.0" y="707.0" text-anchor="middle" class="node-sub" font-size="11.98">每连接/client 1 线程 · 秒窗限速</text>
+  </g>
+  <g id="node-dead" data-graph-role="node" data-node-id="dead" data-semantic-role="rect" data-motion-role="" data-motion-stage="" data-motion-order="" data-parent="" data-deployment-id="" data-topic-id="" data-span-id="" data-station-order="" data-status="" data-start-ms="" data-duration-ms="" data-parent-span="" data-graph-bounds="60,808,1440,852">
+  <rect x="60.0" y="808.0" width="1380.0" height="44.0" rx="10.0" fill="#f9fafb" stroke="#d1d5db" stroke-width="1.8"/>
+  <text data-text-role="title" data-full-text="core/hook ×2 · core/monitor {StateMonitor · StateRequest · WakeupCoordinator} · client/synchronizer ×6 · server/autoswitch（空占位）" data-text-max-width="1356.0" x="750.0" y="830.0" text-anchor="middle" class="node-title" font-size="17.54">core/hook ×2 · core/monitor {StateMonitor · StateRequest · WakeupCoordinator} · client/synchronizer ×6 · server/autoswitch（空占位）</text>
+  <text data-text-role="subtitle" data-full-text="HAServer.getConnectionList 为 StateMonitor 预留 · enableReplicaPromotion / maxSlaveDelayTime 无消费者" data-text-max-width="1356.0" x="750.0" y="852.0" text-anchor="middle" class="node-sub" font-size="12">HAServer.getConnectionList 为 StateMonitor 预留 · enableReplicaPromotion / maxSlaveDelayTime 无消费者</text>
+  </g>
+  <g id="node-base" data-graph-role="node" data-node-id="base" data-semantic-role="rect" data-motion-role="" data-motion-stage="" data-motion-order="" data-parent="" data-deployment-id="" data-topic-id="" data-span-id="" data-station-order="" data-status="" data-start-ms="" data-duration-ms="" data-parent-span="" data-graph-bounds="60,910,1440,960">
+  <rect x="60.0" y="910.0" width="1380.0" height="50.0" rx="10.0" fill="#f9fafb" stroke="#9ca3af" stroke-width="1.8"/>
+  <text data-text-role="title" data-full-text="CommitLogStore(api) · StoreConfig · CommitConfig · OffsetCodec · Enqueue dto · InsertResult / SelectedMappedBuffer" data-text-max-width="1356.0" x="750.0" y="935.0" text-anchor="middle" class="node-title" font-size="18">CommitLogStore(api) · StoreConfig · CommitConfig · OffsetCodec · Enqueue dto · InsertResult / SelectedMappedBuffer</text>
+  <text data-text-role="subtitle" data-full-text="wolf 框架：ServiceThread · NetworkUtil · IOUtil · ApplicationContext · Lifecycle" data-text-max-width="1356.0" x="750.0" y="957.0" text-anchor="middle" class="node-sub" font-size="12">wolf 框架：ServiceThread · NetworkUtil · IOUtil · ApplicationContext · Lifecycle</text>
+  </g>
+  <g id="a2-label" data-graph-role="label" data-owner="a2" data-graph-bounds="531.5,162.4,593.5,182.4">
+  <rect x="531.5" y="162.4" width="62.0" height="20" rx="6" fill="#ffffff" opacity="0.94"/>
+  <text x="562.5" y="176.4" text-anchor="middle" class="arrow-label">slave 组</text>
+  </g>
+  <g id="a3-label" data-graph-role="label" data-owner="a3" data-graph-bounds="614.46,179.4,686.54,199.4">
+  <rect x="614.46" y="179.4" width="72.08" height="20" rx="6" fill="#ffffff" opacity="0.94"/>
+  <text x="650.5" y="193.4" text-anchor="middle" class="arrow-label">master 组</text>
+  </g>
+  <g id="c1-label" data-graph-role="label" data-owner="c1" data-graph-bounds="134.44,316,237,336">
+  <rect x="134.44" y="316.0" width="102.56" height="20" rx="6" fill="#ffffff" opacity="0.94"/>
+  <text x="185.72" y="330.0" text-anchor="middle" class="arrow-label">1 client/shard</text>
+  </g>
+  <g id="s2-label" data-graph-role="label" data-owner="s2" data-graph-bounds="699.32,325,800.68,345">
+  <rect x="699.32" y="325.0" width="101.36" height="20" rx="6" fill="#ffffff" opacity="0.94"/>
+  <text x="750.0" y="339.0" text-anchor="middle" class="arrow-label">AcceptHandler</text>
+  </g>
+  <g id="s6-label" data-graph-role="label" data-owner="s6" data-graph-bounds="947.6,441,996.4,461">
+  <rect x="947.6" y="441.0" width="48.8" height="20" rx="6" fill="#ffffff" opacity="0.94"/>
+  <text x="972.0" y="455.0" text-anchor="middle" class="arrow-label">codec</text>
+  </g>
+  <g id="legend" data-graph-role="legend">
+    <rect id="legend-zone" data-graph-role="reserved" data-reserved-kind="legend" x="32" y="724" width="157.6" height="46" rx="10" fill="none" stroke="none"/>
+    <line data-graph-role="decoration" x1="42.0" y1="738.0" x2="72.0" y2="738.0" stroke="#7c3aed" stroke-width="2.4" marker-end="url(#arrowA)"/>
+    <text data-graph-role="decoration" x="82.0" y="742.0" class="legend">依赖 / 创建方向</text>
+  </g>
+  <g id="footer" data-graph-role="reserved" data-graph-bounds="48,978,748,994">
+  <text x="48.0" y="990.0" class="footnote">WolfMQ store · 伴 docs/project/ha-commitlog-review.md · 基线 2026-12-29 工作区（feature/ha_20261226 未提交重组态）</text>
+  </g>
+</svg>

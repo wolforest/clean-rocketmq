@@ -1,0 +1,491 @@
+{
+  "schema_version": 1,
+  "mode": "architecture",
+  "template_type": "architecture",
+  "style": 1,
+  "quality_profile": "standard",
+  "width": 1500,
+  "height": 1010,
+  "title": "com.wolfmq.store.server.ha 对象依赖图",
+  "subtitle": "client（slave）／server（master）分区 · 两侧唯一耦合＝线上协议帧 · 基线 2026-12-29 工作区",
+  "containers": [
+    {
+      "id": "clientBox",
+      "x": 40,
+      "y": 210,
+      "width": 400,
+      "height": 360,
+      "label": "CLIENT · client/ 包 · slave 侧"
+    },
+    {
+      "id": "serverBox",
+      "x": 470,
+      "y": 210,
+      "width": 990,
+      "height": 360,
+      "label": "SERVER · server/ ＋ core/connection · master 侧"
+    },
+    {
+      "id": "sharedBox",
+      "x": 40,
+      "y": 610,
+      "width": 1420,
+      "height": 120,
+      "label": "SHARED · protocol/ ＋ core/（两侧共用）"
+    },
+    {
+      "id": "deadBox",
+      "x": 40,
+      "y": 770,
+      "width": 1420,
+      "height": 90,
+      "label": "未接线死面（不参与运行时装配）"
+    },
+    {
+      "id": "baseBox",
+      "x": 40,
+      "y": 900,
+      "width": 1420,
+      "height": 70,
+      "label": "包外底座"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "bootstrap",
+      "kind": "rect",
+      "x": 430,
+      "y": 95,
+      "width": 640,
+      "height": 60,
+      "label": "HABootstrap（唯一装配入口）",
+      "sublabel": "master→server 组 ／ slave→client 组 · 两侧均注册 CommitLogSynchronizer",
+      "fill": "#eff6ff",
+      "stroke": "#2563eb",
+      "flat": true
+    },
+    {
+      "id": "clusterService",
+      "kind": "rect",
+      "x": 60,
+      "y": 95,
+      "width": 300,
+      "height": 60,
+      "label": "ClusterService",
+      "sublabel": "注册中心注册 · 心跳",
+      "fill": "#eff6ff",
+      "stroke": "#2563eb",
+      "flat": true
+    },
+    {
+      "id": "clientGroup",
+      "kind": "rect",
+      "x": 60,
+      "y": 258,
+      "width": 360,
+      "height": 54,
+      "label": "HAClientGroup",
+      "sublabel": "每 shard 1 个 DefaultHAClient",
+      "fill": "#f0fdfa",
+      "stroke": "#14b8a6",
+      "flat": true
+    },
+    {
+      "id": "haClient",
+      "kind": "rect",
+      "x": 60,
+      "y": 348,
+      "width": 360,
+      "height": 66,
+      "label": "DefaultHAClient",
+      "sublabel": "每 shard 1 线程：连接 · 握手 · 收帧 · 心跳上报",
+      "fill": "#f0fdfa",
+      "stroke": "#14b8a6",
+      "flat": true
+    },
+    {
+      "id": "receiver",
+      "kind": "rect",
+      "x": 60,
+      "y": 458,
+      "width": 170,
+      "height": 70,
+      "label": "CommitLogReceiver",
+      "sublabel": "收帧→insert 落盘→触发上报",
+      "fill": "#f0fdfa",
+      "stroke": "#14b8a6",
+      "flat": true
+    },
+    {
+      "id": "reporter",
+      "kind": "rect",
+      "x": 250,
+      "y": 458,
+      "width": 170,
+      "height": 70,
+      "label": "SlaveOffsetReporter",
+      "sublabel": "8B maxOffset（变化才发）",
+      "fill": "#f0fdfa",
+      "stroke": "#14b8a6",
+      "flat": true
+    },
+    {
+      "id": "haServer",
+      "kind": "double_rect",
+      "x": 490,
+      "y": 258,
+      "width": 280,
+      "height": 60,
+      "label": "DefaultHAServer",
+      "sublabel": "单端口编排 · 接口仅 getConnectionList",
+      "fill": "#fff7ed",
+      "stroke": "#ea580c",
+      "flat": true
+    },
+    {
+      "id": "acceptService",
+      "kind": "rect",
+      "x": 810,
+      "y": 262,
+      "width": 190,
+      "height": 54,
+      "label": "AcceptService",
+      "sublabel": "OP_ACCEPT select(500ms)",
+      "fill": "#fff7ed",
+      "stroke": "#ea580c",
+      "flat": true
+    },
+    {
+      "id": "handshakeService",
+      "kind": "rect",
+      "x": 1030,
+      "y": 262,
+      "width": 200,
+      "height": 54,
+      "label": "HandshakeService",
+      "sublabel": "六态裁决 + 结果计数 · buildAck",
+      "fill": "#fff7ed",
+      "stroke": "#ea580c",
+      "flat": true
+    },
+    {
+      "id": "shardRegistry",
+      "kind": "rect",
+      "x": 1260,
+      "y": 262,
+      "width": 180,
+      "height": 54,
+      "label": "ShardRegistry",
+      "sublabel": "分片表（shardingNumber）",
+      "fill": "#fff7ed",
+      "stroke": "#ea580c",
+      "flat": true
+    },
+    {
+      "id": "connectionFactory",
+      "kind": "rect",
+      "x": 490,
+      "y": 352,
+      "width": 210,
+      "height": 56,
+      "label": "ConnectionFactory",
+      "sublabel": "core/connection",
+      "fill": "#fff7ed",
+      "stroke": "#ea580c",
+      "flat": true
+    },
+    {
+      "id": "connectionPool",
+      "kind": "rect",
+      "x": 730,
+      "y": 352,
+      "width": 170,
+      "height": 56,
+      "label": "ConnectionPool",
+      "sublabel": "core/connection",
+      "fill": "#fff7ed",
+      "stroke": "#ea580c",
+      "flat": true
+    },
+    {
+      "id": "haShard",
+      "kind": "rect",
+      "x": 930,
+      "y": 352,
+      "width": 220,
+      "height": 56,
+      "label": "HAShard",
+      "sublabel": "server/shard · 连接组 + ack 判定",
+      "fill": "#fff7ed",
+      "stroke": "#ea580c",
+      "flat": true
+    },
+    {
+      "id": "haConnection",
+      "kind": "rect",
+      "x": 1180,
+      "y": 352,
+      "width": 250,
+      "height": 56,
+      "label": "DefaultHAConnection",
+      "sublabel": "core/connection · 反向边唯一",
+      "fill": "#fff7ed",
+      "stroke": "#ea580c",
+      "flat": true
+    },
+    {
+      "id": "offsetReceiver",
+      "kind": "rect",
+      "x": 490,
+      "y": 472,
+      "width": 250,
+      "height": 62,
+      "label": "SlaveOffsetReceiver",
+      "sublabel": "读线程：握手（六态）+ report 解析",
+      "fill": "#fff7ed",
+      "stroke": "#ea580c",
+      "flat": true
+    },
+    {
+      "id": "transfer",
+      "kind": "rect",
+      "x": 770,
+      "y": 472,
+      "width": 250,
+      "height": 62,
+      "label": "CommitLogTransfer",
+      "sublabel": "写线程：select(mmap)→12B 帧头+body",
+      "fill": "#fff7ed",
+      "stroke": "#ea580c",
+      "flat": true
+    },
+    {
+      "id": "synchronizer",
+      "kind": "rect",
+      "x": 1050,
+      "y": 472,
+      "width": 240,
+      "height": 62,
+      "label": "CommitLogSynchronizer",
+      "sublabel": "写路径钩子 · EnqueueService.sync()",
+      "fill": "#fff7ed",
+      "stroke": "#ea580c",
+      "flat": true
+    },
+    {
+      "id": "replicaWaiter",
+      "kind": "rect",
+      "x": 1310,
+      "y": 472,
+      "width": 130,
+      "height": 62,
+      "label": "ReplicaWaiter",
+      "sublabel": "SYNC 等待项",
+      "fill": "#fff7ed",
+      "stroke": "#ea580c",
+      "flat": true
+    },
+    {
+      "id": "protocol",
+      "kind": "rect",
+      "x": 60,
+      "y": 658,
+      "width": 700,
+      "height": 54,
+      "label": "HAProtocol · Handshake · HandshakeAck · HandshakeResult · HandshakeStatus",
+      "sublabel": "握手 22B/ack 32B 带 magic · transfer 8+4 · report 裸 8B —— 被两侧直接调用",
+      "fill": "#faf5ff",
+      "stroke": "#7c3aed",
+      "flat": true
+    },
+    {
+      "id": "connectionState",
+      "kind": "rect",
+      "x": 790,
+      "y": 658,
+      "width": 170,
+      "height": 54,
+      "label": "ConnectionState",
+      "sublabel": "四态 · 两侧共用",
+      "fill": "#faf5ff",
+      "stroke": "#7c3aed",
+      "flat": true
+    },
+    {
+      "id": "flowMonitor",
+      "kind": "rect",
+      "x": 990,
+      "y": 658,
+      "width": 220,
+      "height": 54,
+      "label": "FlowMonitor",
+      "sublabel": "每连接/client 1 线程 · 秒窗限速",
+      "fill": "#faf5ff",
+      "stroke": "#7c3aed",
+      "flat": true
+    },
+    {
+      "id": "dead",
+      "kind": "rect",
+      "x": 60,
+      "y": 808,
+      "width": 1380,
+      "height": 44,
+      "label": "core/hook ×2 · core/monitor {StateMonitor · StateRequest · WakeupCoordinator} · client/synchronizer ×6 · server/autoswitch（空占位）",
+      "sublabel": "HAServer.getConnectionList 为 StateMonitor 预留 · enableReplicaPromotion / maxSlaveDelayTime 无消费者",
+      "fill": "#f9fafb",
+      "stroke": "#d1d5db",
+      "flat": true
+    },
+    {
+      "id": "base",
+      "kind": "rect",
+      "x": 60,
+      "y": 910,
+      "width": 1380,
+      "height": 50,
+      "label": "CommitLogStore(api) · StoreConfig · CommitConfig · OffsetCodec · Enqueue dto · InsertResult / SelectedMappedBuffer",
+      "sublabel": "wolf 框架：ServiceThread · NetworkUtil · IOUtil · ApplicationContext · Lifecycle",
+      "fill": "#f9fafb",
+      "stroke": "#9ca3af",
+      "flat": true
+    }
+  ],
+  "arrows": [
+    {
+      "id": "a1",
+      "source": "bootstrap",
+      "target": "clusterService",
+      "source_port": "left",
+      "target_port": "right",
+      "flow": "control"
+    },
+    {
+      "id": "a2",
+      "source": "bootstrap",
+      "target": "clientGroup",
+      "source_port": "bottom",
+      "target_port": "top",
+      "flow": "control",
+      "label": "slave 组"
+    },
+    {
+      "id": "a3",
+      "source": "bootstrap",
+      "target": "haServer",
+      "source_port": "bottom",
+      "target_port": "top",
+      "flow": "control",
+      "label": "master 组"
+    },
+    {
+      "id": "c1",
+      "source": "clientGroup",
+      "target": "haClient",
+      "source_port": "bottom",
+      "target_port": "top",
+      "flow": "control",
+      "label": "1 client/shard"
+    },
+    {
+      "id": "c2",
+      "source": "haClient",
+      "target": "receiver",
+      "source_port": "bottom",
+      "target_port": "top",
+      "flow": "control"
+    },
+    {
+      "id": "c3",
+      "source": "haClient",
+      "target": "reporter",
+      "source_port": "bottom",
+      "target_port": "top",
+      "flow": "control"
+    },
+    {
+      "id": "s1",
+      "source": "haServer",
+      "target": "acceptService",
+      "source_port": "right",
+      "target_port": "left",
+      "flow": "control"
+    },
+    {
+      "id": "s2",
+      "source": "acceptService",
+      "target": "connectionFactory",
+      "source_port": "bottom",
+      "target_port": "top",
+      "flow": "control",
+      "label": "AcceptHandler"
+    },
+    {
+      "id": "s3",
+      "source": "connectionFactory",
+      "target": "connectionPool",
+      "source_port": "right",
+      "target_port": "left",
+      "flow": "control"
+    },
+    {
+      "id": "s4",
+      "source": "haConnection",
+      "target": "offsetReceiver",
+      "source_port": "bottom",
+      "target_port": "top",
+      "flow": "control"
+    },
+    {
+      "id": "s5",
+      "source": "haConnection",
+      "target": "transfer",
+      "source_port": "bottom",
+      "target_port": "top",
+      "flow": "control"
+    },
+    {
+      "id": "s6",
+      "source": "transfer",
+      "target": "haShard",
+      "source_port": "top",
+      "target_port": "bottom",
+      "flow": "control",
+      "label": "codec"
+    },
+    {
+      "id": "s7",
+      "source": "haConnection",
+      "target": "haShard",
+      "source_port": "left",
+      "target_port": "right",
+      "flow": "control"
+    },
+    {
+      "id": "s8",
+      "source": "handshakeService",
+      "target": "shardRegistry",
+      "source_port": "right",
+      "target_port": "left",
+      "flow": "control"
+    },
+    {
+      "id": "s9",
+      "source": "synchronizer",
+      "target": "replicaWaiter",
+      "source_port": "right",
+      "target_port": "left",
+      "flow": "control"
+    }
+  ],
+  "legend_orientation": "horizontal",
+  "legend": [
+    {
+      "flow": "control",
+      "label": "依赖 / 创建方向"
+    }
+  ],
+  "footer": "WolfMQ store · 伴 docs/project/ha-commitlog-review.md · 基线 2026-12-29 工作区（feature/ha_20261226 未提交重组态）",
+  "footer_x": 48,
+  "footer_y": 990
+}

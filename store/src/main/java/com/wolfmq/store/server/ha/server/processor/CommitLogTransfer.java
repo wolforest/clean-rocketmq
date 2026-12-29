@@ -1,126 +1,140 @@
 package com.wolfmq.store.server.ha.server.processor;
 
-import cn.coderule.common.arch.component.Lifecycle;
 import cn.coderule.common.concurrent.thread.ServiceThread;
-import cn.coderule.common.concurrent.thread.WakeupCoordinator;
-import cn.coderule.common.util.concurrent.ThreadUtil;
+import cn.coderule.common.util.io.IOUtil;
 import com.wolfmq.common.config.server.StoreConfig;
-import com.wolfmq.common.config.store.CommitConfig;
 import com.wolfmq.common.foundation.mmap.SelectedMappedBuffer;
 import com.wolfmq.common.server.store.api.CommitLogStore;
-import com.wolfmq.store.server.ha.core.ConnectionState;
-import com.wolfmq.store.server.ha.core.DefaultHAConnection;
-import com.wolfmq.store.server.ha.core.HAConnection;
-import com.wolfmq.store.server.ha.core.monitor.FlowMonitor;
-import com.wolfmq.store.server.ha.server.ConnectionContext;
+import com.wolfmq.store.domain.offset.commitlog.OffsetCodec;
+import com.wolfmq.store.server.ha.core.connection.DefaultHAConnection;
+import com.wolfmq.store.server.ha.protocol.HAProtocol;
+import com.wolfmq.store.server.ha.server.shard.HAShard;
 import java.io.IOException;
 import java.nio.ByteBuffer;
 import java.nio.channels.SelectionKey;
 import java.nio.channels.Selector;
-import java.nio.channels.SocketChannel;
-import lombok.Getter;
 import lombok.extern.slf4j.Slf4j;
 
+/**
+ * master-side thread pushing one shard's commitLog to one slave.
+ * Ported from RocketMQ WriteSocketService:
+ * - the start offset comes from the handshake
+ * - all offsets are encoded offsets, the file layout is left to CommitLogStore
+ * - when caught up it waits for the write path to wake it up instead of polling
+ * - an idle master sends a heartbeat every haHeartbeatInterval, so that the slave can tell
+ *   it from a master that went silent
+ */
 @Slf4j
-public class CommitLogTransfer extends ServiceThread implements Lifecycle {
-    private final StoreConfig storeConfig;
-    private final HAConnection connection;
-    private final CommitLogStore commitLogStore;
-    private final FlowMonitor flowMonitor;
-    private final WakeupCoordinator wakeupCoordinator;
+public class CommitLogTransfer extends ServiceThread {
 
-    private final int shardId = 0;
+    /**
+     * how long to wait for new data when caught up, unless wakeup() is called by the write path
+     */
+    private static final long IDLE_WAIT_MS = 100;
+
+    private final DefaultHAConnection connection;
+    private final StoreConfig storeConfig;
+    private final CommitLogStore commitLogStore;
+    private final OffsetCodec codec;
+    private final int shardId;
 
     private final Selector selector;
-    private final SocketChannel socketChannel;
-    /**
-     * header buffer
-     * <pre>
-     * ┌───────────────────────────────────────────────┬───────────────────────┐
-     * │                  CommitOffset                 │         bodySize      │
-     * │                    (8bytes)                   │         (4bytes)      │
-     * ├───────────────────────────────────────────────┴───────────────────────┤
-     * │                                                                       │
-     * │                           Transfer Header                             │
-     * </pre>
-     */
-    private final ByteBuffer headerBuffer;
+    private final ByteBuffer headerBuffer = ByteBuffer.allocate(HAProtocol.TRANSFER_HEADER_SIZE);
     private SelectedMappedBuffer selectedBuffer;
 
     private boolean transferDone = true;
-    @Getter
+    /**
+     * encoded offset the next frame starts from
+     */
     private long nextTransferOffset;
-    private long lastWriteTime;
-    private long lastReportTime;
+    private long lastWriteTime = System.currentTimeMillis();
+    private long lastFlowControlReportTime = System.currentTimeMillis();
 
-    public CommitLogTransfer(HAConnection connection) throws IOException {
+    public CommitLogTransfer(DefaultHAConnection connection, HAShard shard, long startOffset) throws IOException {
         this.connection = connection;
-        ConnectionContext context = connection.getContext();
-        this.storeConfig = context.getStoreConfig();
-        this.commitLogStore = context.getCommitLogStore();
-        this.flowMonitor = context.getFlowMonitor();
-        this.wakeupCoordinator = context.getWakeupCoordinator();
+        this.shardId = shard.getShardId();
+        this.codec = shard.getCodec();
+        this.storeConfig = connection.getServer().getStoreConfig();
+        this.commitLogStore = connection.getServer().getCommitLogStore();
 
-        this.socketChannel = connection.getSocketChannel();
-        this.selector = connection.openSelector();
-        connection.registerSelector(selector, SelectionKey.OP_WRITE);
+        this.selector = Selector.open();
+        connection.getSocketChannel().register(selector, SelectionKey.OP_WRITE);
         this.setDaemon(true);
 
-        long now = System.currentTimeMillis();
-        this.nextTransferOffset = -1;
-        this.headerBuffer = ByteBuffer.allocate(DefaultHAConnection.TRANSFER_HEADER_SIZE);
-        this.lastWriteTime = now;
-        this.lastReportTime = now;
+        this.nextTransferOffset = startOffset;
     }
 
     @Override
     public String getServiceName() {
-        return CommitLogTransfer.class.getSimpleName();
+        return "HACommitLogTransfer-" + shardId + "-" + connection.getClientAddress();
     }
 
     @Override
     public void run() {
-        log.info("{} service started", this.getServiceName());
+        log.info("{} started, transfer from {}", getServiceName(), nextTransferOffset);
 
-        while (!this.isStopped()) {
-            try {
-                this.selector.select(1_000);
-                if (-1 == connection.getSlaveOffset()) {
-                    ThreadUtil.sleep(10);
-                    continue;
-                }
+        try {
+            while (!isStopped() && !connection.isClosed()) {
+                selector.select(1000);
 
-                initOffset();
                 if (!transferUnfinishedData()) {
                     continue;
                 }
-
                 transfer();
-            } catch (Exception e) {
-                log.error("{} service has exception. ", this.getServiceName(), e);
-                break;
             }
+        } catch (Exception e) {
+            log.error("{} error", getServiceName(), e);
+        } finally {
+            // the connection doesn't outlive the thread that writes it
+            if (null != selectedBuffer) {
+                selectedBuffer.release();
+                selectedBuffer = null;
+            }
+            IOUtil.closeQuietly(selector);
+            connection.close();
+            log.info("{} ended at {}", getServiceName(), nextTransferOffset);
         }
-
-        releaseResource();
-        log.info("{} service end", this.getServiceName());
     }
 
     private void transfer() throws Exception {
-        SelectedMappedBuffer result = commitLogStore.select(this.nextTransferOffset);
-        if (result == null) {
-            wakeupCoordinator.awaitAll(100);
+        long maxOffset = commitLogStore.getMaxOffset(shardId);
+        if (nextTransferOffset >= maxOffset) {
+            // caught up
+            await(IDLE_WAIT_MS);
             return;
         }
-        int size = calculateSize(result);
 
-        long tmpOffset = this.nextTransferOffset;
-        this.nextTransferOffset += size;
+        long minOffset = commitLogStore.getMinOffset(shardId);
+        if (nextTransferOffset < minOffset) {
+            // the data the slave still needs was deleted on the master: fail fast instead of hanging
+            log.error("slave {} of shard {} is behind the earliest offset the master holds: next={}, min={}",
+                connection.getClientAddress(), shardId, nextTransferOffset, minOffset);
+            connection.close();
+            return;
+        }
+
+        SelectedMappedBuffer result = commitLogStore.select(nextTransferOffset);
+        if (null == result) {
+            await(IDLE_WAIT_MS);
+            return;
+        }
+
+        int size = calculateSize(result);
+        if (size <= 0) {
+            // flow control budget is used up for this second
+            result.release();
+            await(10);
+            return;
+        }
+
+        long physicalStart = result.getStartOffset();
+        long headerOffset = codec.encode(physicalStart);
+        this.nextTransferOffset = codec.encode(physicalStart + size);
         result.getByteBuffer().limit(size);
         this.selectedBuffer = result;
 
-        writeHeaderBuffer(tmpOffset, size);
-        this.transferDone = this.transferData();
+        writeHeaderBuffer(headerOffset, size);
+        this.transferDone = transferData();
     }
 
     private int calculateSize(SelectedMappedBuffer result) {
@@ -129,79 +143,51 @@ public class CommitLogTransfer extends ServiceThread implements Lifecycle {
             size = storeConfig.getMaxHaTransferSize();
         }
 
-        int availableSize = flowMonitor.getAvailableTransferByte();
+        int availableSize = connection.getFlowMonitor().getAvailableTransferByte();
         if (size <= availableSize) {
             return size;
         }
 
-        size = availableSize;
         reportFlowControl();
-
-        return size;
+        return availableSize;
     }
 
     private void reportFlowControl() {
         long now = System.currentTimeMillis();
-        if (now - lastReportTime <= 1_000) {
+        if (now - lastFlowControlReportTime <= 1_000) {
             return;
         }
+        lastFlowControlReportTime = now;
 
-        log.warn("Trigger HA flow control, max transfer speed {}KB/s, current speed: {}KB/s",
-            String.format("%.2f", flowMonitor.getMaxTransferBytePerSecond() / 1024.0),
-            String.format("%.2f", flowMonitor.getTransferredBytePerSecond() / 1024.0));
-        lastReportTime  = now;
+        log.warn("HA flow control, shard={}: max {}KB/s, current {}KB/s", shardId,
+            connection.getFlowMonitor().getMaxTransferBytePerSecond() / 1024,
+            connection.getFlowMonitor().getTransferredBytePerSecond() / 1024);
     }
 
-    private void initOffset() {
-        if (-1 == this.nextTransferOffset) {
-            return;
-        }
-
-        long slaveOffset = connection.getSlaveOffset();
-        if (0 != slaveOffset) {
-            this.nextTransferOffset = slaveOffset;
-        } else {
-            this.nextTransferOffset = getMasterOffset();
-        }
-
-        log.info("{} init offset: nextTransferOffset={}, slaveOffset={}",
-            this.getServiceName(), this.nextTransferOffset, slaveOffset);
-    }
-
-    private long getMasterOffset() {
-        CommitConfig commitConfig = storeConfig.getCommit();
-        long masterOffset = commitLogStore.getMaxOffset(shardId);
-        long fileSize = commitConfig.getFileSize();
-
-        masterOffset = masterOffset - (masterOffset % fileSize);
-        if (masterOffset < 0) {
-            masterOffset = 0;
-        }
-
-        return masterOffset;
-    }
-
+    /**
+     * finish a half-written frame, or send a heartbeat when idle.
+     *
+     * @return false if the frame is still not completely written
+     */
     private boolean transferUnfinishedData() throws Exception {
         if (!this.transferDone) {
             this.transferDone = transferData();
             return this.transferDone;
         }
 
-        long interval = System.currentTimeMillis() - this.lastWriteTime;
-        long heartbeatInterval = storeConfig.getHaHeartbeatInterval();
-        if (interval <= heartbeatInterval) {
+        long interval = System.currentTimeMillis() - lastWriteTime;
+        if (interval <= storeConfig.getHaHeartbeatInterval()) {
             return true;
         }
 
         writeHeaderBuffer(this.nextTransferOffset, 0);
-
         this.transferDone = transferData();
-        return transferDone;
+        return this.transferDone;
     }
 
     private void writeHeaderBuffer(long offset, int size) {
         this.headerBuffer.position(0);
-        this.headerBuffer.limit(DefaultHAConnection.TRANSFER_HEADER_SIZE);
+        this.headerBuffer.limit(HAProtocol.TRANSFER_HEADER_SIZE);
         this.headerBuffer.putLong(offset);
         this.headerBuffer.putInt(size);
         this.headerBuffer.flip();
@@ -216,10 +202,10 @@ public class CommitLogTransfer extends ServiceThread implements Lifecycle {
 
         writeBody();
 
-        boolean result = !headerBuffer.hasRemaining()
-            && !selectedBuffer.getByteBuffer().hasRemaining();
+        boolean result = !this.headerBuffer.hasRemaining()
+            && !this.selectedBuffer.getByteBuffer().hasRemaining();
 
-        if (!selectedBuffer.getByteBuffer().hasRemaining()) {
+        if (!this.selectedBuffer.getByteBuffer().hasRemaining()) {
             this.selectedBuffer.release();
             this.selectedBuffer = null;
         }
@@ -229,14 +215,13 @@ public class CommitLogTransfer extends ServiceThread implements Lifecycle {
 
     private void writeHeader() throws Exception {
         int writeSizeZeroTimes = 0;
-        // Write Header
         while (this.headerBuffer.hasRemaining()) {
-            int writeSize = this.socketChannel.write(this.headerBuffer);
+            int writeSize = this.socketChannelWrite(this.headerBuffer);
             if (writeSize > 0) {
-                flowMonitor.addTransferredByte(writeSize);
+                connection.getFlowMonitor().addTransferredByte(writeSize);
                 writeSizeZeroTimes = 0;
                 this.lastWriteTime = System.currentTimeMillis();
-            } else if (writeSize == 0) {
+            } else if (0 == writeSize) {
                 if (++writeSizeZeroTimes >= 3) {
                     break;
                 }
@@ -253,11 +238,12 @@ public class CommitLogTransfer extends ServiceThread implements Lifecycle {
         }
 
         while (this.selectedBuffer.getByteBuffer().hasRemaining()) {
-            int writeSize = this.socketChannel.write(this.selectedBuffer.getByteBuffer());
+            int writeSize = this.socketChannelWrite(this.selectedBuffer.getByteBuffer());
             if (writeSize > 0) {
+                connection.getFlowMonitor().addTransferredByte(writeSize);
                 writeSizeZeroTimes = 0;
                 this.lastWriteTime = System.currentTimeMillis();
-            } else if (writeSize == 0) {
+            } else if (0 == writeSize) {
                 if (++writeSizeZeroTimes >= 3) {
                     break;
                 }
@@ -267,37 +253,7 @@ public class CommitLogTransfer extends ServiceThread implements Lifecycle {
         }
     }
 
-    private void releaseResource() {
-        ConnectionContext context = connection.getContext();
-        context.getWakeupCoordinator().removeCurrentThread();
-        if (null != this.selectedBuffer) {
-            selectedBuffer.release();
-        }
-
-        connection.setConnectionState(ConnectionState.SHUTDOWN);
-        this.stop();
-        context.getCommitLogTransfer().stop();
-        context.getConnectionPool().removeConnection(connection);
-
-        cancelSelectionKey();
-        closeChannel();
+    private int socketChannelWrite(ByteBuffer buffer) throws IOException {
+        return connection.getSocketChannel().write(buffer);
     }
-
-    private void closeChannel() {
-        try {
-            this.selector.close();
-            this.socketChannel.close();
-        } catch (Exception e) {
-            log.error("{} release resources error", this.getServiceName(), e);
-        }
-    }
-
-    private void cancelSelectionKey() {
-        SelectionKey key = connection.keyFor(selector);
-        if (key == null) {
-            return;
-        }
-        key.cancel();
-    }
-
 }
