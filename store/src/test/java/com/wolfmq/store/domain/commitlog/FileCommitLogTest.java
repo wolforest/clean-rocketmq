@@ -398,10 +398,26 @@ class FileCommitLogTest {
         CommitLog commitLog = createCommitLog(dir, storeConfig);
 
         byte[] rawData = "test".getBytes();
-        // no mapped file exists at this offset
-        InsertResult result = commitLog.insert(MMAP_FILE_SIZE * 10L, rawData, 0, rawData.length);
+        // the commitLog is empty and the offset is not the start of a file: nothing to append to
+        InsertResult result = commitLog.insert(5L, rawData, 0, rawData.length);
         assertNotNull(result);
         assertFalse(result.isSuccess());
+
+        commitLog.destroy();
+    }
+
+    @Test
+    void testRawInsert_CreatesTheFirstFileOfAnEmptyCommitLog(@TempDir Path tmpDir) {
+        String dir = tmpDir.toString();
+        StoreConfig storeConfig = ConfigMock.createStoreConfig(dir);
+        CommitLog commitLog = createCommitLog(dir, storeConfig);
+
+        // a fresh slave has no file at all: its first frame creates one at an aligned offset
+        byte[] rawData = "test".getBytes();
+        InsertResult result = commitLog.insert(MMAP_FILE_SIZE * 10L, rawData, 0, rawData.length);
+        assertNotNull(result);
+        assertTrue(result.isSuccess());
+        assertEquals(MMAP_FILE_SIZE * 10L, commitLog.getMaxOffset() - rawData.length);
 
         commitLog.destroy();
     }
@@ -538,9 +554,9 @@ class FileCommitLogTest {
         byte[] truncated = new byte[encoded.remaining() - 10];
         encoded.get(truncated);
 
-        // the raw insert never creates a mapped file
+        // the record is put at offset 0, the start of the first mapped file
         commitLog.getMappedFileQueue().getOrCreateMappedFileForSize(100);
-        commitLog.insert(0, truncated, 0, truncated.length);
+        assertTrue(commitLog.insert(0, truncated, 0, truncated.length).isSuccess());
 
         SelectedMappedBuffer buffer = commitLog.selectBuffer(0);
         assertNotNull(buffer);

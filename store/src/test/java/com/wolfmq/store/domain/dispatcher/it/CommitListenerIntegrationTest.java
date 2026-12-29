@@ -248,7 +248,8 @@ class CommitListenerIntegrationTest extends BaseCommitListenerIntegrationTest {
         byte[] data = encode(MessageMock.createMessage());
         int count = MMAP_FILE_SIZE / data.length - 10;
         for (int i = 0; i < count; i++) {
-            commitLogStore.insert(0, data, 0, data.length);
+            // the raw insert puts the record AT the offset: the backlog is written back to back
+            commitLogStore.insert(commitLog.getMaxOffset(), data, 0, data.length);
         }
         assertEquals(1, ((FileCommitLog) commitLog).getMappedFileQueue().size());
 

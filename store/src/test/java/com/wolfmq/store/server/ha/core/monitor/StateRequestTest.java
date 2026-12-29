@@ -1,9 +1,7 @@
 package com.wolfmq.store.server.ha.core.monitor;
 
-import com.wolfmq.store.server.ha.core.ConnectionState;
+import com.wolfmq.store.server.ha.core.connection.ConnectionState;
 import org.junit.jupiter.api.Test;
-
-import java.util.concurrent.CompletableFuture;
 
 import static org.junit.jupiter.api.Assertions.*;
 

@@ -2,8 +2,8 @@ package com.wolfmq.store.server.ha.core.monitor;
 
 import com.wolfmq.common.config.server.StoreConfig;
 import com.wolfmq.store.server.ha.client.HAClient;
-import com.wolfmq.store.server.ha.core.ConnectionState;
-import com.wolfmq.store.server.ha.core.HAConnection;
+import com.wolfmq.store.server.ha.core.connection.ConnectionState;
+import com.wolfmq.store.server.ha.core.connection.HAConnection;
 import com.wolfmq.store.server.ha.server.HAServer;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;

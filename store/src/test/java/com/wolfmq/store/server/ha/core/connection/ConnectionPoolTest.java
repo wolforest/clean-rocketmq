@@ -1,6 +1,5 @@
-package com.wolfmq.store.server.ha.server;
+package com.wolfmq.store.server.ha.core.connection;
 
-import com.wolfmq.store.server.ha.core.HAConnection;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.mockito.Mock;
@@ -56,11 +55,13 @@ class ConnectionPoolTest {
     }
 
     @Test
-    void testRemoveNonExistentConnection() {
+    void removeNonExistentConnection_ChangesNothing() {
         connectionPool.addConnection(mockConnection1);
+        // a connection that isn't pooled (closed twice, or never added) changes nothing
         connectionPool.removeConnection(mockConnection2);
 
-        assertEquals(0, connectionPool.getConnectionCount());
+        assertEquals(1, connectionPool.getConnectionCount());
+        assertEquals(java.util.List.of(mockConnection1), connectionPool.getConnectionList());
     }
 
     @Test

@@ -1,5 +1,6 @@
 package com.wolfmq.store.server.ha.core;
 
+import com.wolfmq.store.server.ha.core.connection.ConnectionState;
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.*;

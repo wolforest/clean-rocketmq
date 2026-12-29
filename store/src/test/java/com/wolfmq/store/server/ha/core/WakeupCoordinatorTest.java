@@ -1,5 +1,6 @@
 package com.wolfmq.store.server.ha.core;
 
+import com.wolfmq.store.server.ha.core.monitor.WakeupCoordinator;
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.*;
