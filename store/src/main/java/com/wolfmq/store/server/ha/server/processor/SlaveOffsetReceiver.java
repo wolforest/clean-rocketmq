@@ -10,7 +10,6 @@ import com.wolfmq.store.server.ha.protocol.Handshake;
 import com.wolfmq.store.server.ha.protocol.HandshakeAck;
 import com.wolfmq.store.server.ha.protocol.HandshakeResult;
 import com.wolfmq.store.server.ha.protocol.HandshakeStatus;
-import com.wolfmq.store.server.ha.server.DefaultHAServer;
 import com.wolfmq.store.server.ha.server.service.HandshakeService;
 import com.wolfmq.store.server.ha.server.shard.ShardRegistry;
 import java.io.IOException;
@@ -53,12 +52,10 @@ public class SlaveOffsetReceiver extends ServiceThread {
 
     public SlaveOffsetReceiver(DefaultHAConnection connection) {
         this.connection = connection;
-        // the server is only unpacked here, it is not kept: the receiver works with the
-        // services the handshake and the shard table actually are
-        DefaultHAServer server = connection.getServer();
-        this.handshakeService = server.getHandshakeService();
-        this.shardRegistry = server.getShardRegistry();
-        this.storeConfig = server.getStoreConfig();
+        // the collaborators come off the connection: it is the one who was assembled with them
+        this.handshakeService = connection.getHandshakeService();
+        this.shardRegistry = connection.getShardRegistry();
+        this.storeConfig = connection.getStoreConfig();
         this.setDaemon(true);
     }
 

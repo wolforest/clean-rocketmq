@@ -66,8 +66,8 @@ class HAMultiShardReplicationTest {
             for (int shardId = 0; shardId < SHARDS; shardId++) {
                 assertEquals(1, cluster.getShardRegistry().getShard(shardId).getConnectionCount());
             }
-            assertEquals(SHARDS, cluster.getServer().getHandshakeService().getCount(HandshakeStatus.OK));
-            assertEquals(0, HAServerHandshakeTest.rejectedHandshakes(cluster.getServer()));
+            assertEquals(SHARDS, cluster.getHandshakeService().getCount(HandshakeStatus.OK));
+            assertEquals(0, HAServerHandshakeTest.rejectedHandshakes(cluster.getHandshakeService()));
 
             cluster.stopAndFlush();
             StorageNode.assertAllShardsIdentical(cluster.getMaster(), cluster.getSlave());

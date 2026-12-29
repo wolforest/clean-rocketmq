@@ -8,6 +8,7 @@ import com.wolfmq.common.server.store.api.CommitLogStore;
 import com.wolfmq.store.server.bootstrap.StoreRegister;
 import com.wolfmq.store.server.ha.client.HAClientGroup;
 import com.wolfmq.store.server.ha.core.ClusterService;
+import com.wolfmq.store.server.ha.core.connection.ConnectionFactory;
 import com.wolfmq.store.server.ha.server.DefaultHAServer;
 import com.wolfmq.store.server.ha.server.HAServer;
 import com.wolfmq.store.server.ha.core.connection.ConnectionPool;
@@ -102,16 +103,35 @@ public class HABootstrap implements Lifecycle {
         CommitLogStore logStore = context.getBean(CommitLogStore.class, ContextNamespace.API);
 
         if (storeConfig.isMaster()) {
-            this.shardRegistry = new ShardRegistry(storeConfig.getCommit());
-            HandshakeService handshakeService = new HandshakeService(shardRegistry, logStore);
-            this.haServer = new DefaultHAServer(storeConfig, logStore, shardRegistry, handshakeService,
-                new ConnectionPool());
-            context.register(haServer, HAServer.class);
+            initServer(storeConfig, logStore);
         } else {
-            this.haClientGroup = new HAClientGroup(storeConfig, logStore);
-            context.register(haClientGroup);
+            initClient(storeConfig, logStore);
         }
+    }
 
+    /**
+     * the master's assembly, each piece built from the previous ones: shard table,
+     * handshake verdict, pool, factory, server — registered as {@link HAServer}.
+     */
+    private void initServer(StoreConfig storeConfig, CommitLogStore logStore) {
+        this.shardRegistry = new ShardRegistry(storeConfig.getCommit());
+        HandshakeService handshakeService = new HandshakeService(shardRegistry, logStore);
+
+        ConnectionPool connectionPool = new ConnectionPool();
+        ConnectionFactory connectionFactory = new ConnectionFactory(
+            storeConfig, connectionPool, handshakeService, shardRegistry, logStore
+        );
+
+        this.haServer = new DefaultHAServer(storeConfig, connectionPool, connectionFactory);
+        context.register(haServer, HAServer.class);
+    }
+
+    /**
+     * the slave's assembly: one client per shard of its own store, registered bare.
+     */
+    private void initClient(StoreConfig storeConfig, CommitLogStore logStore) {
+        this.haClientGroup = new HAClientGroup(storeConfig, logStore);
+        context.register(haClientGroup);
     }
 
     private Exception shutdown(String name, Lifecycle component, Exception failure) {

@@ -22,6 +22,17 @@ public class ConnectionPool {
         connectionList.remove(connection);
     }
 
+    /**
+     * close every live connection. Safe against concurrent add/remove — the list is a
+     * CopyOnWriteArrayList, so the loop runs over a snapshot — and against double-closing:
+     * each connection's close is a CAS, the second call is a no-op.
+     */
+    public void closeAllConnections() {
+        for (HAConnection connection : connectionList) {
+            connection.close();
+        }
+    }
+
     public int getConnectionCount() {
         return connectionList.size();
     }

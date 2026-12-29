@@ -7,6 +7,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.wolfmq.common.config.server.StoreConfig;
 import com.wolfmq.store.server.ha.protocol.HandshakeStatus;
+import com.wolfmq.store.server.ha.server.service.HandshakeService;
 import com.wolfmq.store.server.ha.support.Await;
 import com.wolfmq.store.server.ha.support.HaCluster;
 import java.net.InetSocketAddress;
@@ -128,9 +129,10 @@ class DefaultHAServerTest {
         StoreConfig storeConfig = new StoreConfig();
         storeConfig.setHaPort(0);
         DefaultHAServer server = HaCluster.newServer(storeConfig, null);
+        HandshakeService handshakeService = new HandshakeService(HaCluster.newRegistry(storeConfig), null);
 
         for (HandshakeStatus status : HandshakeStatus.values()) {
-            assertEquals(0, server.getHandshakeService().getCount(status));
+            assertEquals(0, handshakeService.getCount(status));
         }
         assertEquals(0, server.getAcceptedCount());
     }

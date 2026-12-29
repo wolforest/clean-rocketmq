@@ -3,11 +3,13 @@ package com.wolfmq.store.server.ha.core.connection;
 import cn.coderule.common.concurrent.thread.ServiceThread;
 import cn.coderule.common.util.io.IOUtil;
 import com.wolfmq.common.config.server.StoreConfig;
+import com.wolfmq.common.server.store.api.CommitLogStore;
 import com.wolfmq.store.server.ha.core.monitor.FlowMonitor;
-import com.wolfmq.store.server.ha.server.DefaultHAServer;
 import com.wolfmq.store.server.ha.server.shard.HAShard;
 import com.wolfmq.store.server.ha.server.processor.CommitLogTransfer;
 import com.wolfmq.store.server.ha.server.processor.SlaveOffsetReceiver;
+import com.wolfmq.store.server.ha.server.service.HandshakeService;
+import com.wolfmq.store.server.ha.server.shard.ShardRegistry;
 import java.io.IOException;
 import java.net.SocketAddress;
 import java.nio.channels.SocketChannel;
@@ -23,8 +25,6 @@ import lombok.extern.slf4j.Slf4j;
 public class DefaultHAConnection implements HAConnection {
 
     @Getter
-    private final DefaultHAServer server;
-    @Getter
     private final SocketChannel socketChannel;
     @Getter
     private final String clientAddress;
@@ -37,7 +37,19 @@ public class DefaultHAConnection implements HAConnection {
     @Getter
     private volatile long slaveAckOffset = -1;
 
+    /**
+     * the collaborators the two worker threads (the handshake reader and the transfer
+     * writer) work with, assembled by HABootstrap over DefaultHAServer; the connection
+     * is the one place that hands them out
+     */
+    @Getter
     private final StoreConfig storeConfig;
+    @Getter
+    private final HandshakeService handshakeService;
+    @Getter
+    private final ShardRegistry shardRegistry;
+    @Getter
+    private final CommitLogStore commitLogStore;
     @Getter
     private final FlowMonitor flowMonitor;
     private final AtomicBoolean closed = new AtomicBoolean(false);
@@ -46,11 +58,20 @@ public class DefaultHAConnection implements HAConnection {
     private volatile CommitLogTransfer transfer;
     private volatile SlaveOffsetReceiver receiver;
 
-    public DefaultHAConnection(DefaultHAServer server, SocketChannel socketChannel, StoreConfig storeConfig) {
-        this.server = server;
-        this.connectionPool = server.getConnectionPool();
+    public DefaultHAConnection(
+        SocketChannel socketChannel,
+        StoreConfig storeConfig,
+        ConnectionPool connectionPool,
+        HandshakeService handshakeService,
+        ShardRegistry shardRegistry,
+        CommitLogStore commitLogStore
+    ) {
         this.socketChannel = socketChannel;
         this.storeConfig = storeConfig;
+        this.connectionPool = connectionPool;
+        this.handshakeService = handshakeService;
+        this.shardRegistry = shardRegistry;
+        this.commitLogStore = commitLogStore;
         this.clientAddress = describe(socketChannel);
         this.flowMonitor = new FlowMonitor(storeConfig);
 

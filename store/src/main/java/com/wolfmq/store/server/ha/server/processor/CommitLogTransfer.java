@@ -54,8 +54,8 @@ public class CommitLogTransfer extends ServiceThread {
         this.connection = connection;
         this.shardId = shard.getShardId();
         this.codec = shard.getCodec();
-        this.storeConfig = connection.getServer().getStoreConfig();
-        this.commitLogStore = connection.getServer().getCommitLogStore();
+        this.storeConfig = connection.getStoreConfig();
+        this.commitLogStore = connection.getCommitLogStore();
 
         this.selector = Selector.open();
         connection.getSocketChannel().register(selector, SelectionKey.OP_WRITE);

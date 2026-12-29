@@ -3,6 +3,7 @@ package com.wolfmq.store.server.ha.support;
 import com.wolfmq.common.config.server.StoreConfig;
 import com.wolfmq.common.server.store.api.CommitLogStore;
 import com.wolfmq.store.server.ha.client.HAClientGroup;
+import com.wolfmq.store.server.ha.core.connection.ConnectionFactory;
 import com.wolfmq.store.server.ha.server.DefaultHAServer;
 import com.wolfmq.store.server.ha.core.connection.ConnectionPool;
 import com.wolfmq.store.server.ha.server.service.HandshakeService;
@@ -23,6 +24,12 @@ public final class HaCluster implements AutoCloseable {
     private final DefaultHAServer server;
     @Getter
     private final ShardRegistry shardRegistry;
+    /**
+     * the handshake verdict and its outcome counting: the server doesn't hold it anymore,
+     * the cluster is the tests' observation point
+     */
+    @Getter
+    private final HandshakeService handshakeService;
     @Getter
     private final HAClientGroup clients;
 
@@ -44,8 +51,19 @@ public final class HaCluster implements AutoCloseable {
      */
     public static DefaultHAServer newServer(StoreConfig storeConfig, CommitLogStore logStore,
                                             ShardRegistry shardRegistry) {
-        return new DefaultHAServer(storeConfig, logStore, shardRegistry,
-            new HandshakeService(shardRegistry, logStore), new ConnectionPool());
+        return newServer(storeConfig, logStore, shardRegistry, new HandshakeService(shardRegistry, logStore));
+    }
+
+    /**
+     * the assembly with the handshake service handed in, so that a test that checks the
+     * handshake outcomes keeps the reference the server no longer holds
+     */
+    public static DefaultHAServer newServer(StoreConfig storeConfig, CommitLogStore logStore,
+                                            ShardRegistry shardRegistry, HandshakeService handshakeService) {
+        ConnectionPool connectionPool = new ConnectionPool();
+        ConnectionFactory connectionFactory = new ConnectionFactory(
+            storeConfig, connectionPool, handshakeService, shardRegistry, logStore);
+        return new DefaultHAServer(storeConfig, connectionPool, connectionFactory);
     }
 
     public static ShardRegistry newRegistry(StoreConfig storeConfig) {
@@ -53,11 +71,12 @@ public final class HaCluster implements AutoCloseable {
     }
 
     private HaCluster(StorageNode master, StorageNode slave, DefaultHAServer server,
-                      ShardRegistry shardRegistry, HAClientGroup clients) {
+                      ShardRegistry shardRegistry, HandshakeService handshakeService, HAClientGroup clients) {
         this.master = master;
         this.slave = slave;
         this.server = server;
         this.shardRegistry = shardRegistry;
+        this.handshakeService = handshakeService;
         this.clients = clients;
     }
 
@@ -80,7 +99,8 @@ public final class HaCluster implements AutoCloseable {
             master.getStoreConfig().setHaPort(0);
             master.getStoreConfig().setEnableHA(true);
             ShardRegistry shardRegistry = newRegistry(master.getStoreConfig());
-            server = newServer(master.getStoreConfig(), master.getCommitLogStore(), shardRegistry);
+            HandshakeService handshakeService = new HandshakeService(shardRegistry, master.getCommitLogStore());
+            server = newServer(master.getStoreConfig(), master.getCommitLogStore(), shardRegistry, handshakeService);
             server.start();
 
             slave = StorageNode.create(tmpDir, name + "-slave", shardCount, maxShardingNumber);
@@ -89,7 +109,7 @@ public final class HaCluster implements AutoCloseable {
             slave.getStoreConfig().setHaAddress("127.0.0.1:" + server.getPort());
             clients = new HAClientGroup(slave.getStoreConfig(), slave.getCommitLogStore());
 
-            HaCluster cluster = new HaCluster(master, slave, server, shardRegistry, clients);
+            HaCluster cluster = new HaCluster(master, slave, server, shardRegistry, handshakeService, clients);
             if (startSlave) {
                 cluster.startSlave();
             }
