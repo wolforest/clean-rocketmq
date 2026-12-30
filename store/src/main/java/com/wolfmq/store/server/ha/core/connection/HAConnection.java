@@ -4,9 +4,15 @@ import java.nio.channels.SocketChannel;
 
 /**
  * master side of one master/slave connection: one slave's link for one commitLog shard.
- * The shard is learned from the slave's handshake, the connection is bound to it after start().
+ * The shard is learned from the slave's handshake, the connection is created already
+ * bound to it.
+ *
+ * <p>two audiences: the shard table and the server read the state (offset, health,
+ * lifecycle); the connection's own worker threads — the report reader and the transfer
+ * writer — talk to the socket and write the ack back.
  */
 public interface HAConnection {
+    /** the socket both workers talk to */
     SocketChannel getSocketChannel();
 
     String getClientAddress();
@@ -14,29 +20,25 @@ public interface HAConnection {
     ConnectionState getConnectionState();
 
     /**
-     * the commitLog shard the connection serves, -1 until the handshake is done
+     * the commitLog shard the connection serves
      */
     int getShardId();
 
     /**
-     * @return encoded max offset of the shard the slave acknowledged, -1 until the handshake is done
+     * @return encoded max offset of the shard the slave acknowledged
      */
     long getSlaveAckOffset();
 
     /**
-     * whether the slave is not too far behind the master (StoreConfig.maxSlaveGap)
+     * the slave reported its max offset of the shard
      */
-    boolean isSlaveHealthy(long masterOffset);
+    void onSlaveAck(long encodedOffset);
+
+    /** whether close() already ran: the workers stop on it */
+    boolean isClosed();
 
     /**
-     * the shard got new data: don't let the transfer thread wait for its next poll
-     */
-    void wakeupTransfer();
-
-    void start() throws Exception;
-
-    /**
-     * idempotent, may be called from any thread
+     * idempotent, may be called from any thread — the workers call it when they end
      */
     void close();
 }

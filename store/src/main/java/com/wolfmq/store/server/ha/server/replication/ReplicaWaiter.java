@@ -1,4 +1,4 @@
-package com.wolfmq.store.server.ha.server.processor;
+package com.wolfmq.store.server.ha.server.replication;
 
 import com.wolfmq.common.domain.messagequeue.dto.EnqueueResult;
 import java.util.concurrent.CompletableFuture;

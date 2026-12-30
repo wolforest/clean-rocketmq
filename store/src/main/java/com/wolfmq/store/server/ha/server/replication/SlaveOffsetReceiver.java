@@ -1,17 +1,10 @@
-package com.wolfmq.store.server.ha.server.processor;
+package com.wolfmq.store.server.ha.server.replication;
 
 import cn.coderule.common.concurrent.thread.ServiceThread;
 import cn.coderule.common.util.io.IOUtil;
-import cn.coderule.common.util.net.NetworkUtil;
 import com.wolfmq.common.config.server.StoreConfig;
-import com.wolfmq.store.server.ha.core.connection.DefaultHAConnection;
+import com.wolfmq.store.server.ha.core.connection.HAConnection;
 import com.wolfmq.store.server.ha.protocol.HAProtocol;
-import com.wolfmq.store.server.ha.protocol.Handshake;
-import com.wolfmq.store.server.ha.protocol.HandshakeAck;
-import com.wolfmq.store.server.ha.protocol.HandshakeResult;
-import com.wolfmq.store.server.ha.protocol.HandshakeStatus;
-import com.wolfmq.store.server.ha.server.service.HandshakeService;
-import com.wolfmq.store.server.ha.server.shard.ShardRegistry;
 import java.io.IOException;
 import java.nio.ByteBuffer;
 import java.nio.channels.SelectionKey;
@@ -20,12 +13,10 @@ import java.nio.channels.SocketChannel;
 import lombok.extern.slf4j.Slf4j;
 
 /**
- * master-side thread of a connection:
- * <ol>
- *   <li>do the handshake, bounded by a timeout, and bind the connection to its shard</li>
- *   <li>read the slave's offset reports and feed the shard's progress, drop a slave that
- *       stops reporting for haHouseKeepingInterval</li>
- * </ol>
+ * master-side report thread of an already bound connection: read the slave's offset
+ * reports and feed the shard's progress, drop a connection that stops reporting for
+ * haHouseKeepingInterval. The handshake happened in a HandshakeNegotiator before the
+ * connection existed.
  * Whatever ends the receiver closes the connection.
  */
 @Slf4j
@@ -38,9 +29,7 @@ public class SlaveOffsetReceiver extends ServiceThread {
     /** bounded so the housekeeping check runs even while the slave says nothing */
     private static final int SELECT_TIMEOUT_MS = 1_000;
 
-    private final DefaultHAConnection connection;
-    private final HandshakeService handshakeService;
-    private final ShardRegistry shardRegistry;
+    private final HAConnection connection;
     private final StoreConfig storeConfig;
 
     private Selector selector;
@@ -50,12 +39,9 @@ public class SlaveOffsetReceiver extends ServiceThread {
     /** when the slave was last heard from, seeds the housekeeping check */
     private long lastReadTime = System.currentTimeMillis();
 
-    public SlaveOffsetReceiver(DefaultHAConnection connection) {
+    public SlaveOffsetReceiver(HAConnection connection, StoreConfig storeConfig) {
         this.connection = connection;
-        // the collaborators come off the connection: it is the one who was assembled with them
-        this.handshakeService = connection.getHandshakeService();
-        this.shardRegistry = connection.getShardRegistry();
-        this.storeConfig = connection.getStoreConfig();
+        this.storeConfig = storeConfig;
         this.setDaemon(true);
     }
 
@@ -79,9 +65,6 @@ public class SlaveOffsetReceiver extends ServiceThread {
     }
 
     private void receive() throws Exception {
-        if (!handshake()) {
-            return;
-        }
         if (!registerForRead()) {
             return;
         }
@@ -111,70 +94,6 @@ public class SlaveOffsetReceiver extends ServiceThread {
             log.error("{} register failed", getServiceName(), e);
             return false;
         }
-    }
-
-    /**
-     * read the slave's handshake, validate it and answer with an ack. A rejected slave gets the
-     * ack with the reason, so that it can fail fast with a clear message.
-     *
-     * @return whether the connection was bound to a shard
-     */
-    private boolean handshake() {
-        SocketChannel channel = connection.getSocketChannel();
-        int timeoutMs = HAProtocol.HANDSHAKE_TIMEOUT_MS;
-        long deadline = System.currentTimeMillis() + timeoutMs;
-
-        ByteBuffer buffer = ByteBuffer.allocate(HAProtocol.HANDSHAKE_SIZE);
-        if (!NetworkUtil.readFully(channel, buffer, deadline)) {
-            handshakeService.record(HandshakeStatus.INVALID_HANDSHAKE);
-            log.warn("handshake with {} failed: no complete handshake in {}ms",
-                connection.getClientAddress(), timeoutMs);
-            // nothing was decoded: there is no handshake to answer
-            return false;
-        }
-        buffer.flip();
-
-        Handshake handshake = HAProtocol.decodeHandshake(buffer);
-        HandshakeResult result = null == handshake
-            ? HandshakeResult.reject(HandshakeStatus.INVALID_HANDSHAKE)
-            : handshakeService.validate(handshake);
-        handshakeService.record(result.status());
-
-        HandshakeAck ack = handshakeService.buildAck(handshake, result);
-        NetworkUtil.writeFully(channel, HAProtocol.encodeHandshakeAck(ack), deadline);
-
-        if (result.status() != HandshakeStatus.OK) {
-            logRejected(result, handshake, ack);
-            return false;
-        }
-        return bindToShard(result, handshake);
-    }
-
-    /** why the slave was refused, with both sides' held ranges for the diagnosis */
-    private void logRejected(HandshakeResult result, Handshake handshake, HandshakeAck ack) {
-        log.error("slave {} rejected: status={}, shard={}, slaveMaxOffset={}, master[min={}, max={}]",
-            connection.getClientAddress(), result.status(),
-            null == handshake ? -1 : handshake.shardId(),
-            null == handshake ? -1 : handshake.slaveMaxOffset(),
-            ack.masterMinOffset(), ack.masterMaxOffset());
-    }
-
-    /** the handshake went through: the connection joins its shard and the transfer starts */
-    private boolean bindToShard(HandshakeResult result, Handshake handshake) {
-        int shardId = handshake.shardId();
-
-        // the channel is non-blocking since accept: the handshake IO bounds itself with a selector
-        try {
-            connection.bind(shardRegistry.getShard(shardId), handshake.slaveMaxOffset(), result.startOffset());
-        } catch (Exception e) {
-            log.error("start transfer to {} failed", connection.getClientAddress(), e);
-            return false;
-        }
-
-        lastReadTime = System.currentTimeMillis();
-        log.info("slave {} handshake: shard={}, slaveMaxOffset={}, transfer from {}",
-            connection.getClientAddress(), shardId, handshake.slaveMaxOffset(), result.startOffset());
-        return true;
     }
 
     /**

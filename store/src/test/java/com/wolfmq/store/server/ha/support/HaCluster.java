@@ -3,7 +3,7 @@ package com.wolfmq.store.server.ha.support;
 import com.wolfmq.common.config.server.StoreConfig;
 import com.wolfmq.common.server.store.api.CommitLogStore;
 import com.wolfmq.store.server.ha.client.HAClientGroup;
-import com.wolfmq.store.server.ha.core.connection.ConnectionFactory;
+import com.wolfmq.store.server.ha.server.service.ConnectionAcceptor;
 import com.wolfmq.store.server.ha.server.DefaultHAServer;
 import com.wolfmq.store.server.ha.core.connection.ConnectionPool;
 import com.wolfmq.store.server.ha.server.service.HandshakeService;
@@ -61,7 +61,7 @@ public final class HaCluster implements AutoCloseable {
     public static DefaultHAServer newServer(StoreConfig storeConfig, CommitLogStore logStore,
                                             ShardRegistry shardRegistry, HandshakeService handshakeService) {
         ConnectionPool connectionPool = new ConnectionPool();
-        ConnectionFactory connectionFactory = new ConnectionFactory(
+        ConnectionAcceptor connectionFactory = new ConnectionAcceptor(
             storeConfig, connectionPool, handshakeService, shardRegistry, logStore);
         return new DefaultHAServer(storeConfig, connectionPool, connectionFactory);
     }

@@ -1,4 +1,4 @@
-package com.wolfmq.store.server.ha.server.processor;
+package com.wolfmq.store.server.ha.server.replication;
 
 import cn.coderule.common.arch.component.Lifecycle;
 import cn.coderule.common.concurrent.thread.ServiceThread;

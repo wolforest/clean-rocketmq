@@ -11,7 +11,7 @@ import com.wolfmq.common.foundation.mmap.InsertResult;
 import com.wolfmq.common.testing.MessageMock;
 import com.wolfmq.store.domain.commitlog.CommitLogFacade;
 import com.wolfmq.store.domain.consumequeue.service.ConsumeQueueFacade;
-import com.wolfmq.store.server.ha.server.processor.CommitLogSynchronizer;
+import com.wolfmq.store.server.ha.server.replication.CommitLogSynchronizer;
 import java.util.concurrent.CompletableFuture;
 import org.junit.jupiter.api.Test;
 

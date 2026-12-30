@@ -1,4 +1,4 @@
-package com.wolfmq.store.server.ha.server.processor;
+package com.wolfmq.store.server.ha.server.replication;
 
 import com.wolfmq.common.config.server.StoreConfig;
 import com.wolfmq.common.domain.message.MessageBO;

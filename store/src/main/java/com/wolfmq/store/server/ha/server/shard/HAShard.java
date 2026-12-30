@@ -1,6 +1,7 @@
 package com.wolfmq.store.server.ha.server.shard;
 
 import com.wolfmq.store.domain.offset.commitlog.OffsetCodec;
+import com.wolfmq.store.server.ha.server.replication.CommitLogTransfer;
 import com.wolfmq.store.server.ha.core.connection.HAConnection;
 import java.util.concurrent.CopyOnWriteArrayList;
 import lombok.Getter;
@@ -17,6 +18,8 @@ public class HAShard {
     private final OffsetCodec codec;
 
     private final CopyOnWriteArrayList<HAConnection> connections = new CopyOnWriteArrayList<>();
+    /** the transfer threads of the live connections: the write path wakes them through here */
+    private final CopyOnWriteArrayList<CommitLogTransfer> transfers = new CopyOnWriteArrayList<>();
 
     public HAShard(int shardId, OffsetCodec codec) {
         this.shardId = shardId;
@@ -36,6 +39,18 @@ public class HAShard {
     }
 
     /**
+     * a transfer thread registers itself when built and leaves when its thread ends:
+     * waking the shard's transfers goes through this list, not through the connections
+     */
+    public void addTransfer(CommitLogTransfer transfer) {
+        transfers.add(transfer);
+    }
+
+    public void removeTransfer(CommitLogTransfer transfer) {
+        transfers.remove(transfer);
+    }
+
+    /**
      * whether one of the connected slaves acknowledged everything up to the encoded offset.
      * Only live connections count: once a slave disconnects its acknowledgement is worth nothing.
      */
@@ -49,12 +64,12 @@ public class HAShard {
     }
 
     /**
-     * called when data was appended to the shard, so that the transfer threads don't
-     * have to wait for their next poll.
+     * data was appended to the shard: wake the transfer threads so the next frame goes
+     * out now instead of at their next poll.
      */
     public void wakeupTransfers() {
-        for (HAConnection connection : connections) {
-            connection.wakeupTransfer();
+        for (CommitLogTransfer transfer : transfers) {
+            transfer.wakeup();
         }
     }
 }

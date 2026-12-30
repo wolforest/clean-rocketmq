@@ -10,8 +10,8 @@ import com.wolfmq.store.server.ha.protocol.HandshakeAck;
 import com.wolfmq.store.server.ha.protocol.HandshakeStatus;
 import com.wolfmq.store.server.ha.server.service.HandshakeService;
 import com.wolfmq.store.server.ha.support.Await;
+import com.wolfmq.store.server.ha.support.HandshakeProbe;
 import com.wolfmq.store.server.ha.support.HaCluster;
-import java.io.IOException;
 import java.net.InetSocketAddress;
 import java.nio.ByteBuffer;
 import java.nio.channels.SocketChannel;
@@ -61,7 +61,7 @@ class HAServerHandshakeTest {
     void unknownShardIsRejected() throws Exception {
         HaCluster cluster = HaCluster.create(tmpDir, "bad-shard", 3, 3, false);
         try {
-            HandshakeAck ack = rawHandshake(cluster.getServer().getPort(),
+            HandshakeAck ack = HandshakeProbe.send(cluster.getServer().getPort(),
                 new Handshake(99, 3, 0L));
 
             assertEquals(HandshakeStatus.INVALID_SHARD, ack.status());
@@ -79,7 +79,7 @@ class HAServerHandshakeTest {
         HaCluster cluster = HaCluster.create(tmpDir, "bad-sharding", 3, 3, false);
         try {
             // offsets are only comparable when both sides encode them the same way
-            HandshakeAck ack = rawHandshake(cluster.getServer().getPort(),
+            HandshakeAck ack = HandshakeProbe.send(cluster.getServer().getPort(),
                 new Handshake(0, 7, 0L));
 
             assertEquals(HandshakeStatus.SHARDING_MISMATCH, ack.status());
@@ -95,7 +95,7 @@ class HAServerHandshakeTest {
         try {
             // claims shard 1 but reports an offset that decodes to shard 2
             long offsetOfShard2 = cluster.getMaster().getCodec().encode(1024, 2);
-            HandshakeAck ack = rawHandshake(cluster.getServer().getPort(),
+            HandshakeAck ack = HandshakeProbe.send(cluster.getServer().getPort(),
                 new Handshake(1, 3, offsetOfShard2));
 
             assertEquals(HandshakeStatus.INVALID_SHARD, ack.status());
@@ -113,7 +113,7 @@ class HAServerHandshakeTest {
             // 22 bytes that are not a handshake: wrong magic
             byte[] garbage = new byte[HAProtocol.HANDSHAKE_SIZE];
             new Random(1).nextBytes(garbage);
-            HandshakeAck ack = rawFrame(port, ByteBuffer.wrap(garbage));
+            HandshakeAck ack = HandshakeProbe.sendFrame(port, ByteBuffer.wrap(garbage));
             assertEquals(HandshakeStatus.INVALID_HANDSHAKE, ack.status());
 
             // a client that connects and says nothing: the handshake times out after
@@ -166,41 +166,5 @@ class HAServerHandshakeTest {
             }
         }
         return rejected;
-    }
-
-    /**
-     * connect like a slave, send a handshake, read the ack. The master closes the connection after it.
-     */
-    private static HandshakeAck rawHandshake(int port, Handshake handshake) throws IOException {
-        return rawFrame(port, HAProtocol.encodeHandshake(handshake));
-    }
-
-    private static HandshakeAck rawFrame(int port, ByteBuffer frame) throws IOException {
-        try (SocketChannel channel = SocketChannel.open()) {
-            // non-blocking, bounded by a deadline like the real slave's handshake.
-            // connect() returns false while the connection is still being established
-            channel.configureBlocking(false);
-            long deadline = System.currentTimeMillis() + 10_000;
-            assertTrue(channel.connect(new InetSocketAddress("127.0.0.1", port))
-                    || NetworkUtil.waitConnected(channel, deadline),
-                "could not connect to the master");
-
-            assertTrue(NetworkUtil.writeFully(channel, frame, deadline), "handshake not written");
-
-            ByteBuffer ackBuffer = ByteBuffer.allocate(HAProtocol.HANDSHAKE_ACK_SIZE);
-            assertTrue(NetworkUtil.readFully(channel, ackBuffer, deadline), "no handshake ack");
-            ackBuffer.flip();
-            HandshakeAck ack = HAProtocol.decodeHandshakeAck(ackBuffer);
-
-            // after the ack the master closes the connection: the read ends with EOF.
-            // A master that keeps the connection would give up at the deadline instead
-            assertTrue(!NetworkUtil.readFully(channel, ByteBuffer.allocate(1), deadline),
-                "the master must close the rejected connection");
-
-            if (null == ack) {
-                throw new AssertionError("the ack is not decodable");
-            }
-            return ack;
-        }
     }
 }

@@ -21,7 +21,7 @@ import com.wolfmq.store.domain.messagequeue.queue.DequeueService;
 import com.wolfmq.store.domain.messagequeue.queue.EnqueueService;
 import com.wolfmq.store.domain.messagequeue.queue.MessageService;
 import com.wolfmq.store.domain.messagequeue.offset.OffsetService;
-import com.wolfmq.store.server.ha.server.processor.CommitLogSynchronizer;
+import com.wolfmq.store.server.ha.server.replication.CommitLogSynchronizer;
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.*;

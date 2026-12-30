@@ -23,7 +23,7 @@
       "y": 210,
       "width": 990,
       "height": 360,
-      "label": "SERVER · server/ ＋ core/connection · master 侧"
+      "label": "SERVER · server/ ＋ server/replication · master 侧"
     },
     {
       "id": "sharedBox",
@@ -182,14 +182,14 @@
       "flat": true
     },
     {
-      "id": "connectionFactory",
+      "id": "connectionAcceptor",
       "kind": "rect",
       "x": 490,
       "y": 352,
       "width": 210,
       "height": 56,
-      "label": "ConnectionFactory",
-      "sublabel": "core/connection",
+      "label": "ConnectionAcceptor",
+      "sublabel": "server/service · 连接准入+装配",
       "fill": "#fff7ed",
       "stroke": "#ea580c",
       "flat": true
@@ -414,7 +414,7 @@
     {
       "id": "s2",
       "source": "acceptService",
-      "target": "connectionFactory",
+      "target": "connectionAcceptor",
       "source_port": "bottom",
       "target_port": "top",
       "flow": "control",
@@ -422,7 +422,7 @@
     },
     {
       "id": "s3",
-      "source": "connectionFactory",
+      "source": "connectionAcceptor",
       "target": "connectionPool",
       "source_port": "right",
       "target_port": "left",

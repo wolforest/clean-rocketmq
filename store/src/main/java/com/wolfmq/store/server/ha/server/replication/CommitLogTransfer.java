@@ -1,4 +1,4 @@
-package com.wolfmq.store.server.ha.server.processor;
+package com.wolfmq.store.server.ha.server.replication;
 
 import cn.coderule.common.concurrent.thread.ServiceThread;
 import cn.coderule.common.util.io.IOUtil;
@@ -6,7 +6,8 @@ import com.wolfmq.common.config.server.StoreConfig;
 import com.wolfmq.common.foundation.mmap.SelectedMappedBuffer;
 import com.wolfmq.common.server.store.api.CommitLogStore;
 import com.wolfmq.store.domain.offset.commitlog.OffsetCodec;
-import com.wolfmq.store.server.ha.core.connection.DefaultHAConnection;
+import com.wolfmq.store.server.ha.core.monitor.FlowMonitor;
+import com.wolfmq.store.server.ha.core.connection.HAConnection;
 import com.wolfmq.store.server.ha.protocol.HAProtocol;
 import com.wolfmq.store.server.ha.server.shard.HAShard;
 import java.io.IOException;
@@ -23,6 +24,8 @@ import lombok.extern.slf4j.Slf4j;
  * - when caught up it waits for the write path to wake it up instead of polling
  * - an idle master sends a heartbeat every haHeartbeatInterval, so that the slave can tell
  *   it from a master that went silent
+ * The flow monitor — the per-second transfer budget — is the transfer's own: it starts and
+ * stops with the thread.
  */
 @Slf4j
 public class CommitLogTransfer extends ServiceThread {
@@ -32,9 +35,11 @@ public class CommitLogTransfer extends ServiceThread {
      */
     private static final long IDLE_WAIT_MS = 100;
 
-    private final DefaultHAConnection connection;
+    private final HAConnection connection;
+    private final HAShard shard;
     private final StoreConfig storeConfig;
     private final CommitLogStore commitLogStore;
+    private final FlowMonitor flowMonitor;
     private final OffsetCodec codec;
     private final int shardId;
 
@@ -50,18 +55,29 @@ public class CommitLogTransfer extends ServiceThread {
     private long lastWriteTime = System.currentTimeMillis();
     private long lastFlowControlReportTime = System.currentTimeMillis();
 
-    public CommitLogTransfer(DefaultHAConnection connection, HAShard shard, long startOffset) throws IOException {
+    public CommitLogTransfer(
+        HAConnection connection,
+        HAShard shard,
+        long startOffset,
+        StoreConfig storeConfig,
+        CommitLogStore commitLogStore
+    ) throws IOException {
         this.connection = connection;
+        this.shard = shard;
         this.shardId = shard.getShardId();
         this.codec = shard.getCodec();
-        this.storeConfig = connection.getStoreConfig();
-        this.commitLogStore = connection.getCommitLogStore();
+        this.storeConfig = storeConfig;
+        this.commitLogStore = commitLogStore;
+        this.flowMonitor = new FlowMonitor(storeConfig);
 
         this.selector = Selector.open();
         connection.getSocketChannel().register(selector, SelectionKey.OP_WRITE);
         this.setDaemon(true);
 
         this.nextTransferOffset = startOffset;
+
+        // the shard wakes its transfers directly, the connection is not in the path
+        shard.addTransfer(this);
     }
 
     @Override
@@ -74,6 +90,7 @@ public class CommitLogTransfer extends ServiceThread {
         log.info("{} started, transfer from {}", getServiceName(), nextTransferOffset);
 
         try {
+            flowMonitor.start();
             while (!isStopped() && !connection.isClosed()) {
                 selector.select(1000);
 
@@ -85,6 +102,7 @@ public class CommitLogTransfer extends ServiceThread {
         } catch (Exception e) {
             log.error("{} error", getServiceName(), e);
         } finally {
+            flowMonitor.shutdown(true);
             // the connection doesn't outlive the thread that writes it
             if (null != selectedBuffer) {
                 selectedBuffer.release();
@@ -92,6 +110,8 @@ public class CommitLogTransfer extends ServiceThread {
             }
             IOUtil.closeQuietly(selector);
             connection.close();
+            // leave the shard's transfer list: the write path must not wake a dead thread
+            shard.removeTransfer(this);
             log.info("{} ended at {}", getServiceName(), nextTransferOffset);
         }
     }
@@ -143,7 +163,7 @@ public class CommitLogTransfer extends ServiceThread {
             size = storeConfig.getMaxHaTransferSize();
         }
 
-        int availableSize = connection.getFlowMonitor().getAvailableTransferByte();
+        int availableSize = flowMonitor.getAvailableTransferByte();
         if (size <= availableSize) {
             return size;
         }
@@ -160,8 +180,8 @@ public class CommitLogTransfer extends ServiceThread {
         lastFlowControlReportTime = now;
 
         log.warn("HA flow control, shard={}: max {}KB/s, current {}KB/s", shardId,
-            connection.getFlowMonitor().getMaxTransferBytePerSecond() / 1024,
-            connection.getFlowMonitor().getTransferredBytePerSecond() / 1024);
+            flowMonitor.getMaxTransferBytePerSecond() / 1024,
+            flowMonitor.getTransferredBytePerSecond() / 1024);
     }
 
     /**
@@ -218,7 +238,7 @@ public class CommitLogTransfer extends ServiceThread {
         while (this.headerBuffer.hasRemaining()) {
             int writeSize = this.socketChannelWrite(this.headerBuffer);
             if (writeSize > 0) {
-                connection.getFlowMonitor().addTransferredByte(writeSize);
+                flowMonitor.addTransferredByte(writeSize);
                 writeSizeZeroTimes = 0;
                 this.lastWriteTime = System.currentTimeMillis();
             } else if (0 == writeSize) {
@@ -240,7 +260,7 @@ public class CommitLogTransfer extends ServiceThread {
         while (this.selectedBuffer.getByteBuffer().hasRemaining()) {
             int writeSize = this.socketChannelWrite(this.selectedBuffer.getByteBuffer());
             if (writeSize > 0) {
-                connection.getFlowMonitor().addTransferredByte(writeSize);
+                flowMonitor.addTransferredByte(writeSize);
                 writeSizeZeroTimes = 0;
                 this.lastWriteTime = System.currentTimeMillis();
             } else if (0 == writeSize) {

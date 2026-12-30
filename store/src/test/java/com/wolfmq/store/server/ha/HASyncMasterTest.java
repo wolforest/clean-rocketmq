@@ -8,7 +8,7 @@ import com.wolfmq.common.domain.messagequeue.dto.EnqueueFuture;
 import com.wolfmq.common.domain.messagequeue.dto.EnqueueResult;
 import com.wolfmq.common.domain.messagequeue.dto.EnqueueStatus;
 import com.wolfmq.common.testing.MessageMock;
-import com.wolfmq.store.server.ha.server.processor.CommitLogSynchronizer;
+import com.wolfmq.store.server.ha.server.replication.CommitLogSynchronizer;
 import com.wolfmq.store.server.ha.support.HaCluster;
 import com.wolfmq.store.server.ha.support.StorageNode;
 import com.wolfmq.store.server.ha.support.Writer;

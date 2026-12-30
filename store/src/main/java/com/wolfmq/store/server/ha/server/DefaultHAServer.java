@@ -4,7 +4,7 @@ import cn.coderule.common.util.io.IOUtil;
 import cn.coderule.common.util.net.NetworkUtil;
 import com.wolfmq.common.config.server.StoreConfig;
 import com.wolfmq.store.server.ha.core.connection.HAConnection;
-import com.wolfmq.store.server.ha.core.connection.ConnectionFactory;
+import com.wolfmq.store.server.ha.server.service.ConnectionAcceptor;
 import com.wolfmq.store.server.ha.core.connection.ConnectionPool;
 import com.wolfmq.store.server.ha.server.service.AcceptService;
 import java.io.IOException;
@@ -23,7 +23,7 @@ import lombok.extern.slf4j.Slf4j;
  * The shard a connection belongs to is learned from the slave's handshake.
  *
  * <p>this class is the orchestration: it owns the listen socket and the accept loop,
- * with the connection pool and the socket-to-connection assembly ({@link ConnectionFactory})
+ * with the connection pool and the socket-to-connection assembly ({@link ConnectionAcceptor})
  * injected by HABootstrap. The shard table and the handshake verdict never pass through it.
  */
 @Slf4j
@@ -40,7 +40,7 @@ public class DefaultHAServer implements HAServer {
 
     private ServerSocketChannel serverChannel;
     private Selector selector;
-    private final ConnectionFactory connectionFactory;
+    private final ConnectionAcceptor connectionFactory;
     private final AcceptService acceptService;
     private final AtomicBoolean running = new AtomicBoolean(false);
 
@@ -52,7 +52,7 @@ public class DefaultHAServer implements HAServer {
     public DefaultHAServer(
         StoreConfig storeConfig,
         ConnectionPool connectionPool,
-        ConnectionFactory connectionFactory
+        ConnectionAcceptor connectionFactory
     ) {
         this.storeConfig = storeConfig;
 

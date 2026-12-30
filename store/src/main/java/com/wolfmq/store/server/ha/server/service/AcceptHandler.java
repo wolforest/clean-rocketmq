@@ -8,4 +8,10 @@ import java.nio.channels.SocketChannel;
  */
 public interface AcceptHandler {
     void handle(SocketChannel socketChannel) throws Exception;
+
+    /**
+     * the handshake session succeeded: the outcome carries the shard, the slave's offset
+     * and the transfer start — the handler assembles the connection from it
+     */
+    void onHandshakeSucceeded(SocketChannel socketChannel, HandshakeReceipt outcome);
 }

@@ -9,7 +9,7 @@ import com.wolfmq.common.testing.ConfigMock;
 import com.wolfmq.store.server.bootstrap.StoreRegister;
 import com.wolfmq.store.server.ha.client.HAClientGroup;
 import com.wolfmq.store.server.ha.server.HAServer;
-import com.wolfmq.store.server.ha.server.processor.CommitLogSynchronizer;
+import com.wolfmq.store.server.ha.server.replication.CommitLogSynchronizer;
 import java.nio.file.Path;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;

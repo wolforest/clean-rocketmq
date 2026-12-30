@@ -36,18 +36,4 @@ public class ConnectionPool {
     public int getConnectionCount() {
         return connectionList.size();
     }
-
-    /**
-     * @return the master itself plus the slaves that are not too far behind it
-     */
-    public int countHealthyConnection(long masterOffset) {
-        int count = 1;
-        for (HAConnection connection : connectionList) {
-            if (connection.isSlaveHealthy(masterOffset)) {
-                count++;
-            }
-        }
-
-        return count;
-    }
 }

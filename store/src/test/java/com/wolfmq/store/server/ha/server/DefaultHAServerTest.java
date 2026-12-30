@@ -6,12 +6,12 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.wolfmq.common.config.server.StoreConfig;
+import com.wolfmq.store.server.ha.protocol.Handshake;
 import com.wolfmq.store.server.ha.protocol.HandshakeStatus;
 import com.wolfmq.store.server.ha.server.service.HandshakeService;
 import com.wolfmq.store.server.ha.support.Await;
+import com.wolfmq.store.server.ha.support.HandshakeProbe;
 import com.wolfmq.store.server.ha.support.HaCluster;
-import java.net.InetSocketAddress;
-import java.net.Socket;
 import org.junit.jupiter.api.Test;
 
 /**
@@ -32,12 +32,12 @@ class DefaultHAServerTest {
             assertEquals(server.getPort(), storeConfig.getHaPort(),
                 "the registry registration reads the port from the config");
 
-            // something can connect: the connection is accepted and pooled, the handshake is up to the client
-            try (Socket socket = new Socket()) {
-                socket.connect(new InetSocketAddress("127.0.0.1", server.getPort()), 5_000);
-                assertTrue(Await.until(() -> server.getConnectionCount() == 1, 5_000),
-                    "the connection is pooled on accept, count=" + server.getConnectionCount());
-            }
+            // something can connect: the connection is assembled only after a valid handshake,
+            // so the probe speaks the protocol before the count is expected
+            HandshakeProbe.send(server.getPort(),
+                new Handshake(0, storeConfig.getCommit().getMaxShardingNumber(), 0L));
+            assertTrue(Await.until(() -> server.getConnectionCount() == 1, 5_000),
+                "the connection is pooled on accept, count=" + server.getConnectionCount());
         } finally {
             server.shutdown();
         }

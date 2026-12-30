@@ -20,7 +20,7 @@ import com.wolfmq.store.domain.messagequeue.queue.MessageService;
 import com.wolfmq.store.domain.messagequeue.offset.OffsetService;
 import cn.coderule.common.arch.container.ApplicationContext;
 import com.wolfmq.common.foundation.constant.ContextNamespace;
-import com.wolfmq.store.server.ha.server.processor.CommitLogSynchronizer;
+import com.wolfmq.store.server.ha.server.replication.CommitLogSynchronizer;
 import lombok.extern.slf4j.Slf4j;
 
 @Slf4j

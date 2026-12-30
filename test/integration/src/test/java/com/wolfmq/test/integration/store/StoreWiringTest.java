@@ -38,7 +38,7 @@ import com.wolfmq.store.infra.file.AllocateMappedFileService;
 import com.wolfmq.store.infra.memory.TransientPool;
 import com.wolfmq.store.server.bootstrap.ComponentRegister;
 import com.wolfmq.store.server.bootstrap.StoreRegister;
-import com.wolfmq.store.server.ha.server.processor.CommitLogSynchronizer;
+import com.wolfmq.store.server.ha.server.replication.CommitLogSynchronizer;
 import com.wolfmq.test.integration.ContextSnapshots;
 import com.wolfmq.test.integration.StoreProcess;
 import java.nio.file.Path;

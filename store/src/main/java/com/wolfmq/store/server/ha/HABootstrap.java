@@ -8,11 +8,11 @@ import com.wolfmq.common.server.store.api.CommitLogStore;
 import com.wolfmq.store.server.bootstrap.StoreRegister;
 import com.wolfmq.store.server.ha.client.HAClientGroup;
 import com.wolfmq.store.server.ha.core.ClusterService;
-import com.wolfmq.store.server.ha.core.connection.ConnectionFactory;
+import com.wolfmq.store.server.ha.server.service.ConnectionAcceptor;
 import com.wolfmq.store.server.ha.server.DefaultHAServer;
 import com.wolfmq.store.server.ha.server.HAServer;
 import com.wolfmq.store.server.ha.core.connection.ConnectionPool;
-import com.wolfmq.store.server.ha.server.processor.CommitLogSynchronizer;
+import com.wolfmq.store.server.ha.server.replication.CommitLogSynchronizer;
 import com.wolfmq.store.server.ha.server.service.HandshakeService;
 import com.wolfmq.store.server.ha.server.shard.ShardRegistry;
 import lombok.extern.slf4j.Slf4j;
@@ -118,7 +118,7 @@ public class HABootstrap implements Lifecycle {
         HandshakeService handshakeService = new HandshakeService(shardRegistry, logStore);
 
         ConnectionPool connectionPool = new ConnectionPool();
-        ConnectionFactory connectionFactory = new ConnectionFactory(
+        ConnectionAcceptor connectionFactory = new ConnectionAcceptor(
             storeConfig, connectionPool, handshakeService, shardRegistry, logStore
         );
 
