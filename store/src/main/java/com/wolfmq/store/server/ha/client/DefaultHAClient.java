@@ -7,7 +7,7 @@ import com.wolfmq.common.server.store.api.CommitLogStore;
 import com.wolfmq.store.server.ha.client.replication.CommitLogReceiver;
 import com.wolfmq.store.server.ha.client.replication.SlaveOffsetReporter;
 import com.wolfmq.store.server.ha.client.service.HandshakeTicket;
-import com.wolfmq.store.server.ha.client.service.MasterHandshake;
+import com.wolfmq.store.server.ha.client.service.HandshakeInitiator;
 import com.wolfmq.store.server.ha.core.connection.ConnectionState;
 import com.wolfmq.store.server.ha.core.monitor.FlowMonitor;
 import java.io.IOException;
@@ -21,7 +21,7 @@ import lombok.extern.slf4j.Slf4j;
 /**
  * slave-side thread for ONE shard: it owns the connection to the master and its state machine.
  * <pre>
- *   READY    -> {@link MasterHandshake#negotiate()}, A rejection is reported as lastReject
+ *   READY    -> {@link HandshakeInitiator#negotiate()}, A rejection is reported as lastReject
  *               and retried after RECONNECT_DELAY_MS
  *   TRANSFER -> read transfer frames, append them, report the shard's max offset
  * </pre>
@@ -59,7 +59,7 @@ public class DefaultHAClient extends ServiceThread implements HAClient {
     @Getter
     private final AtomicInteger connectedCount = new AtomicInteger();
 
-    private final MasterHandshake masterHandshake;
+    private final HandshakeInitiator handshakeInitiator;
 
     @Getter private volatile SocketChannel socketChannel;
     private volatile Selector selector;
@@ -77,7 +77,7 @@ public class DefaultHAClient extends ServiceThread implements HAClient {
         this.shardId = shardId;
 
         this.flowMonitor = new FlowMonitor(storeConfig);
-        this.masterHandshake = new MasterHandshake(shardId, storeConfig, commitLogStore);
+        this.handshakeInitiator = new HandshakeInitiator(shardId, storeConfig, commitLogStore);
 
         this.reporter = new SlaveOffsetReporter(storeConfig, commitLogStore, shardId);
         this.receiver = new CommitLogReceiver(commitLogStore, shardId, flowMonitor, reporter);
@@ -100,7 +100,7 @@ public class DefaultHAClient extends ServiceThread implements HAClient {
                     continue;
                 }
 
-                if (!transferFromMaster()) {
+                if (!receiveFromMaster()) {
                     closeMaster();
                     continue;
                 }
@@ -124,11 +124,11 @@ public class DefaultHAClient extends ServiceThread implements HAClient {
      * why the last attempt to connect was refused, null after a successful handshake
      */
     public String getLastReject() {
-        return masterHandshake.getLastReject();
+        return handshakeInitiator.getLastReject();
     }
 
     public AtomicInteger getHandshakeAttempts() {
-        return masterHandshake.getHandshakeAttempts();
+        return handshakeInitiator.getHandshakeAttempts();
     }
 
     /**
@@ -163,7 +163,7 @@ public class DefaultHAClient extends ServiceThread implements HAClient {
     }
 
     private boolean connectMaster() throws Exception {
-        HandshakeTicket ticket = masterHandshake.negotiate();
+        HandshakeTicket ticket = handshakeInitiator.negotiate();
         if (!ticket.accepted()) {
             return false;
         }
@@ -174,7 +174,7 @@ public class DefaultHAClient extends ServiceThread implements HAClient {
             // the handshake went through but the reception side couldn't be set up: the
             // reason is recorded like any other connect failure, and retried just the same
             IOUtil.closeQuietly(ticket.channel());
-            masterHandshake.recordConnectFailure(ticket.address(), e);
+            handshakeInitiator.recordConnectFailure(ticket.address(), e);
             return false;
         }
         return true;
@@ -212,7 +212,7 @@ public class DefaultHAClient extends ServiceThread implements HAClient {
         log.info("shard {}: connected to master {}, slaveMaxOffset={}", shardId, ticket.address(), ticket.slaveMaxOffset());
     }
 
-    private boolean transferFromMaster() throws Exception {
+    private boolean receiveFromMaster() throws Exception {
         // this thread alone swaps the socket, the snapshot is what this round works with
         SocketChannel channel = this.socketChannel;
 

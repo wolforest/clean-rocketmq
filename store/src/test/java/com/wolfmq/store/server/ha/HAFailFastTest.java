@@ -59,9 +59,9 @@ class HAFailFastTest {
             // every connection was closed, nothing was transferred
             assertEquals(ConnectionState.READY, client.getConnectionState());
             assertEquals(0, cluster.getShardRegistry().getShard(0).getConnectionCount());
-            assertEquals(0, cluster.getHandshakeService().getCount(HandshakeStatus.OK));
+            assertEquals(0, cluster.getHandshakeArbiter().getCount(HandshakeStatus.OK));
             // an attempt is counted by the client before it reaches the master: wait for the master
-            assertTrue(Await.until(() -> cluster.getHandshakeService().getCount(HandshakeStatus.SLAVE_AHEAD) >= 3,
+            assertTrue(Await.until(() -> cluster.getHandshakeArbiter().getCount(HandshakeStatus.SLAVE_AHEAD) >= 3,
                 10_000), "the master must count every rejected handshake");
 
             // neither side was moved or truncated
@@ -102,10 +102,10 @@ class HAFailFastTest {
 
             assertEquals(ConnectionState.READY, client.getConnectionState());
             assertEquals(0, cluster.getShardRegistry().getShard(0).getConnectionCount());
-            assertEquals(0, cluster.getHandshakeService().getCount(HandshakeStatus.OK));
+            assertEquals(0, cluster.getHandshakeArbiter().getCount(HandshakeStatus.OK));
             // an attempt is counted by the client before it reaches the master: wait for the master
             assertTrue(Await.until(
-                () -> cluster.getHandshakeService().getCount(HandshakeStatus.SLAVE_TOO_FAR_BEHIND) >= 3, 10_000),
+                () -> cluster.getHandshakeArbiter().getCount(HandshakeStatus.SLAVE_TOO_FAR_BEHIND) >= 3, 10_000),
                 "the master must count every rejected handshake");
 
             // the slave's outdated data is neither overwritten nor deleted

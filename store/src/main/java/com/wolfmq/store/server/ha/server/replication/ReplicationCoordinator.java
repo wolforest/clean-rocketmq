@@ -187,18 +187,13 @@ public class ReplicationCoordinator extends ServiceThread implements Lifecycle {
 
         long now = System.currentTimeMillis();
         for (ReplicaWaiter waiter : pending) {
-            EnqueueStatus status = null;
-            if (shardRegistry.isReplicated(waiter.shardId, waiter.nextOffset)) {
-                // acknowledged by a slave
-            } else if (now >= waiter.deadline) {
-                status = EnqueueStatus.FLUSH_SLAVE_TIMEOUT;
-            } else {
-                // still waiting for a slave
+            boolean replicated = shardRegistry.isReplicated(waiter.shardId, waiter.nextOffset);
+            if (!replicated && now < waiter.deadline) {
                 continue;
             }
 
             removeWaiter(waiter);
-            completeWaiter(waiter, status);
+            completeWaiter(waiter, replicated);
         }
 
         return isWaitersNotEmpty();
@@ -216,10 +211,13 @@ public class ReplicationCoordinator extends ServiceThread implements Lifecycle {
         }
     }
 
-    private void completeWaiter(ReplicaWaiter waiter, EnqueueStatus status) {
-        EnqueueResult result = null == status
+    /**
+     * replicated settles with the stored result; otherwise the wait ran out its slaveTimeout
+     */
+    private void completeWaiter(ReplicaWaiter waiter, boolean replicated) {
+        EnqueueResult result = replicated
             ? waiter.result
-            : notReplicated(waiter.result, status);
+            : notReplicated(waiter.result, EnqueueStatus.FLUSH_SLAVE_TIMEOUT);
         waiter.future.complete(result);
     }
 

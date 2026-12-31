@@ -16,14 +16,14 @@ import lombok.Getter;
 import lombok.extern.slf4j.Slf4j;
 
 /**
- * one negotiation with the master for one shard: it reads the live haAddress, opens and
- * connects the socket, exchanges the handshake frames (both bounded by
+ * initiates the handshake with the master for one shard: it reads the live haAddress, opens
+ * and connects the socket, exchanges the handshake frames (both bounded by
  * HANDSHAKE_TIMEOUT_MS), and hands the winner back as a {@link HandshakeTicket}. Every
  * failure records why in lastReject; the client just retries on its own delay. The socket
  * travels only inside the ticket — the client owns it from there on, closed or reused.
  */
 @Slf4j
-public class MasterHandshake {
+public class HandshakeInitiator {
     private static final String NO_MASTER_HA_ADDRESS = "NO_MASTER_HA_ADDRESS";
 
     private final StoreConfig storeConfig;
@@ -36,7 +36,7 @@ public class MasterHandshake {
     @Getter
     private final AtomicInteger handshakeAttempts = new AtomicInteger();
 
-    public MasterHandshake(int shardId, StoreConfig storeConfig, CommitLogStore commitLogStore) {
+    public HandshakeInitiator(int shardId, StoreConfig storeConfig, CommitLogStore commitLogStore) {
         this.storeConfig = storeConfig;
         this.commitLogStore = commitLogStore;
         this.shardId = shardId;
@@ -101,8 +101,6 @@ public class MasterHandshake {
         this.lastReject = NO_MASTER_HA_ADDRESS;
         log.warn("shard {}: waits for the master's HA address (haAddress)", shardId);
     }
-
-
 
     /**
      * on an opened channel: connect, exchange the handshake frames and judge the ack, all

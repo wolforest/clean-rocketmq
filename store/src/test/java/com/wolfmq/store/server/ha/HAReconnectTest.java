@@ -78,8 +78,8 @@ class HAReconnectTest {
             assertEquals(1, cluster.getShardRegistry().getShard(0).getConnectionCount());
             assertEquals(2, client.getConnectedCount().get());
             assertEquals(ConnectionState.TRANSFER, client.getConnectionState());
-            assertEquals(2, cluster.getHandshakeService().getCount(HandshakeStatus.OK));
-            assertEquals(0, HAServerHandshakeTest.rejectedHandshakes(cluster.getHandshakeService()));
+            assertEquals(2, cluster.getHandshakeArbiter().getCount(HandshakeStatus.OK));
+            assertEquals(0, HAServerHandshakeTest.rejectedHandshakes(cluster.getHandshakeArbiter()));
 
             // 40 blocks were written while the slave was away: two more files
             assertTrue(cluster.getMaster().shardFileCount(0) >= 3, "the master kept rolling files");
@@ -139,7 +139,7 @@ class HAReconnectTest {
             assertEquals(masterStore.getMaxOffset(0), slaveStore.getMaxOffset(0));
             assertEquals(2, cluster.getServer().getAcceptedCount());
             assertEquals(2, client.getConnectedCount().get());
-            assertEquals(0, HAServerHandshakeTest.rejectedHandshakes(cluster.getHandshakeService()));
+            assertEquals(0, HAServerHandshakeTest.rejectedHandshakes(cluster.getHandshakeArbiter()));
 
             cluster.stopAndFlush();
             StorageNode.assertShardFilesIdentical(cluster.getMaster(), cluster.getSlave(), 0);

@@ -25,19 +25,19 @@ public class HandshakeNegotiator {
 
     private final SocketChannel socketChannel;
     private final String clientAddress;
-    private final HandshakeService handshakeService;
+    private final HandshakeArbiter handshakeArbiter;
     private final ShardRegistry shardRegistry;
     private final AcceptHandler handler;
 
     public HandshakeNegotiator(
         SocketChannel socketChannel,
-        HandshakeService handshakeService,
+        HandshakeArbiter handshakeArbiter,
         ShardRegistry shardRegistry,
         AcceptHandler handler
     ) {
         this.socketChannel = socketChannel;
         this.clientAddress = describe(socketChannel);
-        this.handshakeService = handshakeService;
+        this.handshakeArbiter = handshakeArbiter;
         this.shardRegistry = shardRegistry;
         this.handler = handler;
     }
@@ -98,7 +98,7 @@ public class HandshakeNegotiator {
             return true;
         }
 
-        handshakeService.record(HandshakeStatus.INVALID_HANDSHAKE);
+        handshakeArbiter.record(HandshakeStatus.INVALID_HANDSHAKE);
         log.warn("handshake with {} failed: no complete handshake in {}ms",
             clientAddress, HAProtocol.HANDSHAKE_TIMEOUT_MS);
         return false;
@@ -111,9 +111,9 @@ public class HandshakeNegotiator {
     private HandshakeResult judge(Handshake handshake) {
         HandshakeResult result = null == handshake
             ? HandshakeResult.reject(HandshakeStatus.INVALID_HANDSHAKE)
-            : handshakeService.validate(handshake);
+            : handshakeArbiter.validate(handshake);
 
-        handshakeService.record(result.status());
+        handshakeArbiter.record(result.status());
         return result;
     }
 
@@ -124,7 +124,7 @@ public class HandshakeNegotiator {
      * with both sides' held ranges for the diagnosis
      */
     private void respond(Handshake handshake, HandshakeResult result, long deadline) {
-        HandshakeAck ack = handshakeService.buildAck(handshake, result);
+        HandshakeAck ack = handshakeArbiter.buildAck(handshake, result);
         NetworkUtil.writeFully(socketChannel, HAProtocol.encodeHandshakeAck(ack), deadline);
 
         if (result.status() != HandshakeStatus.OK) {

@@ -9,6 +9,7 @@ import com.wolfmq.store.domain.offset.commitlog.OffsetCodec;
 import com.wolfmq.store.server.ha.core.monitor.FlowMonitor;
 import com.wolfmq.store.server.ha.core.connection.HAConnection;
 import com.wolfmq.store.server.ha.protocol.HAProtocol;
+import com.wolfmq.store.server.ha.server.service.HandshakeReceipt;
 import com.wolfmq.store.server.ha.server.shard.HAShard;
 import java.io.IOException;
 import java.nio.ByteBuffer;
@@ -57,13 +58,12 @@ public class CommitLogTransfer extends ServiceThread {
 
     public CommitLogTransfer(
         HAConnection connection,
-        HAShard shard,
-        long startOffset,
+        HandshakeReceipt receipt,
         StoreConfig storeConfig,
         CommitLogStore commitLogStore
     ) throws IOException {
         this.connection = connection;
-        this.shard = shard;
+        this.shard = receipt.shard();
         this.shardId = shard.getShardId();
         this.codec = shard.getCodec();
         this.storeConfig = storeConfig;
@@ -74,7 +74,7 @@ public class CommitLogTransfer extends ServiceThread {
         connection.getSocketChannel().register(selector, SelectionKey.OP_WRITE);
         this.setDaemon(true);
 
-        this.nextTransferOffset = startOffset;
+        this.nextTransferOffset = receipt.startOffset();
 
         // the shard wakes its transfers directly, the connection is not in the path
         shard.addTransfer(this);

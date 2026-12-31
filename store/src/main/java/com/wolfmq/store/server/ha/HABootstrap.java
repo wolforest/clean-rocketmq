@@ -13,7 +13,7 @@ import com.wolfmq.store.server.ha.server.DefaultHAServer;
 import com.wolfmq.store.server.ha.server.HAServer;
 import com.wolfmq.store.server.ha.core.connection.ConnectionPool;
 import com.wolfmq.store.server.ha.server.replication.ReplicationCoordinator;
-import com.wolfmq.store.server.ha.server.service.HandshakeService;
+import com.wolfmq.store.server.ha.server.service.HandshakeArbiter;
 import com.wolfmq.store.server.ha.server.shard.ShardRegistry;
 import lombok.extern.slf4j.Slf4j;
 
@@ -115,11 +115,11 @@ public class HABootstrap implements Lifecycle {
      */
     private void initServer(StoreConfig storeConfig, CommitLogStore logStore) {
         this.shardRegistry = new ShardRegistry(storeConfig.getCommit());
-        HandshakeService handshakeService = new HandshakeService(shardRegistry, logStore);
+        HandshakeArbiter handshakeArbiter = new HandshakeArbiter(shardRegistry, logStore);
 
         ConnectionPool connectionPool = new ConnectionPool();
         ConnectionAcceptor connectionFactory = new ConnectionAcceptor(
-            storeConfig, connectionPool, handshakeService, shardRegistry, logStore
+            storeConfig, connectionPool, handshakeArbiter, shardRegistry, logStore
         );
 
         this.haServer = new DefaultHAServer(storeConfig, connectionPool, connectionFactory);

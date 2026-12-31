@@ -14,13 +14,13 @@ import java.util.concurrent.atomic.AtomicInteger;
  * the master's handshake verdict: it checks a slave's reported position against the shard
  * table, and counts how every handshake ended.
  */
-public class HandshakeService {
+public class HandshakeArbiter {
 
     private final ShardRegistry shardRegistry;
     private final CommitLogStore commitLogStore;
     private final Map<HandshakeStatus, AtomicInteger> receipts;
 
-    public HandshakeService(ShardRegistry shardRegistry, CommitLogStore commitLogStore) {
+    public HandshakeArbiter(ShardRegistry shardRegistry, CommitLogStore commitLogStore) {
         this.shardRegistry = shardRegistry;
         this.commitLogStore = commitLogStore;
         this.receipts = initReceipts();
@@ -62,6 +62,7 @@ public class HandshakeService {
         if (shardId < 0 || shardId >= shardRegistry.getShardCount()) {
             return HandshakeResult.reject(HandshakeStatus.INVALID_SHARD);
         }
+
         if (handshake.maxShardingNumber() != shardRegistry.getMaxShardingNumber()) {
             return HandshakeResult.reject(HandshakeStatus.SHARDING_MISMATCH);
         }

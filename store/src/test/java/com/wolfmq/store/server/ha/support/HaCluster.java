@@ -7,7 +7,7 @@ import com.wolfmq.store.server.ha.client.HAClientGroup;
 import com.wolfmq.store.server.ha.server.service.ConnectionAcceptor;
 import com.wolfmq.store.server.ha.server.DefaultHAServer;
 import com.wolfmq.store.server.ha.core.connection.ConnectionPool;
-import com.wolfmq.store.server.ha.server.service.HandshakeService;
+import com.wolfmq.store.server.ha.server.service.HandshakeArbiter;
 import com.wolfmq.store.server.ha.server.shard.ShardRegistry;
 import lombok.Getter;
 
@@ -30,7 +30,7 @@ public final class HaCluster implements AutoCloseable {
      * the cluster is the tests' observation point
      */
     @Getter
-    private final HandshakeService handshakeService;
+    private final HandshakeArbiter handshakeArbiter;
     @Getter
     private final HAClientGroup clients;
 
@@ -52,7 +52,7 @@ public final class HaCluster implements AutoCloseable {
      */
     public static DefaultHAServer newServer(StoreConfig storeConfig, CommitLogStore logStore,
                                             ShardRegistry shardRegistry) {
-        return newServer(storeConfig, logStore, shardRegistry, new HandshakeService(shardRegistry, logStore));
+        return newServer(storeConfig, logStore, shardRegistry, new HandshakeArbiter(shardRegistry, logStore));
     }
 
     /**
@@ -60,10 +60,10 @@ public final class HaCluster implements AutoCloseable {
      * handshake outcomes keeps the reference the server no longer holds
      */
     public static DefaultHAServer newServer(StoreConfig storeConfig, CommitLogStore logStore,
-                                            ShardRegistry shardRegistry, HandshakeService handshakeService) {
+                                            ShardRegistry shardRegistry, HandshakeArbiter handshakeArbiter) {
         ConnectionPool connectionPool = new ConnectionPool();
         ConnectionAcceptor connectionFactory = new ConnectionAcceptor(
-            storeConfig, connectionPool, handshakeService, shardRegistry, logStore);
+            storeConfig, connectionPool, handshakeArbiter, shardRegistry, logStore);
         return new DefaultHAServer(storeConfig, connectionPool, connectionFactory);
     }
 
@@ -72,12 +72,12 @@ public final class HaCluster implements AutoCloseable {
     }
 
     private HaCluster(StorageNode master, StorageNode slave, DefaultHAServer server,
-                      ShardRegistry shardRegistry, HandshakeService handshakeService, HAClientGroup clients) {
+                      ShardRegistry shardRegistry, HandshakeArbiter handshakeArbiter, HAClientGroup clients) {
         this.master = master;
         this.slave = slave;
         this.server = server;
         this.shardRegistry = shardRegistry;
-        this.handshakeService = handshakeService;
+        this.handshakeArbiter = handshakeArbiter;
         this.clients = clients;
     }
 
@@ -100,8 +100,8 @@ public final class HaCluster implements AutoCloseable {
             master.getStoreConfig().setHaPort(NetworkUtil.getUsableLocalPort());
             master.getStoreConfig().setEnableHA(true);
             ShardRegistry shardRegistry = newRegistry(master.getStoreConfig());
-            HandshakeService handshakeService = new HandshakeService(shardRegistry, master.getCommitLogStore());
-            server = newServer(master.getStoreConfig(), master.getCommitLogStore(), shardRegistry, handshakeService);
+            HandshakeArbiter handshakeArbiter = new HandshakeArbiter(shardRegistry, master.getCommitLogStore());
+            server = newServer(master.getStoreConfig(), master.getCommitLogStore(), shardRegistry, handshakeArbiter);
             server.start();
 
             slave = StorageNode.create(tmpDir, name + "-slave", shardCount, maxShardingNumber);
@@ -110,7 +110,7 @@ public final class HaCluster implements AutoCloseable {
             slave.getStoreConfig().setHaAddress("127.0.0.1:" + server.getPort());
             clients = new HAClientGroup(slave.getStoreConfig(), slave.getCommitLogStore());
 
-            HaCluster cluster = new HaCluster(master, slave, server, shardRegistry, handshakeService, clients);
+            HaCluster cluster = new HaCluster(master, slave, server, shardRegistry, handshakeArbiter, clients);
             if (startSlave) {
                 cluster.startSlave();
             }

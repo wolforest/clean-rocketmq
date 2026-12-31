@@ -62,7 +62,7 @@ class HAReplicationAcrossFilesTest {
             assertEquals(1, cluster.getShardRegistry().getShard(0).getConnectionCount());
             assertEquals(1, cluster.getClients().getClient(0).getConnectedCount().get());
             assertEquals(ConnectionState.TRANSFER, cluster.getClients().getClient(0).getConnectionState());
-            assertEquals(0, HAServerHandshakeTest.rejectedHandshakes(cluster.getHandshakeService()));
+            assertEquals(0, HAServerHandshakeTest.rejectedHandshakes(cluster.getHandshakeArbiter()));
 
             cluster.stopAndFlush();
             StorageNode.assertShardFilesIdentical(cluster.getMaster(), cluster.getSlave(), 0);

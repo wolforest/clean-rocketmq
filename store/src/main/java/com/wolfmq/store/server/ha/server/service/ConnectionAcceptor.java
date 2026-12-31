@@ -23,7 +23,7 @@ public class ConnectionAcceptor implements AcceptHandler {
 
     private final StoreConfig storeConfig;
     private final ConnectionPool connectionPool;
-    private final HandshakeService handshakeService;
+    private final HandshakeArbiter handshakeArbiter;
     private final ShardRegistry shardRegistry;
     private final CommitLogStore commitLogStore;
     private final AtomicInteger acceptedCount = new AtomicInteger();
@@ -31,13 +31,13 @@ public class ConnectionAcceptor implements AcceptHandler {
     public ConnectionAcceptor(
         StoreConfig storeConfig,
         ConnectionPool connectionPool,
-        HandshakeService handshakeService,
+        HandshakeArbiter handshakeArbiter,
         ShardRegistry shardRegistry,
         CommitLogStore commitLogStore
     ) {
         this.storeConfig = storeConfig;
         this.connectionPool = connectionPool;
-        this.handshakeService = handshakeService;
+        this.handshakeArbiter = handshakeArbiter;
         this.shardRegistry = shardRegistry;
         this.commitLogStore = commitLogStore;
     }
@@ -51,7 +51,7 @@ public class ConnectionAcceptor implements AcceptHandler {
         // and calls onHandshakeSucceeded back with the receipt.
         new HandshakeNegotiator(
             channel,
-            handshakeService,
+            handshakeArbiter,
             shardRegistry,
             this
         ).start();
@@ -69,8 +69,7 @@ public class ConnectionAcceptor implements AcceptHandler {
             // registers itself with the shard, the write path wakes it through there
             SlaveOffsetReceiver receiver = new SlaveOffsetReceiver(connection, storeConfig);
             receiver.start();
-            CommitLogTransfer transfer = new CommitLogTransfer(
-                connection, receipt.shard(), receipt.startOffset(), storeConfig, commitLogStore);
+            CommitLogTransfer transfer = new CommitLogTransfer(connection, receipt, storeConfig, commitLogStore);
             transfer.start();
         } catch (Exception e) {
             // half assembled: close unwinds the pool and shard entries

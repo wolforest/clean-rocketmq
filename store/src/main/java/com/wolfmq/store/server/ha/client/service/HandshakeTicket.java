@@ -6,7 +6,7 @@ import java.nio.channels.SocketChannel;
 /**
  * the outcome of one negotiation with the master: on success the connected channel plus what
  * both sides reported, on failure a ticket without a channel — every reason was already
- * recorded (lastReject) by the {@link MasterHandshake} that produced it.
+ * recorded (lastReject) by the {@link HandshakeInitiator} that produced it.
  */
 public record HandshakeTicket(
     SocketChannel channel,

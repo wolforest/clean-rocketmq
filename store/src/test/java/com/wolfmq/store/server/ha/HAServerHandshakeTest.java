@@ -8,7 +8,7 @@ import com.wolfmq.store.server.ha.protocol.HAProtocol;
 import com.wolfmq.store.server.ha.protocol.Handshake;
 import com.wolfmq.store.server.ha.protocol.HandshakeAck;
 import com.wolfmq.store.server.ha.protocol.HandshakeStatus;
-import com.wolfmq.store.server.ha.server.service.HandshakeService;
+import com.wolfmq.store.server.ha.server.service.HandshakeArbiter;
 import com.wolfmq.store.server.ha.support.Await;
 import com.wolfmq.store.server.ha.support.HandshakeProbe;
 import com.wolfmq.store.server.ha.support.HaCluster;
@@ -43,8 +43,8 @@ class HAServerHandshakeTest {
                 assertEquals(1, cluster.getShardRegistry().getShard(shardId).getConnectionCount(),
                     "connections of shard " + shardId);
             }
-            assertEquals(3, cluster.getHandshakeService().getCount(HandshakeStatus.OK));
-            assertEquals(0, rejectedHandshakes(cluster.getHandshakeService()));
+            assertEquals(3, cluster.getHandshakeArbiter().getCount(HandshakeStatus.OK));
+            assertEquals(0, rejectedHandshakes(cluster.getHandshakeArbiter()));
 
             // an empty shard starts at the master's min offset, which is encode(0, shardId)
             for (int shardId = 0; shardId < 3; shardId++) {
@@ -65,8 +65,8 @@ class HAServerHandshakeTest {
                 new Handshake(99, 3, 0L));
 
             assertEquals(HandshakeStatus.INVALID_SHARD, ack.status());
-            assertEquals(1, cluster.getHandshakeService().getCount(HandshakeStatus.INVALID_SHARD));
-            assertEquals(0, cluster.getHandshakeService().getCount(HandshakeStatus.OK));
+            assertEquals(1, cluster.getHandshakeArbiter().getCount(HandshakeStatus.INVALID_SHARD));
+            assertEquals(0, cluster.getHandshakeArbiter().getCount(HandshakeStatus.OK));
             assertTrue(Await.until(() -> cluster.getServer().getConnectionCount() == 0, 5_000),
                 "a rejected connection is closed");
         } finally {
@@ -83,7 +83,7 @@ class HAServerHandshakeTest {
                 new Handshake(0, 7, 0L));
 
             assertEquals(HandshakeStatus.SHARDING_MISMATCH, ack.status());
-            assertEquals(0, cluster.getHandshakeService().getCount(HandshakeStatus.OK));
+            assertEquals(0, cluster.getHandshakeArbiter().getCount(HandshakeStatus.OK));
         } finally {
             cluster.close();
         }
@@ -141,28 +141,28 @@ class HAServerHandshakeTest {
             // all three bad attempts were counted as an invalid handshake
             assertTrue(
                 Await.until(
-                    () -> cluster.getHandshakeService().getCount(HandshakeStatus.INVALID_HANDSHAKE) >= 3,
+                    () -> cluster.getHandshakeArbiter().getCount(HandshakeStatus.INVALID_HANDSHAKE) >= 3,
                     10_000
                 ),
-                "handshakes counted: " + cluster.getHandshakeService().getCount(HandshakeStatus.INVALID_HANDSHAKE));
-            assertEquals(3, cluster.getHandshakeService().getCount(HandshakeStatus.INVALID_HANDSHAKE));
+                "handshakes counted: " + cluster.getHandshakeArbiter().getCount(HandshakeStatus.INVALID_HANDSHAKE));
+            assertEquals(3, cluster.getHandshakeArbiter().getCount(HandshakeStatus.INVALID_HANDSHAKE));
             assertTrue(Await.until(() -> cluster.getServer().getConnectionCount() == 0, 5_000),
                 "every rejected connection is closed");
 
             // the master is still fine and accepts a valid slave afterwards
             cluster.startSlave();
             assertTrue(cluster.awaitAllConnected(10_000), "the master must keep working");
-            assertEquals(3, cluster.getHandshakeService().getCount(HandshakeStatus.OK));
+            assertEquals(3, cluster.getHandshakeArbiter().getCount(HandshakeStatus.OK));
         } finally {
             cluster.close();
         }
     }
 
-    static int rejectedHandshakes(HandshakeService handshakeService) {
+    static int rejectedHandshakes(HandshakeArbiter handshakeArbiter) {
         int rejected = 0;
         for (HandshakeStatus status : HandshakeStatus.values()) {
             if (status != HandshakeStatus.OK) {
-                rejected += handshakeService.getCount(status);
+                rejected += handshakeArbiter.getCount(status);
             }
         }
         return rejected;

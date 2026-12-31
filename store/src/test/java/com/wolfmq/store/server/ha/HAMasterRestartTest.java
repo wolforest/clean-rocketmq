@@ -6,7 +6,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import cn.coderule.common.util.net.NetworkUtil;
 import com.wolfmq.store.server.ha.server.DefaultHAServer;
 import com.wolfmq.store.server.ha.server.shard.ShardRegistry;
-import com.wolfmq.store.server.ha.server.service.HandshakeService;
+import com.wolfmq.store.server.ha.server.service.HandshakeArbiter;
 import com.wolfmq.store.server.ha.support.Await;
 import com.wolfmq.store.server.ha.support.HaCluster;
 import com.wolfmq.store.server.ha.support.StorageNode;
@@ -68,10 +68,10 @@ class HAMasterRestartTest {
             restarted = StorageNode.create(tmpDir, NAME + "-master", 1, 1);
             restarted.getStoreConfig().setHaPort(NetworkUtil.getUsableLocalPort());
             ShardRegistry restartedRegistry = HaCluster.newRegistry(restarted.getStoreConfig());
-            HandshakeService restartedHandshakeService = new HandshakeService(
+            HandshakeArbiter restartedHandshakeArbiter = new HandshakeArbiter(
                 restartedRegistry, restarted.getCommitLogStore());
             restartedServer = HaCluster.newServer(
-                restarted.getStoreConfig(), restarted.getCommitLogStore(), restartedRegistry, restartedHandshakeService);
+                restarted.getStoreConfig(), restarted.getCommitLogStore(), restartedRegistry, restartedHandshakeArbiter);
             restartedServer.start();
 
             assertEquals(maxBefore, restarted.getCommitLogStore().getMaxOffset(0),
@@ -91,7 +91,7 @@ class HAMasterRestartTest {
 
             assertEquals(1, restartedServer.getAcceptedCount());
             assertEquals(1, restartedRegistry.getShard(0).getConnectionCount());
-            assertEquals(0, HAServerHandshakeTest.rejectedHandshakes(restartedHandshakeService));
+            assertEquals(0, HAServerHandshakeTest.rejectedHandshakes(restartedHandshakeArbiter));
 
             cluster.stopAndFlush();
             restarted.flushAndStopServices();

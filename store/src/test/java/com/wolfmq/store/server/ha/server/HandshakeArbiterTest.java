@@ -11,21 +11,21 @@ import com.wolfmq.store.server.ha.protocol.HandshakeAck;
 import com.wolfmq.store.server.ha.protocol.HandshakeResult;
 import com.wolfmq.store.server.ha.protocol.HandshakeStatus;
 import com.wolfmq.store.server.ha.server.shard.ShardRegistry;
-import com.wolfmq.store.server.ha.server.service.HandshakeService;
+import com.wolfmq.store.server.ha.server.service.HandshakeArbiter;
 import org.junit.jupiter.api.Test;
 
 /**
- * the verdict table of HandshakeService.validate, six branches without a socket anywhere;
+ * the verdict table of HandshakeArbiter.validate, six branches without a socket anywhere;
  * the full-chain behaviour is HAServerHandshakeTest's job
  */
-class HandshakeServiceTest {
+class HandshakeArbiterTest {
 
     private static final int SHARD_COUNT = 4;
     private static final int MAX_SHARDING = 8;
 
     private final ShardRegistry registry = registry();
     private final CommitLogStore store = mock(CommitLogStore.class);
-    private final HandshakeService service = new HandshakeService(registry, store);
+    private final HandshakeArbiter service = new HandshakeArbiter(registry, store);
 
     @Test
     void aShardTheTableDoesNotHaveIsRejected() {
