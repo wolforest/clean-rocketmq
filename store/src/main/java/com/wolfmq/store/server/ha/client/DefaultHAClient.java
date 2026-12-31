@@ -46,7 +46,14 @@ public class DefaultHAClient extends ServiceThread implements HAClient {
     private final CommitLogStore commitLogStore;
     @Getter
     private final int shardId;
-
+    /**
+     * Only two states were used in HAClient:
+     *  - READY: other state
+     *  - TRANSFER: transferring data
+     * This is a RocketMQ design, We'll improve it later.
+     *
+     * @todo decouple connection state and business state
+     */
     @Getter
     private volatile ConnectionState connectionState = ConnectionState.READY;
     @Getter
@@ -144,6 +151,7 @@ public class DefaultHAClient extends ServiceThread implements HAClient {
 
     private boolean isConnectingMaster() throws Exception {
         if (ConnectionState.READY != connectionState) {
+            // if state is not ready, state is transfer
             return false;
         }
 
