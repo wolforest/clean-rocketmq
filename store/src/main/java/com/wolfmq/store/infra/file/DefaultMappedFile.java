@@ -180,19 +180,19 @@ public class DefaultMappedFile extends ReferenceResource implements MappedFile {
     }
 
     @Override
-    public InsertResult insert(byte[] data, int offset, int length) {
+    public InsertResult insert(byte[] data, int dataOffset, int dataLength) {
         int currentPosition = WRITE_POSITION_UPDATER.get(this);
-        if ((currentPosition + length) > this.fileSize) {
+        if ((currentPosition + dataLength) > this.fileSize) {
             return InsertResult.endOfFile();
         }
 
         try {
             ByteBuffer buffer = this.mappedByteBuffer.slice();
             buffer.position(currentPosition);
-            buffer.put(data, offset, length);
+            buffer.put(data, dataOffset, dataLength);
 
-            WRITE_POSITION_UPDATER.addAndGet(this, length);
-            return InsertResult.success(currentPosition, length);
+            WRITE_POSITION_UPDATER.addAndGet(this, dataLength);
+            return InsertResult.success(currentPosition, dataLength);
         } catch (Throwable e) {
             log.error("Error occurred when append message to mappedFile.", e);
             return InsertResult.failure();
@@ -200,19 +200,19 @@ public class DefaultMappedFile extends ReferenceResource implements MappedFile {
     }
 
     @Override
-    public InsertResult insertToChannel(byte[] data, int offset, int length) {
+    public InsertResult insertToChannel(byte[] data, int dataOffset, int dataLength) {
         int currentPosition = WRITE_POSITION_UPDATER.get(this);
-        if ((currentPosition + length) > this.fileSize) {
+        if ((currentPosition + dataLength) > this.fileSize) {
             return InsertResult.endOfFile();
         }
 
         try {
             this.fileChannel.position(currentPosition);
-            ByteBuffer buffer = ByteBuffer.wrap(data, offset, length);
+            ByteBuffer buffer = ByteBuffer.wrap(data, dataOffset, dataLength);
             this.fileChannel.write(buffer);
 
-            WRITE_POSITION_UPDATER.addAndGet(this, length);
-            return InsertResult.success(currentPosition, length);
+            WRITE_POSITION_UPDATER.addAndGet(this, dataLength);
+            return InsertResult.success(currentPosition, dataLength);
         } catch (Throwable e) {
             log.error("Error occurred when append message to mappedFile.", e);
             return InsertResult.failure();

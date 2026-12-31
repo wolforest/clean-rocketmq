@@ -70,11 +70,11 @@ public interface MappedFile {
      * starting at the given offset in the array.
      *
      * @param data the byte array to append
-     * @param offset the offset within the array of the first byte to be read
-     * @param length the number of bytes to be read from the given array
+     * @param dataOffset the offset within the array of the first byte to be read
+     * @param dataLength the number of bytes to be read from the given array
      * @return AppendResult
      */
-    InsertResult insert(byte[] data, int offset, int length);
+    InsertResult insert(byte[] data, int dataOffset, int dataLength);
 
     default InsertResult insert(byte[] data) {
         return insert(data, 0, data.length);
@@ -96,7 +96,7 @@ public interface MappedFile {
     InsertResult insertToChannel(ByteBuffer data);
 
 
-    InsertResult insertToChannel(byte[] data, int offset, int length);
+    InsertResult insertToChannel(byte[] data, int dataOffset, int dataLength);
 
     default InsertResult insertToChannel(byte[] data) {
         return insertToChannel(data, 0, data.length);

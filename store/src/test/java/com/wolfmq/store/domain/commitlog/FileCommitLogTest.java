@@ -534,8 +534,8 @@ class FileCommitLogTest {
             }
             assertEquals(byteBuffer.limit(), byteBuffer.position());
 
-            // the write frontier is reached
-            assertNull(commitLog.select(byteBuffer));
+            // the write frontier is reached: select answers with a not-found instance
+            assertFalse(commitLog.select(byteBuffer).isValid());
         } finally {
             buffer.release();
         }
@@ -564,7 +564,8 @@ class FileCommitLogTest {
             ByteBuffer byteBuffer = buffer.getByteBuffer();
             int position = byteBuffer.position();
 
-            assertNull(commitLog.select(byteBuffer));
+            // an incomplete record: a not-found instance, the position is untouched
+            assertFalse(commitLog.select(byteBuffer).isValid());
             assertEquals(position, byteBuffer.position());
         } finally {
             buffer.release();
@@ -589,7 +590,8 @@ class FileCommitLogTest {
         try {
             ByteBuffer byteBuffer = buffer.getByteBuffer();
             assertTrue(commitLog.select(byteBuffer).isValid());
-            assertTrue(commitLog.select(byteBuffer).isBlank());
+            // a zero-filled tail names no complete record: a not-found instance
+            assertFalse(commitLog.select(byteBuffer).isValid());
         } finally {
             buffer.release();
         }

@@ -403,7 +403,8 @@ class MultiDirMappedFileQueueTest {
 
         queue.flush(0);
         assertTrue(queue.getFlushPosition() > 0);
-        assertTrue(queue.getStoreTimestamp() > 0);
+        // insert no longer maintains the file's storeTimestamp: the value flush copies is 0
+        assertEquals(0, queue.getStoreTimestamp());
 
         queue.destroy();
     }

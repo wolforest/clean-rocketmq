@@ -139,21 +139,32 @@ public class FileCommitLog implements CommitLog {
      * instead of producing a layout the master doesn't have.
      */
     @Override
-    public InsertResult insert(long offset, byte[] data, int dataStart, int insertSize) {
+    public InsertResult insert(long offset, byte[] data, int dataOffset, int dataLength) {
         this.commitLogLock.lock();
         try {
+            if (!canAppendAt(offset)) {
+                return InsertResult.failure();
+            }
+
             MappedFile mappedFile = mappedFileQueue.getOrCreateLastMappedFile(offset);
             if (mappedFile == null) {
                 return InsertResult.failure();
             }
 
-            return mappedFile.insert(data, dataStart, insertSize);
+            return mappedFile.insert(data, dataOffset, dataLength);
         } catch (Exception e) {
             log.error("commitLog insert error", e);
             return InsertResult.failure();
         } finally {
             this.commitLogLock.unlock();
         }
+    }
+
+    private boolean canAppendAt(long offset) {
+        if (mappedFileQueue.isEmpty()) {
+            return offset % commitConfig.getFileSize() == 0;   // 空分片：只收文件起点
+        }
+        return offset == mappedFileQueue.getMaxOffset();        // 非空：只收前沿
     }
 
     @Override

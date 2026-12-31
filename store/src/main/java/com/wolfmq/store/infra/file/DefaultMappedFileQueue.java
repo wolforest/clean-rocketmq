@@ -171,7 +171,7 @@ public class DefaultMappedFileQueue implements MappedFileQueue {
         if (null == last) {
             fileOffset = offset - offset % fileSize;
         } else if (last.isFull()) {
-            fileOffset = last.getMinOffset() + offset % fileSize;
+            fileOffset = last.getMinOffset() + fileSize;
         }
 
         return createMappedFileByStartOffset(fileOffset);

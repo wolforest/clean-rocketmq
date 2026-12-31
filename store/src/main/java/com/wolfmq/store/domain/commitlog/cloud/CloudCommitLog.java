@@ -43,7 +43,7 @@ public class CloudCommitLog implements CommitLog {
     }
 
     @Override
-    public InsertResult insert(long offset, byte[] data, int dataStart, int insertSize) {
+    public InsertResult insert(long offset, byte[] data, int dataOffset, int dataLength) {
         return null;
     }
 

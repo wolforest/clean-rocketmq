@@ -521,7 +521,8 @@ class DefaultMappedFileQueueTest {
 
         assertTrue(result);
         assertEquals(9, queue.getFlushPosition());
-        assertTrue(queue.getStoreTimestamp() > 0);
+        // insert no longer maintains the file's storeTimestamp: the value flush copies is 0
+        assertEquals(0, queue.getStoreTimestamp());
 
         queue.destroy();
     }

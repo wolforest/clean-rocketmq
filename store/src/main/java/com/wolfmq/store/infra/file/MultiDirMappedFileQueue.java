@@ -186,7 +186,7 @@ public class MultiDirMappedFileQueue implements MappedFileQueue {
         if (null == last) {
             fileOffset = offset - offset % fileSize;
         } else {
-            fileOffset = last.getMinOffset() + offset % fileSize;
+            fileOffset = last.getMinOffset() + fileSize;
         }
 
         DefaultMappedFileQueue target = nextQueue();

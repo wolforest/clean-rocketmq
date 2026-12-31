@@ -44,11 +44,11 @@ public interface CommitLog extends Lifecycle {
      *
      * @param offset commitLog offset
      * @param data data
-     * @param dataStart data start position
-     * @param insertSize data size
+     * @param dataOffset data start position
+     * @param dataLength data size
      * @return insert result
      */
-    InsertResult insert(long offset, byte[] data, int dataStart, int insertSize);
+    InsertResult insert(long offset, byte[] data, int dataOffset, int dataLength);
 
     /**
      * Raw data selection for M/S mode
