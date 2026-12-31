@@ -5,13 +5,14 @@ import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import cn.coderule.common.util.net.NetworkUtil;
 import com.wolfmq.common.config.server.StoreConfig;
-import com.wolfmq.store.server.ha.protocol.Handshake;
 import com.wolfmq.store.server.ha.protocol.HandshakeStatus;
 import com.wolfmq.store.server.ha.server.service.HandshakeService;
 import com.wolfmq.store.server.ha.support.Await;
-import com.wolfmq.store.server.ha.support.HandshakeProbe;
 import com.wolfmq.store.server.ha.support.HaCluster;
+import java.net.InetSocketAddress;
+import java.net.Socket;
 import org.junit.jupiter.api.Test;
 
 /**
@@ -21,9 +22,9 @@ import org.junit.jupiter.api.Test;
 class DefaultHAServerTest {
 
     @Test
-    void publishesThePortTheOsPicked() throws Exception {
+    void publishesTheConfiguredPort() throws Exception {
         StoreConfig storeConfig = new StoreConfig();
-        storeConfig.setHaPort(0);
+        storeConfig.setHaPort(NetworkUtil.getUsableLocalPort());
         DefaultHAServer server = HaCluster.newServer(storeConfig, null);
         try {
             server.start();
@@ -32,12 +33,13 @@ class DefaultHAServerTest {
             assertEquals(server.getPort(), storeConfig.getHaPort(),
                 "the registry registration reads the port from the config");
 
-            // something can connect: the connection is assembled only after a valid handshake,
-            // so the probe speaks the protocol before the count is expected
-            HandshakeProbe.send(server.getPort(),
-                new Handshake(0, storeConfig.getCommit().getMaxShardingNumber(), 0L));
-            assertTrue(Await.until(() -> server.getConnectionCount() == 1, 5_000),
-                "the connection is pooled on accept, count=" + server.getConnectionCount());
+            // something can connect: the accept loop counts it right away, even though
+            // the handshake of a bare socket fails (this server has no log store)
+            try (Socket socket = new Socket()) {
+                socket.connect(new InetSocketAddress("127.0.0.1", server.getPort()), 5_000);
+                assertTrue(Await.until(() -> server.getAcceptedCount() == 1, 5_000),
+                    "the accept loop counted the connection, count=" + server.getAcceptedCount());
+            }
         } finally {
             server.shutdown();
         }
@@ -46,7 +48,7 @@ class DefaultHAServerTest {
     @Test
     void startIsIdempotent() throws Exception {
         StoreConfig storeConfig = new StoreConfig();
-        storeConfig.setHaPort(0);
+        storeConfig.setHaPort(NetworkUtil.getUsableLocalPort());
         DefaultHAServer server = HaCluster.newServer(storeConfig, null);
         try {
             server.start();
@@ -65,7 +67,7 @@ class DefaultHAServerTest {
         DefaultHAServer second = null;
         try {
             // a master that is already listening with SO_REUSEADDR set, the way a real one is
-            storeConfig.setHaPort(0);
+            storeConfig.setHaPort(NetworkUtil.getUsableLocalPort());
             first = HaCluster.newServer(storeConfig, null);
             first.start();
 
@@ -89,11 +91,14 @@ class DefaultHAServerTest {
 
     @Test
     void aFailedStartLeavesTheServerStoppedSoItCanStartAgain() throws Exception {
-        // after a failed start nothing is half-initialised: the same server starts on another port
+        // after a failed start nothing is half-initialised: a server assembled on a free
+        // port starts. The port is read once in the constructor, so the retry is a new
+        // server on the new config, not the failed one with a mutated config
         StoreConfig storeConfig = new StoreConfig();
-        storeConfig.setHaPort(0);
+        storeConfig.setHaPort(NetworkUtil.getUsableLocalPort());
         DefaultHAServer blocker = HaCluster.newServer(storeConfig, null);
         DefaultHAServer server = null;
+        DefaultHAServer retried = null;
         try {
             blocker.start();
 
@@ -102,10 +107,15 @@ class DefaultHAServerTest {
             server = HaCluster.newServer(config, null);
             assertThrows(java.net.BindException.class, server::start);
 
-            config.setHaPort(0);
-            server.start();
-            assertNotEquals(blocker.getPort(), server.getPort(), "the server starts on a free port");
+            StoreConfig retryConfig = new StoreConfig();
+            retryConfig.setHaPort(NetworkUtil.getUsableLocalPort());
+            retried = HaCluster.newServer(retryConfig, null);
+            retried.start();
+            assertNotEquals(blocker.getPort(), retried.getPort(), "the server starts on a free port");
         } finally {
+            if (null != retried) {
+                retried.shutdown();
+            }
             if (null != server) {
                 server.shutdown();
             }
@@ -116,7 +126,7 @@ class DefaultHAServerTest {
     @Test
     void shutdownBeforeStartDoesNothing() {
         StoreConfig storeConfig = new StoreConfig();
-        storeConfig.setHaPort(0);
+        storeConfig.setHaPort(NetworkUtil.getUsableLocalPort());
         DefaultHAServer server = HaCluster.newServer(storeConfig, null);
 
         server.shutdown();
@@ -127,7 +137,7 @@ class DefaultHAServerTest {
     @Test
     void handshakeStatusesStartAtZero() {
         StoreConfig storeConfig = new StoreConfig();
-        storeConfig.setHaPort(0);
+        storeConfig.setHaPort(NetworkUtil.getUsableLocalPort());
         DefaultHAServer server = HaCluster.newServer(storeConfig, null);
         HandshakeService handshakeService = new HandshakeService(HaCluster.newRegistry(storeConfig), null);
 

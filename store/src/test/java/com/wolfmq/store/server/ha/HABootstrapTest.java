@@ -1,6 +1,7 @@
 package com.wolfmq.store.server.ha;
 
 import cn.coderule.common.arch.container.ApplicationContext;
+import cn.coderule.common.util.net.NetworkUtil;
 import com.wolfmq.common.config.server.StoreConfig;
 import com.wolfmq.common.domain.messagequeue.dto.EnqueueFuture;
 import com.wolfmq.common.foundation.constant.ContextNamespace;
@@ -9,7 +10,7 @@ import com.wolfmq.common.testing.ConfigMock;
 import com.wolfmq.store.server.bootstrap.StoreRegister;
 import com.wolfmq.store.server.ha.client.HAClientGroup;
 import com.wolfmq.store.server.ha.server.HAServer;
-import com.wolfmq.store.server.ha.server.replication.CommitLogSynchronizer;
+import com.wolfmq.store.server.ha.server.replication.ReplicationCoordinator;
 import java.nio.file.Path;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
@@ -59,7 +60,7 @@ class HABootstrapTest {
         bootstrap.shutdown();
         bootstrap = null;
         assertFalse(isRegistered(HAClientGroup.class), "a master doesn't connect to anyone");
-        assertTrue(isRegistered(CommitLogSynchronizer.class), "the write path's hook is registered");
+        assertTrue(isRegistered(ReplicationCoordinator.class), "the write path's hook is registered");
 
         // after the shutdown nothing listens on the port any more
         assertThrows(java.io.IOException.class, () -> {
@@ -88,7 +89,7 @@ class HABootstrapTest {
                 "every client aims at the master's HA address from the config");
         }
         assertFalse(isRegistered(HAServer.class), "a slave doesn't listen");
-        assertTrue(isRegistered(CommitLogSynchronizer.class), "the write path's hook is registered");
+        assertTrue(isRegistered(ReplicationCoordinator.class), "the write path's hook is registered");
     }
 
     @Test
@@ -103,7 +104,7 @@ class HABootstrapTest {
         assertFalse(isRegistered(HAClientGroup.class), "no clients without HA");
 
         // the hook is a pass-through: the write path doesn't notice HA is off
-        CommitLogSynchronizer synchronizer = context.getBean(CommitLogSynchronizer.class);
+        ReplicationCoordinator synchronizer = context.getBean(ReplicationCoordinator.class);
         EnqueueFuture failed = EnqueueFuture.failure();
         assertSame(failed.getFuture(), synchronizer.sync(failed));
     }
@@ -114,7 +115,7 @@ class HABootstrapTest {
         storeConfig.setEnableHA(enableHA);
         storeConfig.setHaAddress("127.0.0.1:1");
         // an OS-picked port keeps tests from fighting over the default one
-        storeConfig.setHaPort(0);
+        storeConfig.setHaPort(NetworkUtil.getUsableLocalPort());
         return storeConfig;
     }
 

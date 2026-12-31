@@ -3,6 +3,7 @@ package com.wolfmq.store.server.ha;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import cn.coderule.common.util.net.NetworkUtil;
 import com.wolfmq.store.server.ha.server.DefaultHAServer;
 import com.wolfmq.store.server.ha.server.shard.ShardRegistry;
 import com.wolfmq.store.server.ha.server.service.HandshakeService;
@@ -65,7 +66,7 @@ class HAMasterRestartTest {
             cluster.getServer().shutdown();
             cluster.getMaster().flushAndStopServices();
             restarted = StorageNode.create(tmpDir, NAME + "-master", 1, 1);
-            restarted.getStoreConfig().setHaPort(0);
+            restarted.getStoreConfig().setHaPort(NetworkUtil.getUsableLocalPort());
             ShardRegistry restartedRegistry = HaCluster.newRegistry(restarted.getStoreConfig());
             HandshakeService restartedHandshakeService = new HandshakeService(
                 restartedRegistry, restarted.getCommitLogStore());

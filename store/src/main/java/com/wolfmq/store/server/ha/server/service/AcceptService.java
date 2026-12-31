@@ -58,18 +58,6 @@ public class AcceptService {
         joinAcceptThread();
     }
 
-    private void joinAcceptThread() {
-        Thread thread = acceptThread;
-        if (null == thread) {
-            return;
-        }
-        try {
-            thread.join(JOIN_TIMEOUT_MS);
-        } catch (InterruptedException e) {
-            Thread.currentThread().interrupt();
-        }
-    }
-
     /**
      * the handshake itself is done by the connection's own thread, the accept loop stays responsive
      */
@@ -118,6 +106,18 @@ public class AcceptService {
         } catch (Exception e) {
             IOUtil.closeQuietly(socketChannel);
             throw e;
+        }
+    }
+
+    private void joinAcceptThread() {
+        Thread thread = acceptThread;
+        if (null == thread) {
+            return;
+        }
+        try {
+            thread.join(JOIN_TIMEOUT_MS);
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
         }
     }
 

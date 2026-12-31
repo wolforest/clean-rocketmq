@@ -7,7 +7,7 @@ import com.wolfmq.common.foundation.lock.queue.EnqueueLock;
 import com.wolfmq.common.domain.message.MessageBO;
 import com.wolfmq.store.domain.commitlog.CommitLogFacade;
 import com.wolfmq.store.domain.consumequeue.service.ConsumeQueueFacade;
-import com.wolfmq.store.server.ha.server.replication.CommitLogSynchronizer;
+import com.wolfmq.store.server.ha.server.replication.ReplicationCoordinator;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.TimeUnit;
 import lombok.extern.slf4j.Slf4j;
@@ -18,7 +18,7 @@ public class EnqueueService {
     private final ConsumeQueueFacade consumeQueueFacade;
     private final CommitLogFacade commitLogFacade;
 
-    private CommitLogSynchronizer commitLogSynchronizer;
+    private ReplicationCoordinator commitLogSynchronizer;
     private final EnqueueLock enqueueLock;
 
     public EnqueueService(
@@ -33,7 +33,7 @@ public class EnqueueService {
         this.enqueueLock = new EnqueueLock();
     }
 
-    public void inject(CommitLogSynchronizer commitLogSynchronizer) {
+    public void inject(ReplicationCoordinator commitLogSynchronizer) {
         this.commitLogSynchronizer = commitLogSynchronizer;
     }
 

@@ -8,5 +8,7 @@ package com.wolfmq.store.server.ha.protocol;
  * @param maxShardingNumber how the slave encodes offsets, it must match the master's
  * @param slaveMaxOffset    encoded max offset of the shard on the slave
  */
-public record Handshake(int shardId, int maxShardingNumber, long slaveMaxOffset) {
-}
+public record Handshake(
+    int shardId,
+    int maxShardingNumber,
+    long slaveMaxOffset) { }

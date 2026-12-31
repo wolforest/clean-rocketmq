@@ -23,15 +23,12 @@ public class HAClientGroup implements Lifecycle {
     public HAClientGroup(StoreConfig storeConfig, CommitLogStore commitLogStore) {
         CommitConfig commitConfig = storeConfig.getCommit();
 
-        // one client per shard the slave's store has. maxShardingNumber is only the base offsets
-        // are encoded with: the master serves shardingNumber shards and rejects the rest.
         int shardingNumber = commitConfig.getShardingNumber();
-        int maxShardingNumber = commitConfig.getMaxShardingNumber();
         this.clients = new ArrayList<>(shardingNumber);
 
         for (int shardId = 0; shardId < shardingNumber; shardId++) {
             clients.add(
-                new DefaultHAClient(storeConfig, commitLogStore, shardId, maxShardingNumber)
+                new DefaultHAClient(shardId, storeConfig, commitLogStore)
             );
         }
     }

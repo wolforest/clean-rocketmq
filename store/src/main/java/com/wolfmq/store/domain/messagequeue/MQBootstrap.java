@@ -20,7 +20,7 @@ import com.wolfmq.store.domain.messagequeue.queue.MessageService;
 import com.wolfmq.store.domain.messagequeue.offset.OffsetService;
 import cn.coderule.common.arch.container.ApplicationContext;
 import com.wolfmq.common.foundation.constant.ContextNamespace;
-import com.wolfmq.store.server.ha.server.replication.CommitLogSynchronizer;
+import com.wolfmq.store.server.ha.server.replication.ReplicationCoordinator;
 import lombok.extern.slf4j.Slf4j;
 
 @Slf4j
@@ -57,7 +57,7 @@ public class MQBootstrap implements Lifecycle {
 
     @Override
     public void start() throws Exception {
-        CommitLogSynchronizer commitLogSynchronizer = context.getBean(CommitLogSynchronizer.class);
+        ReplicationCoordinator commitLogSynchronizer = context.getBean(ReplicationCoordinator.class);
         this.enqueueService.inject(commitLogSynchronizer);
 
         dequeueLock.start();

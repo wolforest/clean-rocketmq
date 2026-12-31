@@ -11,7 +11,7 @@ import com.wolfmq.common.foundation.mmap.InsertResult;
 import com.wolfmq.common.testing.MessageMock;
 import com.wolfmq.store.domain.commitlog.CommitLogFacade;
 import com.wolfmq.store.domain.consumequeue.service.ConsumeQueueFacade;
-import com.wolfmq.store.server.ha.server.replication.CommitLogSynchronizer;
+import com.wolfmq.store.server.ha.server.replication.ReplicationCoordinator;
 import java.util.concurrent.CompletableFuture;
 import org.junit.jupiter.api.Test;
 
@@ -32,7 +32,7 @@ class EnqueueServiceTest {
         storeConfig.setEnablePreAssignOffset(true);
         CommitLogFacade commitLog = mock(CommitLogFacade.class);
         ConsumeQueueFacade consumeQueueFacade = mock(ConsumeQueueFacade.class);
-        CommitLogSynchronizer synchronizer = mock(CommitLogSynchronizer.class);
+        ReplicationCoordinator synchronizer = mock(ReplicationCoordinator.class);
 
         EnqueueService service = new EnqueueService(storeConfig, commitLog, consumeQueueFacade);
         service.inject(synchronizer);
@@ -66,7 +66,7 @@ class EnqueueServiceTest {
 
         CommitLogFacade commitLog = mock(CommitLogFacade.class);
         ConsumeQueueFacade consumeQueueFacade = mock(ConsumeQueueFacade.class);
-        CommitLogSynchronizer synchronizer = mock(CommitLogSynchronizer.class);
+        ReplicationCoordinator synchronizer = mock(ReplicationCoordinator.class);
 
         EnqueueService service = new EnqueueService(storeConfig, commitLog, consumeQueueFacade);
         service.inject(synchronizer);

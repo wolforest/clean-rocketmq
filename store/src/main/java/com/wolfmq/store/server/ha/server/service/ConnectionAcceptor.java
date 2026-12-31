@@ -43,17 +43,23 @@ public class ConnectionAcceptor implements AcceptHandler {
     }
 
     @Override
-    public void handle(SocketChannel socketChannel) throws Exception {
+    public void handle(SocketChannel channel) throws Exception {
         acceptedCount.incrementAndGet();
 
-        // the connection is assembled only after the handshake succeeds: the session
-        // negotiates on its own thread and calls back with the receipt
-        new HandshakeNegotiator(socketChannel, handshakeService, shardRegistry, this).start();
+        // the connection is assembled only after the handshake succeeds:
+        // the session negotiates on its own thread
+        // and calls onHandshakeSucceeded back with the receipt.
+        new HandshakeNegotiator(
+            channel,
+            handshakeService,
+            shardRegistry,
+            this
+        ).start();
     }
 
     @Override
-    public void onHandshakeSucceeded(SocketChannel socketChannel, HandshakeReceipt receipt) {
-        DefaultHAConnection connection = new DefaultHAConnection(socketChannel, receipt, connectionPool);
+    public void onHandshakeSucceeded(SocketChannel channel, HandshakeReceipt receipt) {
+        DefaultHAConnection connection = new DefaultHAConnection(channel, receipt, connectionPool);
         connectionPool.addConnection(connection);
 
         log.info("HA server accepted a connection from {}", connection.getClientAddress());

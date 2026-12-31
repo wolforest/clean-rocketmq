@@ -12,7 +12,7 @@ import com.wolfmq.store.server.ha.server.service.ConnectionAcceptor;
 import com.wolfmq.store.server.ha.server.DefaultHAServer;
 import com.wolfmq.store.server.ha.server.HAServer;
 import com.wolfmq.store.server.ha.core.connection.ConnectionPool;
-import com.wolfmq.store.server.ha.server.replication.CommitLogSynchronizer;
+import com.wolfmq.store.server.ha.server.replication.ReplicationCoordinator;
 import com.wolfmq.store.server.ha.server.service.HandshakeService;
 import com.wolfmq.store.server.ha.server.shard.ShardRegistry;
 import lombok.extern.slf4j.Slf4j;
@@ -39,7 +39,7 @@ public class HABootstrap implements Lifecycle {
      */
     private ShardRegistry shardRegistry;
     private HAClientGroup haClientGroup;
-    private CommitLogSynchronizer commitLogSynchronizer;
+    private ReplicationCoordinator commitLogSynchronizer;
 
     public HABootstrap(ApplicationContext context) {
         this.context = context;
@@ -55,7 +55,7 @@ public class HABootstrap implements Lifecycle {
         initServerOrClient(storeConfig);
 
         // EnqueueService picks it up in start(): the hook of the write path
-        this.commitLogSynchronizer = new CommitLogSynchronizer(storeConfig, shardRegistry);
+        this.commitLogSynchronizer = new ReplicationCoordinator(storeConfig, shardRegistry);
         context.register(commitLogSynchronizer);
     }
 
@@ -85,7 +85,7 @@ public class HABootstrap implements Lifecycle {
         failure = shutdown("HA server", haServer, failure);
 
         if (null != commitLogSynchronizer) {
-            failure = shutdown(CommitLogSynchronizer.class.getSimpleName(), commitLogSynchronizer, failure);
+            failure = shutdown(ReplicationCoordinator.class.getSimpleName(), commitLogSynchronizer, failure);
         }
 
         failure = shutdown(ClusterService.class.getSimpleName(), clusterService, failure);

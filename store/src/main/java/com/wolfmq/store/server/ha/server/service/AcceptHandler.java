@@ -7,11 +7,12 @@ import java.nio.channels.SocketChannel;
  * connection machinery; a failure here closes the socket again
  */
 public interface AcceptHandler {
-    void handle(SocketChannel socketChannel) throws Exception;
+    void handle(SocketChannel channel) throws Exception;
 
     /**
-     * the handshake session succeeded: the outcome carries the shard, the slave's offset
-     * and the transfer start — the handler assembles the connection from it
+     * the handshake session succeeded:
+     * the receipt carries the shard, the slave's offset and the transfer start.
+     * the handler assembles the connection from it
      */
-    void onHandshakeSucceeded(SocketChannel socketChannel, HandshakeReceipt outcome);
+    void onHandshakeSucceeded(SocketChannel channel, HandshakeReceipt receipt);
 }

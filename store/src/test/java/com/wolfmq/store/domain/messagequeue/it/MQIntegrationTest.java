@@ -21,7 +21,7 @@ import com.wolfmq.store.domain.messagequeue.queue.DequeueService;
 import com.wolfmq.store.domain.messagequeue.queue.EnqueueService;
 import com.wolfmq.store.domain.messagequeue.queue.MessageService;
 import com.wolfmq.store.domain.messagequeue.offset.OffsetService;
-import com.wolfmq.store.server.ha.server.replication.CommitLogSynchronizer;
+import com.wolfmq.store.server.ha.server.replication.ReplicationCoordinator;
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.*;
@@ -33,8 +33,8 @@ import static org.mockito.Mockito.when;
 
 class MQIntegrationTest extends BaseMQIntegrationTest {
 
-    private CommitLogSynchronizer createSynchronizerMock() {
-        CommitLogSynchronizer synchronizer = mock(CommitLogSynchronizer.class);
+    private ReplicationCoordinator createSynchronizerMock() {
+        ReplicationCoordinator synchronizer = mock(ReplicationCoordinator.class);
         when(synchronizer.sync(any(EnqueueFuture.class))).thenAnswer(invocation -> {
             EnqueueFuture future = invocation.getArgument(0);
             return future.getFuture();
@@ -44,7 +44,7 @@ class MQIntegrationTest extends BaseMQIntegrationTest {
 
     @Test
     void testEnqueueServiceInsertSuccess() {
-        CommitLogSynchronizer synchronizer = createSynchronizerMock();
+        ReplicationCoordinator synchronizer = createSynchronizerMock();
         enqueueService.inject(synchronizer);
 
         MessageBO message = MessageMock.createMessage("MQ_TEST_TOPIC", 100);
@@ -60,7 +60,7 @@ class MQIntegrationTest extends BaseMQIntegrationTest {
         StoreConfig localConfig = new StoreConfig();
         localConfig.setEnablePreAssignOffset(false);
 
-        CommitLogSynchronizer synchronizer = createSynchronizerMock();
+        ReplicationCoordinator synchronizer = createSynchronizerMock();
 
         EnqueueService service = new EnqueueService(localConfig, commitLogFacade, consumeQueueFacade);
         service.inject(synchronizer);
@@ -76,7 +76,7 @@ class MQIntegrationTest extends BaseMQIntegrationTest {
 
     @Test
     void testMessageServiceGetMessageByOffset() {
-        CommitLogSynchronizer synchronizer = createSynchronizerMock();
+        ReplicationCoordinator synchronizer = createSynchronizerMock();
         enqueueService.inject(synchronizer);
 
         MessageBO message = MessageMock.createMessage("MQ_GET_TEST", 100);
@@ -195,7 +195,7 @@ class MQIntegrationTest extends BaseMQIntegrationTest {
 
     @Test
     void testDefaultMQServiceEnqueue() {
-        CommitLogSynchronizer synchronizer = createSynchronizerMock();
+        ReplicationCoordinator synchronizer = createSynchronizerMock();
         enqueueService.inject(synchronizer);
 
         DequeueService dequeueService = mock(DequeueService.class);
@@ -211,7 +211,7 @@ class MQIntegrationTest extends BaseMQIntegrationTest {
 
     @Test
     void testDefaultMQServiceGetMessage() {
-        CommitLogSynchronizer synchronizer = createSynchronizerMock();
+        ReplicationCoordinator synchronizer = createSynchronizerMock();
         enqueueService.inject(synchronizer);
 
         MessageBO message = MessageMock.createMessage("MQ_GET_SVC", 100);
@@ -312,7 +312,7 @@ class MQIntegrationTest extends BaseMQIntegrationTest {
     void testEnqueueServiceAssignOffsetWhenEnabled() {
         storeConfig.setEnablePreAssignOffset(true);
 
-        CommitLogSynchronizer synchronizer = createSynchronizerMock();
+        ReplicationCoordinator synchronizer = createSynchronizerMock();
         EnqueueService service = new EnqueueService(storeConfig, commitLogFacade, consumeQueueFacade);
         service.inject(synchronizer);
 

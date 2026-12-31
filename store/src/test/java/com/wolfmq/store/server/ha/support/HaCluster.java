@@ -1,5 +1,6 @@
 package com.wolfmq.store.server.ha.support;
 
+import cn.coderule.common.util.net.NetworkUtil;
 import com.wolfmq.common.config.server.StoreConfig;
 import com.wolfmq.common.server.store.api.CommitLogStore;
 import com.wolfmq.store.server.ha.client.HAClientGroup;
@@ -47,7 +48,7 @@ public final class HaCluster implements AutoCloseable {
 
     /**
      * the same assembly for a test that keeps using the shard table itself, the way the
-     * write path does after CommitLogSynchronizer took it directly
+     * write path does after ReplicationCoordinator took it directly
      */
     public static DefaultHAServer newServer(StoreConfig storeConfig, CommitLogStore logStore,
                                             ShardRegistry shardRegistry) {
@@ -96,7 +97,7 @@ public final class HaCluster implements AutoCloseable {
         DefaultHAServer server = null;
         HAClientGroup clients = null;
         try {
-            master.getStoreConfig().setHaPort(0);
+            master.getStoreConfig().setHaPort(NetworkUtil.getUsableLocalPort());
             master.getStoreConfig().setEnableHA(true);
             ShardRegistry shardRegistry = newRegistry(master.getStoreConfig());
             HandshakeService handshakeService = new HandshakeService(shardRegistry, master.getCommitLogStore());
@@ -143,7 +144,7 @@ public final class HaCluster implements AutoCloseable {
 
     /**
      * append a block to the master's shard and notify its transfer threads,
-     * the hook the write path has (CommitLogSynchronizer).
+     * the hook the write path has (ReplicationCoordinator).
      */
     public long writeRawAndNotify(int shardId, byte[] block) {
         long offset = Writer.writeRaw(master, shardId, block);

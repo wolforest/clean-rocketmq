@@ -17,22 +17,25 @@ import java.util.concurrent.TimeUnit;
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.*;
 
-public class CommitLogSynchronizerTest {
+public class ReplicationCoordinatorTest {
 
     private StoreConfig storeConfig;
     private ShardRegistry shardRegistry;
-    private CommitLogSynchronizer synchronizer;
+    private ReplicationCoordinator synchronizer;
 
     @BeforeEach
     void setUp() {
         storeConfig = new StoreConfig();
+        // the 7 replication-path tests below exercise the master behaviour, which the
+        // shouldSkip guard only unlocks when HA is on
+        storeConfig.setEnableHA(true);
         shardRegistry = mock(ShardRegistry.class);
-        synchronizer = new CommitLogSynchronizer(storeConfig, shardRegistry);
+        synchronizer = new ReplicationCoordinator(storeConfig, shardRegistry);
     }
 
     @Test
     void testGetServiceName() {
-        assertEquals("CommitLogSynchronizer", synchronizer.getServiceName());
+        assertEquals("ReplicationCoordinator", synchronizer.getServiceName());
     }
 
     /**
@@ -56,7 +59,7 @@ public class CommitLogSynchronizerTest {
     @Test
     void testSyncIsAPassThroughWhenThereIsNoHAServer() throws Exception {
         // HA off, or the store is a slave
-        CommitLogSynchronizer passThrough = new CommitLogSynchronizer(storeConfig);
+        ReplicationCoordinator passThrough = new ReplicationCoordinator(storeConfig);
         EnqueueFuture enqueueFuture = stored(1000L, 100);
 
         CompletableFuture<EnqueueResult> result = passThrough.sync(enqueueFuture);

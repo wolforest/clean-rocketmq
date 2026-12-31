@@ -72,4 +72,16 @@ public class HAShard {
             transfer.wakeup();
         }
     }
+
+    public long encode(long offset) {
+        return codec.encode(offset);
+    }
+
+    public long decode(long offset) {
+        return codec.decode(offset);
+    }
+
+    public int shardIdOf(long offset) {
+        return codec.shardIdOf(offset);
+    }
 }

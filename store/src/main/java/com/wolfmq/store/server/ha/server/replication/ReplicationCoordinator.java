@@ -30,7 +30,7 @@ import lombok.extern.slf4j.Slf4j;
  * polls only while writes are waiting.
  */
 @Slf4j
-public class CommitLogSynchronizer extends ServiceThread implements Lifecycle {
+public class ReplicationCoordinator extends ServiceThread implements Lifecycle {
 
     /**
      * how often the pending writes are checked against the slaves' acknowledgements
@@ -59,11 +59,11 @@ public class CommitLogSynchronizer extends ServiceThread implements Lifecycle {
      */
     private final AtomicBoolean shutdownRequested = new AtomicBoolean(false);
 
-    public CommitLogSynchronizer(StoreConfig storeConfig) {
+    public ReplicationCoordinator(StoreConfig storeConfig) {
         this(storeConfig, null);
     }
 
-    public CommitLogSynchronizer(StoreConfig storeConfig, ShardRegistry shardRegistry) {
+    public ReplicationCoordinator(StoreConfig storeConfig, ShardRegistry shardRegistry) {
         this.storeConfig = storeConfig;
         this.shardRegistry = shardRegistry;
         this.codec = new OffsetCodec(storeConfig.getCommit().getMaxShardingNumber());
@@ -73,7 +73,7 @@ public class CommitLogSynchronizer extends ServiceThread implements Lifecycle {
 
     @Override
     public String getServiceName() {
-        return CommitLogSynchronizer.class.getSimpleName();
+        return ReplicationCoordinator.class.getSimpleName();
     }
 
     /**

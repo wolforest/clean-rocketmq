@@ -5,7 +5,6 @@ import com.wolfmq.store.server.ha.protocol.Handshake;
 import com.wolfmq.store.server.ha.protocol.HandshakeAck;
 import com.wolfmq.store.server.ha.protocol.HandshakeResult;
 import com.wolfmq.store.server.ha.protocol.HandshakeStatus;
-import com.wolfmq.store.server.ha.server.shard.HAShard;
 import com.wolfmq.store.server.ha.server.shard.ShardRegistry;
 import java.util.EnumMap;
 import java.util.Map;
@@ -19,12 +18,12 @@ public class HandshakeService {
 
     private final ShardRegistry shardRegistry;
     private final CommitLogStore commitLogStore;
-    private final Map<HandshakeStatus, AtomicInteger> outcomes;
+    private final Map<HandshakeStatus, AtomicInteger> receipts;
 
     public HandshakeService(ShardRegistry shardRegistry, CommitLogStore commitLogStore) {
         this.shardRegistry = shardRegistry;
         this.commitLogStore = commitLogStore;
-        this.outcomes = initOutcomes();
+        this.receipts = initReceipts();
     }
 
     /**
@@ -35,6 +34,31 @@ public class HandshakeService {
      */
     public HandshakeResult validate(Handshake handshake) {
         int shardId = handshake.shardId();
+        long slaveMaxOffset = handshake.slaveMaxOffset();
+
+        HandshakeResult invalid = rejectIfInvalid(handshake, shardId, slaveMaxOffset);
+        if (null != invalid) {
+            return invalid;
+        }
+
+        long masterMinOffset = commitLogStore.getMinOffset(shardId);
+        long masterMaxOffset = commitLogStore.getMaxOffset(shardId);
+
+        if (isFreshShard(shardId, slaveMaxOffset)) {
+            return new HandshakeResult(HandshakeStatus.OK, masterMinOffset);
+        }
+
+        return judgePosition(slaveMaxOffset, masterMinOffset, masterMaxOffset);
+    }
+
+    /**
+     * the structural checks, in verdict order: the shard must exist, both sides must
+     * encode offsets the same way, and the reported offset must belong to the claimed
+     * shard.
+     *
+     * @return the rejection, or null when the structure is sound
+     */
+    private HandshakeResult rejectIfInvalid(Handshake handshake, int shardId, long slaveMaxOffset) {
         if (shardId < 0 || shardId >= shardRegistry.getShardCount()) {
             return HandshakeResult.reject(HandshakeStatus.INVALID_SHARD);
         }
@@ -42,18 +66,33 @@ public class HandshakeService {
             return HandshakeResult.reject(HandshakeStatus.SHARDING_MISMATCH);
         }
 
-        HAShard shard = shardRegistry.getShard(shardId);
-        long slaveMaxOffset = handshake.slaveMaxOffset();
-        if (slaveMaxOffset < 0 || shard.getCodec().shardIdOf(slaveMaxOffset) != shardId) {
+        // the negative check comes first: shardIdOf rejects negative offsets with an exception
+        if (slaveMaxOffset < 0) {
             return HandshakeResult.reject(HandshakeStatus.INVALID_SHARD);
         }
 
-        long masterMinOffset = commitLogStore.getMinOffset(shardId);
-        long masterMaxOffset = commitLogStore.getMaxOffset(shardId);
+        int offsetShardId = shardRegistry.getShard(shardId)
+            .shardIdOf(slaveMaxOffset);
 
-        if (0 == shard.getCodec().decode(slaveMaxOffset)) {
-            return new HandshakeResult(HandshakeStatus.OK, masterMinOffset);
+        if (offsetShardId != shardId) {
+            return HandshakeResult.reject(HandshakeStatus.INVALID_SHARD);
         }
+
+        return null;
+    }
+
+    /**
+     * a fresh shard holds nothing on the slave: its reported position decodes to physical
+     * offset zero
+     */
+    private boolean isFreshShard(int shardId, long slaveMaxOffset) {
+        return 0 == shardRegistry.getShard(shardId).getCodec().decode(slaveMaxOffset);
+    }
+
+    /**
+     * a non-fresh slave is judged against the range the master still holds
+     */
+    private HandshakeResult judgePosition(long slaveMaxOffset, long masterMinOffset, long masterMaxOffset) {
         if (slaveMaxOffset > masterMaxOffset) {
             return HandshakeResult.reject(HandshakeStatus.SLAVE_AHEAD);
         }
@@ -84,17 +123,17 @@ public class HandshakeService {
      * a handshake ended with the status, counted for tests and diagnosis
      */
     public void record(HandshakeStatus status) {
-        outcomes.get(status).incrementAndGet();
+        receipts.get(status).incrementAndGet();
     }
 
     /**
      * @return how many handshakes ended with the status since the server started
      */
     public int getCount(HandshakeStatus status) {
-        return outcomes.get(status).get();
+        return receipts.get(status).get();
     }
 
-    private Map<HandshakeStatus, AtomicInteger> initOutcomes() {
+    private Map<HandshakeStatus, AtomicInteger> initReceipts() {
         Map<HandshakeStatus, AtomicInteger> result = new EnumMap<>(HandshakeStatus.class);
         for (HandshakeStatus status : HandshakeStatus.values()) {
             result.put(status, new AtomicInteger());

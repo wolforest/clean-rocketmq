@@ -8,7 +8,7 @@ import com.wolfmq.common.domain.messagequeue.dto.EnqueueFuture;
 import com.wolfmq.common.domain.messagequeue.dto.EnqueueResult;
 import com.wolfmq.common.domain.messagequeue.dto.EnqueueStatus;
 import com.wolfmq.common.testing.MessageMock;
-import com.wolfmq.store.server.ha.server.replication.CommitLogSynchronizer;
+import com.wolfmq.store.server.ha.server.replication.ReplicationCoordinator;
 import com.wolfmq.store.server.ha.support.HaCluster;
 import com.wolfmq.store.server.ha.support.StorageNode;
 import com.wolfmq.store.server.ha.support.Writer;
@@ -22,7 +22,7 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
 /**
- * SYNC / ASYNC semantics through the write path's hook, CommitLogSynchronizer.sync(),
+ * SYNC / ASYNC semantics through the write path's hook, ReplicationCoordinator.sync(),
  * with real encoded messages: what a write waits for is what the slave really holds.
  */
 class HASyncMasterTest {
@@ -42,7 +42,7 @@ class HASyncMasterTest {
 
             StorageNode master = cluster.getMaster();
             master.getStoreConfig().setSyncReplication(true);
-            CommitLogSynchronizer synchronizer = new CommitLogSynchronizer(
+            ReplicationCoordinator synchronizer = new ReplicationCoordinator(
                 master.getStoreConfig(), cluster.getShardRegistry());
             try {
                 // 10KB messages don't fill a 1MB file exactly: 150 of them cross file boundaries
@@ -79,7 +79,7 @@ class HASyncMasterTest {
             StorageNode master = cluster.getMaster();
             master.getStoreConfig().setSyncReplication(true);
             master.getStoreConfig().setSlaveTimeout(300);
-            CommitLogSynchronizer synchronizer = new CommitLogSynchronizer(
+            ReplicationCoordinator synchronizer = new ReplicationCoordinator(
                 master.getStoreConfig(), cluster.getShardRegistry());
             try {
                 // what the write path does: store the message, then hand the future to the hook
@@ -111,7 +111,7 @@ class HASyncMasterTest {
         HaCluster cluster = HaCluster.create(tmpDir, "async", 1, 1, false);
         try {
             StorageNode master = cluster.getMaster();
-            CommitLogSynchronizer synchronizer = new CommitLogSynchronizer(
+            ReplicationCoordinator synchronizer = new ReplicationCoordinator(
                 master.getStoreConfig(), cluster.getShardRegistry());
             try {
                 List<MessageBO> messages = Writer.writeMessages(master, 20, 1024);
@@ -136,7 +136,7 @@ class HASyncMasterTest {
         try {
             assertTrue(cluster.awaitAllConnected(10_000), "the slave did not connect");
             StorageNode master = cluster.getMaster();
-            CommitLogSynchronizer synchronizer = new CommitLogSynchronizer(
+            ReplicationCoordinator synchronizer = new ReplicationCoordinator(
                 master.getStoreConfig(), cluster.getShardRegistry());
             try {
                 // real messages land on random shards; the last one written to every shard
@@ -176,7 +176,7 @@ class HASyncMasterTest {
     /**
      * the write path: store the message, then hand the future to the hook
      */
-    private static EnqueueResult write(CommitLogSynchronizer synchronizer, StorageNode master, MessageBO messageBO)
+    private static EnqueueResult write(ReplicationCoordinator synchronizer, StorageNode master, MessageBO messageBO)
         throws Exception {
         EnqueueFuture stored = master.getFacade().insert(messageBO);
         CompletableFuture<EnqueueResult> synced = synchronizer.sync(stored);

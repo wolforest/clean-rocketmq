@@ -36,9 +36,9 @@ class LayerDependencyTest {
         "com.wolfmq.store.domain.meta.DefaultTopicService"
             + " -> com.wolfmq.store.server.bootstrap.StoreRegister",
         "com.wolfmq.store.domain.messagequeue.queue.EnqueueService"
-            + " -> com.wolfmq.store.server.ha.server.replication.CommitLogSynchronizer",
+            + " -> com.wolfmq.store.server.ha.server.replication.ReplicationCoordinator",
         "com.wolfmq.store.domain.messagequeue.MQBootstrap"
-            + " -> com.wolfmq.store.server.ha.server.replication.CommitLogSynchronizer"
+            + " -> com.wolfmq.store.server.ha.server.replication.ReplicationCoordinator"
     );
 
     static Stream<String> businessModules() {

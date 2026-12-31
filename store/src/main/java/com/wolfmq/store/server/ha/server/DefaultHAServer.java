@@ -96,15 +96,15 @@ public class DefaultHAServer implements HAServer {
             return;
         }
 
-        // stop the accept loop first and close the listen socket: a slave that reconnects
-        // while the live connections are being closed would otherwise be accepted into a
-        // server that is already down, and survive the cleanup behind it. The loop exits
-        // on its own flag, not on a ClosedSelectorException.
+        // stop the accept loop first and close the listen socket:
+        // a slave that reconnects while the live connections are being closed
+        // would otherwise be accepted into a server that is already down,
+        // and survive the cleanup behind it.
+        // The loop exits on its own flag, not on a ClosedSelectorException.
         acceptService.shutdown();
         IOUtil.closeQuietly(serverChannel);
 
         connectionPool.closeAllConnections();
-
         IOUtil.closeQuietly(selector);
 
         log.info("HA server stopped, port={}", port);

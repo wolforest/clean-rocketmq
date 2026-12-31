@@ -6,7 +6,7 @@ import java.util.concurrent.CompletableFuture;
 /**
  * one SYNC write waiting for a slave to acknowledge it: the shard position to reach, the
  * result to complete when it does (or runs into the deadline), and the caller's future.
- * Package-private: it is CommitLogSynchronizer's own bookkeeping.
+ * Package-private: it is ReplicationCoordinator's own bookkeeping.
  */
 final class ReplicaWaiter {
 

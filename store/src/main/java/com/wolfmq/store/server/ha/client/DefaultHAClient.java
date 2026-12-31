@@ -2,21 +2,15 @@ package com.wolfmq.store.server.ha.client;
 
 import cn.coderule.common.concurrent.thread.ServiceThread;
 import cn.coderule.common.util.io.IOUtil;
-import cn.coderule.common.util.net.NetworkUtil;
 import com.wolfmq.common.config.server.StoreConfig;
 import com.wolfmq.common.server.store.api.CommitLogStore;
-import com.wolfmq.store.domain.offset.commitlog.OffsetCodec;
 import com.wolfmq.store.server.ha.client.replication.CommitLogReceiver;
 import com.wolfmq.store.server.ha.client.replication.SlaveOffsetReporter;
+import com.wolfmq.store.server.ha.client.service.HandshakeTicket;
+import com.wolfmq.store.server.ha.client.service.MasterHandshake;
 import com.wolfmq.store.server.ha.core.connection.ConnectionState;
 import com.wolfmq.store.server.ha.core.monitor.FlowMonitor;
-import com.wolfmq.store.server.ha.protocol.HAProtocol;
-import com.wolfmq.store.server.ha.protocol.Handshake;
-import com.wolfmq.store.server.ha.protocol.HandshakeAck;
-import com.wolfmq.store.server.ha.protocol.HandshakeStatus;
 import java.io.IOException;
-import java.net.SocketAddress;
-import java.nio.ByteBuffer;
 import java.nio.channels.SelectionKey;
 import java.nio.channels.Selector;
 import java.nio.channels.SocketChannel;
@@ -25,16 +19,16 @@ import lombok.Getter;
 import lombok.extern.slf4j.Slf4j;
 
 /**
- * slave-side thread for ONE shard: it owns one connection to the master.
+ * slave-side thread for ONE shard: it owns the connection to the master and its state machine.
  * <pre>
- *   READY    -> connect + handshake, both bounded by HANDSHAKE_TIMEOUT_MS. A rejection is
- *               reported as lastReject and retried
+ *   READY    -> {@link MasterHandshake#negotiate()}, A rejection is reported as lastReject
+ *               and retried after RECONNECT_DELAY_MS
  *   TRANSFER -> read transfer frames, append them, report the shard's max offset
  * </pre>
  * A master from which nothing is heard for haHouseKeepingInterval, not even a heartbeat,
  * is dropped and looked for again.
- * The master's HA address is read from StoreConfig.haAddress on every attempt, so an address
- * refreshed from the registry is picked up with the next (re)connect.
+ * The master's HA address is read from StoreConfig.haAddress on every attempt (inside the
+ * negotiator), so an address refreshed from the registry is picked up with the next (re)connect.
  */
 @Slf4j
 public class DefaultHAClient extends ServiceThread implements HAClient {
@@ -43,11 +37,8 @@ public class DefaultHAClient extends ServiceThread implements HAClient {
      * how long to wait before the next attempt to reach the master
      */
     private static final long RECONNECT_DELAY_MS = 1_000;
-
-    /**
-     * value of lastReject while the master's HA address is not known
-     */
-    private static final String NO_MASTER_HA_ADDRESS = "NO_MASTER_HA_ADDRESS";
+    /** bounded, so the heartbeat and the housekeeping check run even while the master says nothing */
+    private static final int SELECT_TIMEOUT_MS = 1_000;
 
     @Getter
     private final StoreConfig storeConfig;
@@ -55,21 +46,13 @@ public class DefaultHAClient extends ServiceThread implements HAClient {
     private final CommitLogStore commitLogStore;
     @Getter
     private final int shardId;
-    @Getter
-    private final OffsetCodec codec;
-    private final int maxShardingNumber;
 
     @Getter
     private volatile ConnectionState connectionState = ConnectionState.READY;
-    /**
-     * why the last attempt to connect was refused, null after a successful handshake
-     */
-    @Getter
-    private volatile String lastReject;
-    @Getter
-    private final AtomicInteger handshakeAttempts = new AtomicInteger();
     @Getter
     private final AtomicInteger connectedCount = new AtomicInteger();
+
+    private final MasterHandshake masterHandshake;
 
     @Getter private volatile SocketChannel socketChannel;
     private volatile Selector selector;
@@ -78,20 +61,20 @@ public class DefaultHAClient extends ServiceThread implements HAClient {
     @Getter private final SlaveOffsetReporter reporter;
 
     public DefaultHAClient(
-        StoreConfig storeConfig,
-        CommitLogStore commitLogStore,
         int shardId,
-        int maxShardingNumber
+        StoreConfig storeConfig,
+        CommitLogStore commitLogStore
     ) {
         this.storeConfig = storeConfig;
         this.commitLogStore = commitLogStore;
         this.shardId = shardId;
-        this.maxShardingNumber = maxShardingNumber;
-        this.codec = new OffsetCodec(shardId, maxShardingNumber);
 
         this.flowMonitor = new FlowMonitor(storeConfig);
-        this.receiver = new CommitLogReceiver(this);
-        this.reporter = new SlaveOffsetReporter(this);
+        this.masterHandshake = new MasterHandshake(shardId, storeConfig, commitLogStore);
+
+        this.reporter = new SlaveOffsetReporter(storeConfig, commitLogStore, shardId);
+        this.receiver = new CommitLogReceiver(commitLogStore, shardId, flowMonitor, reporter);
+
         this.setDaemon(true);
     }
 
@@ -102,18 +85,11 @@ public class DefaultHAClient extends ServiceThread implements HAClient {
 
     @Override
     public void run() {
-        try {
-            flowMonitor.start();
-        } catch (Exception e) {
-            log.error("{} flow monitor start failed", getServiceName(), e);
-        }
+        startFlowMonitor();
 
         while (!isStopped()) {
             try {
-                if (ConnectionState.READY == connectionState) {
-                    if (!connectMaster()) {
-                        await(RECONNECT_DELAY_MS);
-                    }
+                if (isConnectingMaster()) {
                     continue;
                 }
 
@@ -122,23 +98,14 @@ public class DefaultHAClient extends ServiceThread implements HAClient {
                     continue;
                 }
 
-                // the master sends a frame, at worst a heartbeat, every haHeartbeatInterval
-                long interval = System.currentTimeMillis() - receiver.getLastReadTime();
-                if (interval > storeConfig.getHaHouseKeepingInterval()) {
-                    log.warn("shard {}: nothing was heard from the master for {}ms, close the connection",
-                        shardId, interval);
-                    closeMaster();
-                }
+                closeMasterIfSilent();
             } catch (Exception e) {
                 log.warn("{} error", getServiceName(), e);
                 closeMaster();
             }
         }
 
-        // this thread is the only user of the connection, so it closes it too
-        flowMonitor.shutdown(true);
-        closeMaster();
-        log.info("{} ended", getServiceName());
+        releaseResources();
     }
 
     @Override
@@ -146,155 +113,15 @@ public class DefaultHAClient extends ServiceThread implements HAClient {
         return storeConfig.getHaAddress();
     }
 
-    private boolean connectMaster() throws Exception {
-        String address = storeConfig.getHaAddress();
-        if (null == address || address.isBlank()) {
-            awaitMasterAddress();
-            return false;
-        }
-
-        handshakeAttempts.incrementAndGet();
-
-        SocketChannel channel = SocketChannel.open();
-        try {
-            // non-blocking from the start: the handshake bounds itself with a selector, a socket
-            // read timeout is not honored by a blocking SocketChannel on every JDK
-            channel.configureBlocking(false);
-            channel.socket().setSoLinger(false, -1);
-            channel.socket().setTcpNoDelay(true);
-
-            long deadline = System.currentTimeMillis() + HAProtocol.HANDSHAKE_TIMEOUT_MS;
-            if (!connectWithin(channel, address, deadline)) {
-                IOUtil.closeQuietly(channel);
-                return false;
-            }
-
-            long slaveMaxOffset = commitLogStore.getMaxOffset(shardId);
-            HandshakeAck ack = exchangeHandshake(channel, address, slaveMaxOffset, deadline);
-            if (null == ack || ack.status() != HandshakeStatus.OK) {
-                if (null != ack) {
-                    recordRejectedAck(ack, address, slaveMaxOffset);
-                }
-                IOUtil.closeQuietly(channel);
-                return false;
-            }
-
-            acceptConnection(channel, address, slaveMaxOffset);
-            return true;
-        } catch (IOException e) {
-            // refused, timed out, ...: the master is (still) not there
-            lastReject = "CONNECT_FAILED: " + e;
-            logConnectFailure(address, e);
-            IOUtil.closeQuietly(channel);
-            return false;
-        } catch (RuntimeException e) {
-            // an address that isn't host:port, or anything else unexpected. It is retried after
-            // the reconnect delay like a refused to connect, not in a tight loop
-            lastReject = "CONNECT_FAILED: " + e;
-            log.error("shard {}: can't connect to master {}: {}", shardId, address, e.toString());
-            IOUtil.closeQuietly(channel);
-            return false;
-        }
-    }
-
     /**
-     * the master's HA address is not configured (or not discovered from the registry yet);
-     * the rejection reason is warned once, not once per retry
+     * why the last attempt to connect was refused, null after a successful handshake
      */
-    private void awaitMasterAddress() {
-        if (!NO_MASTER_HA_ADDRESS.equals(lastReject)) {
-            this.lastReject = NO_MASTER_HA_ADDRESS;
-            log.warn("shard {}: waits for the master's HA address (haAddress)", shardId);
-        }
+    public String getLastReject() {
+        return masterHandshake.getLastReject();
     }
 
-    private boolean connectWithin(SocketChannel channel, String address, long deadline) throws IOException {
-        SocketAddress socketAddress = NetworkUtil.toSocketAddress(address);
-        if (!channel.connect(socketAddress)
-            && !NetworkUtil.waitConnected(channel, deadline)) {
-            lastReject = "CONNECT_FAILED: not connected within " + HAProtocol.HANDSHAKE_TIMEOUT_MS + "ms";
-            return false;
-        }
-        return true;
-    }
-
-    /**
-     * send the slave's handshake and receive the master's ack, both bounded by the deadline.
-     * The ack is returned even when the master rejected the slave — {@code null} means the
-     * exchange itself didn't complete, lastReject carries why
-     */
-    private HandshakeAck exchangeHandshake(SocketChannel channel, String address, long slaveMaxOffset, long deadline) {
-        Handshake handshake = new Handshake(shardId, maxShardingNumber, slaveMaxOffset);
-        if (!NetworkUtil.writeFully(channel, HAProtocol.encodeHandshake(handshake), deadline)) {
-            lastReject = "NO_HANDSHAKE_ACK";
-            return null;
-        }
-
-        ByteBuffer ackBuffer = ByteBuffer.allocate(HAProtocol.HANDSHAKE_ACK_SIZE);
-        if (!NetworkUtil.readFully(channel, ackBuffer, deadline)) {
-            lastReject = "NO_HANDSHAKE_ACK";
-            return null;
-        }
-        ackBuffer.flip();
-
-        HandshakeAck ack = HAProtocol.decodeHandshakeAck(ackBuffer);
-        if (null == ack) {
-            lastReject = "INVALID_HANDSHAKE_ACK";
-            log.error("shard {}: master {} sent an unknown handshake ack", shardId, address);
-        }
-        return ack;
-    }
-
-    private void recordRejectedAck(HandshakeAck ack, String address, long slaveMaxOffset) {
-        lastReject = String.format("%s: shard=%d, slave[min=%d, max=%d], master[min=%d, max=%d]",
-            ack.status(), shardId,
-            commitLogStore.getMinOffset(shardId), slaveMaxOffset,
-            ack.masterMinOffset(), ack.masterMaxOffset());
-        log.error("shard {}: handshake rejected by master {}: {}", shardId, address, lastReject);
-    }
-
-    private void acceptConnection(SocketChannel channel, String address, long slaveMaxOffset) throws IOException {
-        // accepted: receive
-        this.socketChannel = channel;
-        this.selector = Selector.open();
-        channel.register(selector, SelectionKey.OP_READ);
-
-        receiver.reset();
-        reporter.reset();
-        lastReject = null;
-        connectedCount.incrementAndGet();
-        this.connectionState = ConnectionState.TRANSFER;
-
-        log.info("shard {}: connected to master {}, slaveMaxOffset={}", shardId, address, slaveMaxOffset);
-    }
-
-    /**
-     * a master that is down is refused once a second: the first failure and one a minute are
-     * worth a warning, the rest is debugged
-     */
-    private void logConnectFailure(String address, IOException e) {
-        int attempt = handshakeAttempts.get();
-        if (1 == attempt || 0 == attempt % 60) {
-            log.warn("shard {}: connect to master {} failed: {}", shardId, address, e.toString());
-        } else {
-            log.debug("shard {}: connect to master {} failed: {}", shardId, address, e.toString());
-        }
-    }
-
-    private boolean transferFromMaster() throws Exception {
-        if (reporter.isTimeToHeartbeat()) {
-            if (!reporter.report(commitLogStore.getMaxOffset(shardId))) {
-                return false;
-            }
-        }
-
-        selector.select(1000);
-
-        if (!receiver.receive()) {
-            return false;
-        }
-
-        return reporter.report();
+    public AtomicInteger getHandshakeAttempts() {
+        return masterHandshake.getHandshakeAttempts();
     }
 
     /**
@@ -305,6 +132,104 @@ public class DefaultHAClient extends ServiceThread implements HAClient {
      */
     public void disconnect() {
         IOUtil.closeQuietly(this.socketChannel);
+    }
+
+    private void startFlowMonitor() {
+        try {
+            flowMonitor.start();
+        } catch (Exception e) {
+            log.error("{} flow monitor start failed", getServiceName(), e);
+        }
+    }
+
+    private boolean isConnectingMaster() throws Exception {
+        if (ConnectionState.READY != connectionState) {
+            return false;
+        }
+
+        if (!connectMaster()) {
+            await(RECONNECT_DELAY_MS);
+        }
+
+        return true;
+    }
+
+    private boolean connectMaster() throws Exception {
+        HandshakeTicket ticket = masterHandshake.negotiate();
+        if (!ticket.accepted()) {
+            return false;
+        }
+
+        try {
+            acceptConnection(ticket);
+        } catch (IOException e) {
+            // the handshake went through but the reception side couldn't be set up: the
+            // reason is recorded like any other connect failure, and retried just the same
+            IOUtil.closeQuietly(ticket.channel());
+            masterHandshake.recordConnectFailure(ticket.address(), e);
+            return false;
+        }
+        return true;
+    }
+
+    private void releaseResources() {
+        // this thread is the only user of the connection, so it closes it too
+        flowMonitor.shutdown(true);
+        closeMaster();
+        log.info("{} ended", getServiceName());
+    }
+
+    private void closeMasterIfSilent() {
+        // the master sends a frame, at worst a heartbeat, every haHeartbeatInterval
+        if (!isMasterSilent()) {
+            return;
+        }
+
+        log.warn("shard {}: nothing was heard from the master for {}ms, close the connection",
+            shardId, silentForMs());
+        closeMaster();
+    }
+
+    private void acceptConnection(HandshakeTicket ticket) throws IOException {
+        // accepted: receive
+        this.socketChannel = ticket.channel();
+        this.selector = Selector.open();
+        ticket.channel().register(selector, SelectionKey.OP_READ);
+
+        receiver.reset();
+        reporter.reset();
+        connectedCount.incrementAndGet();
+        this.connectionState = ConnectionState.TRANSFER;
+
+        log.info("shard {}: connected to master {}, slaveMaxOffset={}", shardId, ticket.address(), ticket.slaveMaxOffset());
+    }
+
+    private boolean transferFromMaster() throws Exception {
+        // this thread alone swaps the socket, the snapshot is what this round works with
+        SocketChannel channel = this.socketChannel;
+
+        if (reporter.isTimeToHeartbeat()) {
+            if (!reporter.report(channel, commitLogStore.getMaxOffset(shardId))) {
+                return false;
+            }
+        }
+
+        selector.select(SELECT_TIMEOUT_MS);
+
+        if (!receiver.receive(channel)) {
+            return false;
+        }
+
+        return reporter.report(channel);
+    }
+
+    /** how long the master sent nothing, not even a heartbeat */
+    private long silentForMs() {
+        return System.currentTimeMillis() - receiver.getLastReadTime();
+    }
+
+    private boolean isMasterSilent() {
+        return silentForMs() > storeConfig.getHaHouseKeepingInterval();
     }
 
     /**

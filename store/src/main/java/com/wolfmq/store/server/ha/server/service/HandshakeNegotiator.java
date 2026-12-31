@@ -50,9 +50,9 @@ public class HandshakeNegotiator {
 
     private void run() {
         try {
-            HandshakeReceipt outcome = negotiate();
-            if (null != outcome) {
-                handler.onHandshakeSucceeded(socketChannel, outcome);
+            HandshakeReceipt receipt = negotiate();
+            if (null != receipt) {
+                handler.onHandshakeSucceeded(socketChannel, receipt);
             } else {
                 IOUtil.closeQuietly(socketChannel);
             }
@@ -66,35 +66,74 @@ public class HandshakeNegotiator {
      * the negotiation itself: bounded by a deadline, answered with an ack either way —
      * a rejected slave is told why, with both sides' held ranges for the diagnosis.
      *
-     * @return the outcome on success, null when the session ends with a closed socket
+     * @return the receipt on success, null when the session ends with a closed socket
      */
     private HandshakeReceipt negotiate() {
-        int timeoutMs = HAProtocol.HANDSHAKE_TIMEOUT_MS;
-        long deadline = System.currentTimeMillis() + timeoutMs;
-
+        long deadline = System.currentTimeMillis() + HAProtocol.HANDSHAKE_TIMEOUT_MS;
         ByteBuffer buffer = ByteBuffer.allocate(HAProtocol.HANDSHAKE_SIZE);
-        if (!NetworkUtil.readFully(socketChannel, buffer, deadline)) {
-            handshakeService.record(HandshakeStatus.INVALID_HANDSHAKE);
-            log.warn("handshake with {} failed: no complete handshake in {}ms", clientAddress, timeoutMs);
-            // nothing was decoded: there is no handshake to answer
+
+        if (!readHandshake(buffer, deadline)) {
             return null;
         }
-        buffer.flip();
 
-        Handshake handshake = HAProtocol.decodeHandshake(buffer);
+        Handshake handshake = HAProtocol.decodeHandshake(buffer.flip());
+        HandshakeResult result = judge(handshake);
+        respond(handshake, result, deadline);
+
+        if (result.status() != HandshakeStatus.OK || null == handshake) {
+            return null;
+        }
+
+        return issueReceipt(handshake, result);
+    }
+
+    /**
+     * read the slave's handshake within the deadline. Nothing was decoded when this
+     * fails: there is no handshake to answer, only the outcome to count.
+     *
+     * @return whether a complete handshake frame was read into the buffer
+     */
+    private boolean readHandshake(ByteBuffer buffer, long deadline) {
+        if (NetworkUtil.readFully(socketChannel, buffer, deadline)) {
+            return true;
+        }
+
+        handshakeService.record(HandshakeStatus.INVALID_HANDSHAKE);
+        log.warn("handshake with {} failed: no complete handshake in {}ms",
+            clientAddress, HAProtocol.HANDSHAKE_TIMEOUT_MS);
+        return false;
+    }
+
+    /**
+     * judge the handshake against the shard.
+     * An undecodable frame (null from decode) is judged invalid rather than left unanswered.
+     */
+    private HandshakeResult judge(Handshake handshake) {
         HandshakeResult result = null == handshake
             ? HandshakeResult.reject(HandshakeStatus.INVALID_HANDSHAKE)
             : handshakeService.validate(handshake);
-        handshakeService.record(result.status());
 
+        handshakeService.record(result.status());
+        return result;
+    }
+
+    /**
+     * answer the negotiation either way:
+     *  - the ack carries the verdict;
+     *  - and a rejected slave is told why;
+     * with both sides' held ranges for the diagnosis
+     */
+    private void respond(Handshake handshake, HandshakeResult result, long deadline) {
         HandshakeAck ack = handshakeService.buildAck(handshake, result);
         NetworkUtil.writeFully(socketChannel, HAProtocol.encodeHandshakeAck(ack), deadline);
 
         if (result.status() != HandshakeStatus.OK) {
             logRejected(result, handshake, ack);
-            return null;
         }
+    }
 
+    /** the negotiation was accepted: mint the receipt the acceptor assembles the connection from */
+    private HandshakeReceipt issueReceipt(Handshake handshake, HandshakeResult result) {
         return new HandshakeReceipt(
             shardRegistry.getShard(handshake.shardId()),
             handshake.slaveMaxOffset(),

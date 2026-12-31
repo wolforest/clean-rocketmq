@@ -2,7 +2,7 @@ package com.wolfmq.store.server.ha.client.replication;
 
 import com.wolfmq.common.foundation.mmap.InsertResult;
 import com.wolfmq.common.server.store.api.CommitLogStore;
-import com.wolfmq.store.server.ha.client.DefaultHAClient;
+import com.wolfmq.store.server.ha.core.monitor.FlowMonitor;
 import com.wolfmq.store.server.ha.protocol.HAProtocol;
 import java.io.IOException;
 import java.nio.ByteBuffer;
@@ -16,15 +16,18 @@ import lombok.extern.slf4j.Slf4j;
  *
  * <p>the result of to append is checked, a failed append closes the connection;
  * the buffers are reset on reconnect, a half-received frame is dropped.
+ * The socket is handed in on every call: it changes with every reconnect, the rest of the
+ * collaborators are fixed for the life of the client.
  */
 @Slf4j
 public class CommitLogReceiver {
 
     private static final int MAX_READ_BUFFER_SIZE = 4 * 1024 * 1024;
 
-    private final DefaultHAClient client;
     private final CommitLogStore commitLogStore;
     private final int shardId;
+    private final FlowMonitor flowMonitor;
+    private final SlaveOffsetReporter reporter;
 
     /**
      * when bytes were last read from the master, data or heartbeat: what the client's
@@ -37,10 +40,12 @@ public class CommitLogReceiver {
     private ByteBuffer readBuffer = ByteBuffer.allocate(MAX_READ_BUFFER_SIZE);
     private ByteBuffer backupBuffer = ByteBuffer.allocate(MAX_READ_BUFFER_SIZE);
 
-    public CommitLogReceiver(DefaultHAClient client) {
-        this.client = client;
-        this.commitLogStore = client.getCommitLogStore();
-        this.shardId = client.getShardId();
+    public CommitLogReceiver(CommitLogStore commitLogStore, int shardId,
+                             FlowMonitor flowMonitor, SlaveOffsetReporter reporter) {
+        this.commitLogStore = commitLogStore;
+        this.shardId = shardId;
+        this.flowMonitor = flowMonitor;
+        this.reporter = reporter;
     }
 
     /**
@@ -56,22 +61,21 @@ public class CommitLogReceiver {
     /**
      * @return false when the connection is broken or the data can't be appended
      */
-    public boolean receive() throws IOException {
-        return processReadEvent();
+    public boolean receive(SocketChannel channel) throws IOException {
+        return processReadEvent(channel);
     }
 
-    private boolean processReadEvent() {
-        SocketChannel channel = client.getSocketChannel();
+    private boolean processReadEvent(SocketChannel channel) {
         int emptyReadTimes = 0;
 
         while (this.readBuffer.hasRemaining()) {
             try {
                 int readSize = channel.read(this.readBuffer);
                 if (readSize > 0) {
-                    client.getFlowMonitor().addTransferredByte(readSize);
+                    flowMonitor.addTransferredByte(readSize);
                     emptyReadTimes = 0;
 
-                    if (!this.dispatchReadRequest()) {
+                    if (!this.dispatchReadRequest(channel)) {
                         return false;
                     }
                     this.lastReadTime = System.currentTimeMillis();
@@ -92,7 +96,7 @@ public class CommitLogReceiver {
         return true;
     }
 
-    private boolean dispatchReadRequest() {
+    private boolean dispatchReadRequest(SocketChannel channel) {
         int readSocketPos = this.readBuffer.position();
         int headerSize = HAProtocol.TRANSFER_HEADER_SIZE;
 
@@ -121,7 +125,7 @@ public class CommitLogReceiver {
                     this.dispatchPosition += headerSize + bodySize;
 
                     // acknowledge right after to append
-                    if (!client.getReporter().report()) {
+                    if (!reporter.report(channel)) {
                         return false;
                     }
                     continue;
