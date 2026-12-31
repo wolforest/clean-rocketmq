@@ -110,6 +110,7 @@ public class ReplicationCoordinator extends ServiceThread implements Lifecycle {
         }
 
         long commitOffset = result.getCommitOffset();
+        long commitPosition = codec.decode(commitOffset);
         int shardId = codec.shardIdOf(commitOffset);
 
         // let the transfer threads know there is something new to send
@@ -120,10 +121,9 @@ public class ReplicationCoordinator extends ServiceThread implements Lifecycle {
         }
 
         // the encoded offset right behind the message: what a slave must have acknowledged.
-        // InsertResult.wroteOffset is a position inside one file, it can't be compared with
-        // what slaves report
-        long nextOffset = codec.encode(
-            codec.decode(commitOffset) + result.getInsertResult().getWroteBytes(), shardId);
+        // InsertResult.wroteOffset is a position inside one file, it can't be compared with what slaves report
+        long nextPosition = commitPosition + result.getInsertResult().getWroteBytes();
+        long nextOffset = codec.encode(nextPosition, shardId);
         if (shardRegistry.isReplicated(shardId, nextOffset)) {
             return CompletableFuture.completedFuture(result);
         }
@@ -132,25 +132,20 @@ public class ReplicationCoordinator extends ServiceThread implements Lifecycle {
     }
 
     private CompletableFuture<EnqueueResult> waitReplica(int shardId, long nextOffset, EnqueueResult result) {
-        ReplicaWaiter waiter = new ReplicaWaiter(
-            shardId, nextOffset, result, System.currentTimeMillis() + storeConfig.getSlaveTimeout());
+        long deadline = System.currentTimeMillis() + storeConfig.getSlaveTimeout();
+        ReplicaWaiter waiter = new ReplicaWaiter(shardId, nextOffset, result, deadline);
 
         synchronized (waiters) {
-            // looked at under the lock shutdown() empties the list with: nothing is added
-            // behind the back of a shutdown, where nobody would complete it
             if (shutdownRequested.get()) {
-                return CompletableFuture.completedFuture(notReplicated(result, EnqueueStatus.SLAVE_NOT_AVAILABLE));
+                EnqueueResult error = notReplicated(result, EnqueueStatus.SLAVE_NOT_AVAILABLE);
+                return CompletableFuture.completedFuture(error);
             }
             waiters.add(waiter);
         }
 
         // the checker thread only runs while it is needed
         if (startedOnce.compareAndSet(false, true)) {
-            try {
-                this.start();
-            } catch (Exception e) {
-                log.error("start {} failed", getServiceName(), e);
-            }
+            startQuietly();
         }
         this.wakeup();
 
@@ -168,6 +163,14 @@ public class ReplicationCoordinator extends ServiceThread implements Lifecycle {
         }
 
         log.info("{} service ended", getServiceName());
+    }
+
+    private void startQuietly() {
+        try {
+            this.start();
+        } catch (Exception e) {
+            log.error("start {} failed", getServiceName(), e);
+        }
     }
 
     /**
@@ -194,16 +197,30 @@ public class ReplicationCoordinator extends ServiceThread implements Lifecycle {
                 continue;
             }
 
-            synchronized (waiters) {
-                waiters.remove(waiter);
-            }
-
-            waiter.future.complete(null == status ? waiter.result : notReplicated(waiter.result, status));
+            removeWaiter(waiter);
+            completeWaiter(waiter, status);
         }
 
+        return isWaitersNotEmpty();
+    }
+
+    private void removeWaiter(ReplicaWaiter waiter) {
+        synchronized (waiters) {
+            waiters.remove(waiter);
+        }
+    }
+
+    private boolean isWaitersNotEmpty() {
         synchronized (waiters) {
             return !waiters.isEmpty();
         }
+    }
+
+    private void completeWaiter(ReplicaWaiter waiter, EnqueueStatus status) {
+        EnqueueResult result = null == status
+            ? waiter.result
+            : notReplicated(waiter.result, status);
+        waiter.future.complete(result);
     }
 
     private static EnqueueResult notReplicated(EnqueueResult result, EnqueueStatus status) {
@@ -229,8 +246,11 @@ public class ReplicationCoordinator extends ServiceThread implements Lifecycle {
             pending = List.copyOf(waiters);
             waiters.clear();
         }
+
         for (ReplicaWaiter waiter : pending) {
-            waiter.future.complete(notReplicated(waiter.result, EnqueueStatus.SLAVE_NOT_AVAILABLE));
+            waiter.future.complete(
+                notReplicated(waiter.result, EnqueueStatus.SLAVE_NOT_AVAILABLE)
+            );
         }
     }
 }
