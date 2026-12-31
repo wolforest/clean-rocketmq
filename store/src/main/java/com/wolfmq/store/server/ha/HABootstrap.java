@@ -39,7 +39,7 @@ public class HABootstrap implements Lifecycle {
      */
     private ShardRegistry shardRegistry;
     private HAClientGroup haClientGroup;
-    private ReplicationCoordinator commitLogSynchronizer;
+    private ReplicationCoordinator coordinator;
 
     public HABootstrap(ApplicationContext context) {
         this.context = context;
@@ -55,8 +55,8 @@ public class HABootstrap implements Lifecycle {
         initServerOrClient(storeConfig);
 
         // EnqueueService picks it up in start(): the hook of the write path
-        this.commitLogSynchronizer = new ReplicationCoordinator(storeConfig, shardRegistry);
-        context.register(commitLogSynchronizer);
+        this.coordinator = new ReplicationCoordinator(storeConfig, shardRegistry);
+        context.register(coordinator);
     }
 
     @Override
@@ -84,8 +84,8 @@ public class HABootstrap implements Lifecycle {
         failure = shutdown("HA clients", haClientGroup, null);
         failure = shutdown("HA server", haServer, failure);
 
-        if (null != commitLogSynchronizer) {
-            failure = shutdown(ReplicationCoordinator.class.getSimpleName(), commitLogSynchronizer, failure);
+        if (null != coordinator) {
+            failure = shutdown(ReplicationCoordinator.class.getSimpleName(), coordinator, failure);
         }
 
         failure = shutdown(ClusterService.class.getSimpleName(), clusterService, failure);
