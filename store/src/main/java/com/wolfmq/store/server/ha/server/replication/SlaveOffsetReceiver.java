@@ -2,6 +2,7 @@ package com.wolfmq.store.server.ha.server.replication;
 
 import cn.coderule.common.concurrent.thread.ServiceThread;
 import cn.coderule.common.util.io.IOUtil;
+import cn.coderule.common.util.net.NetworkUtil;
 import com.wolfmq.common.config.server.StoreConfig;
 import com.wolfmq.store.server.ha.core.connection.HAConnection;
 import com.wolfmq.store.server.ha.protocol.HAProtocol;
@@ -87,7 +88,7 @@ public class SlaveOffsetReceiver extends ServiceThread {
 
     private boolean registerForRead() {
         try {
-            selector = Selector.open();
+            selector = NetworkUtil.openSelector();
             connection.getSocketChannel().register(selector, SelectionKey.OP_READ);
             return true;
         } catch (Exception e) {

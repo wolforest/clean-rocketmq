@@ -2,6 +2,7 @@ package com.wolfmq.store.server.ha.server.replication;
 
 import cn.coderule.common.concurrent.thread.ServiceThread;
 import cn.coderule.common.util.io.IOUtil;
+import cn.coderule.common.util.net.NetworkUtil;
 import com.wolfmq.common.config.server.StoreConfig;
 import com.wolfmq.common.foundation.mmap.SelectedMappedBuffer;
 import com.wolfmq.common.server.store.api.CommitLogStore;
@@ -70,7 +71,7 @@ public class CommitLogTransfer extends ServiceThread {
         this.commitLogStore = commitLogStore;
         this.flowMonitor = new FlowMonitor(storeConfig);
 
-        this.selector = Selector.open();
+        this.selector = NetworkUtil.openSelector();
         connection.getSocketChannel().register(selector, SelectionKey.OP_WRITE);
         this.setDaemon(true);
 
