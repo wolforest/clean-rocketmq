@@ -102,18 +102,22 @@ public class CommitLogTransfer extends ServiceThread {
         } catch (Exception e) {
             log.error("{} error", getServiceName(), e);
         } finally {
-            flowMonitor.shutdown(true);
-            // the connection doesn't outlive the thread that writes it
-            if (null != selectedBuffer) {
-                selectedBuffer.release();
-                selectedBuffer = null;
-            }
-            IOUtil.closeQuietly(selector);
-            connection.close();
-            // leave the shard's transfer list: the write path must not wake a dead thread
-            shard.removeTransfer(this);
-            log.info("{} ended at {}", getServiceName(), nextTransferOffset);
+            releaseResources();
         }
+    }
+
+    private void releaseResources() {
+        flowMonitor.shutdown(true);
+        // the connection doesn't outlive the thread that writes it
+        if (null != selectedBuffer) {
+            selectedBuffer.release();
+            selectedBuffer = null;
+        }
+        IOUtil.closeQuietly(selector);
+        connection.close();
+        // leave the shard's transfer list: the write path must not wake a dead thread
+        shard.removeTransfer(this);
+        log.info("{} ended at {}", getServiceName(), nextTransferOffset);
     }
 
     private void transfer() throws Exception {

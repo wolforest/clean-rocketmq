@@ -43,8 +43,7 @@ public class SlaveOffsetReporter {
     }
 
     public boolean isTimeToHeartbeat() {
-        return System.currentTimeMillis() - lastWriteTime
-            > storeConfig.getHaHeartbeatInterval();
+        return System.currentTimeMillis() - lastWriteTime > storeConfig.getHaHeartbeatInterval();
     }
 
     /**
@@ -68,10 +67,7 @@ public class SlaveOffsetReporter {
         reportBuffer.putLong(slaveMaxOffset).flip();
 
         for (int i = 0; i < 3 && reportBuffer.hasRemaining(); i++) {
-            try {
-                channel.write(reportBuffer);
-            } catch (IOException e) {
-                log.error("shard {} report offset {} failed", shardId, slaveMaxOffset, e);
+            if (!writeChannel(channel, slaveMaxOffset)) {
                 return false;
             }
         }
@@ -84,6 +80,17 @@ public class SlaveOffsetReporter {
 
         lastWriteTime = System.currentTimeMillis();
         reportedOffset = slaveMaxOffset;
+        return true;
+    }
+
+    private boolean writeChannel(SocketChannel channel, long slaveMaxOffset) {
+        try {
+            channel.write(reportBuffer);
+        } catch (IOException e) {
+            log.error("shard {} report offset {} failed", shardId, slaveMaxOffset, e);
+            return false;
+        }
+
         return true;
     }
 }
