@@ -9,7 +9,6 @@ import com.wolfmq.store.server.ha.protocol.Handshake;
 import com.wolfmq.store.server.ha.protocol.HandshakeAck;
 import com.wolfmq.store.server.ha.protocol.HandshakeStatus;
 import java.io.IOException;
-import java.net.SocketAddress;
 import java.nio.ByteBuffer;
 import java.nio.channels.SocketChannel;
 import java.util.concurrent.atomic.AtomicInteger;
@@ -25,10 +24,6 @@ import lombok.extern.slf4j.Slf4j;
  */
 @Slf4j
 public class MasterHandshake {
-
-    /**
-     * value of lastReject while the master's HA address is not known
-     */
     private static final String NO_MASTER_HA_ADDRESS = "NO_MASTER_HA_ADDRESS";
 
     private final StoreConfig storeConfig;
@@ -36,9 +31,6 @@ public class MasterHandshake {
     private final int shardId;
     private final int maxShardingNumber;
 
-    /**
-     * why the last attempt was refused, null after a successful handshake
-     */
     @Getter
     private volatile String lastReject;
     @Getter
@@ -59,56 +51,42 @@ public class MasterHandshake {
         }
 
         handshakeAttempts.incrementAndGet();
-
         SocketChannel channel = SocketChannel.open();
         try {
-            // non-blocking from the start: the handshake bounds itself with a selector, a socket
-            // read timeout is not honored by a blocking SocketChannel on every JDK
-            channel.configureBlocking(false);
-            channel.socket().setSoLinger(false, -1);
-            channel.socket().setTcpNoDelay(true);
+            initSocketChannel(channel);
 
-            long deadline = System.currentTimeMillis() + HAProtocol.HANDSHAKE_TIMEOUT_MS;
-            if (!connectWithin(channel, address, deadline)) {
-                IOUtil.closeQuietly(channel);
-                return HandshakeTicket.rejected();
+            HandshakeTicket ticket = connectAndExchange(channel, address);
+            if (ticket.accepted()) {
+                return ticket;
             }
-
-            long slaveMaxOffset = commitLogStore.getMaxOffset(shardId);
-            HandshakeAck ack = exchangeHandshake(channel, address, slaveMaxOffset, deadline);
-            if (null == ack || ack.status() != HandshakeStatus.OK) {
-                if (null != ack) {
-                    recordRejectedAck(ack, address, slaveMaxOffset);
-                }
-                IOUtil.closeQuietly(channel);
-                return HandshakeTicket.rejected();
-            }
-
-            this.lastReject = null;
-            return HandshakeTicket.accepted(channel, address, slaveMaxOffset, ack);
         } catch (IOException e) {
-            // refused, timed out, ...: the master is (still) not there
-            lastReject = "CONNECT_FAILED: " + e;
-            logConnectFailure(address, e);
-            IOUtil.closeQuietly(channel);
-            return HandshakeTicket.rejected();
+            recordConnectFailure(address, e);
         } catch (RuntimeException e) {
-            // an address that isn't host:port, or anything else unexpected. It is retried after
-            // the reconnect delay like a refused connect, not in a tight loop
             lastReject = "CONNECT_FAILED: " + e;
             log.error("shard {}: can't connect to master {}: {}", shardId, address, e.toString());
-            IOUtil.closeQuietly(channel);
-            return HandshakeTicket.rejected();
         }
+
+        IOUtil.closeQuietly(channel);
+        return HandshakeTicket.rejected();
     }
 
     /**
-     * the negotiation succeeded but the client couldn't start receiving on the channel:
-     * recorded and logged like any other connect failure, the next attempt follows as usual
+     * record and log why connecting to {@code address} failed; the next attempt follows after
+     * the client's reconnect delay. Used by {@link #negotiate()}'s own IOException path, and by
+     * the client when the handshake went through but receiving couldn't start.
      */
     public void recordConnectFailure(String address, IOException e) {
+        // refused, timed out, ...: the master is (still) not there
         lastReject = "CONNECT_FAILED: " + e;
         logConnectFailure(address, e);
+    }
+
+    private void initSocketChannel(SocketChannel channel) throws IOException {
+        // non-blocking from the start: the handshake bounds itself with a selector, a socket
+        // read timeout is not honored by a blocking SocketChannel on every JDK
+        channel.configureBlocking(false);
+        channel.socket().setSoLinger(false, -1);
+        channel.socket().setTcpNoDelay(true);
     }
 
     /**
@@ -116,20 +94,54 @@ public class MasterHandshake {
      * the rejection reason is warned once, not once per retry
      */
     private void awaitMasterAddress() {
-        if (!NO_MASTER_HA_ADDRESS.equals(lastReject)) {
-            this.lastReject = NO_MASTER_HA_ADDRESS;
-            log.warn("shard {}: waits for the master's HA address (haAddress)", shardId);
+        if (NO_MASTER_HA_ADDRESS.equals(lastReject)) {
+            // already waiting on this reason: the warning belongs to the first attempt only
+            return;
         }
+        this.lastReject = NO_MASTER_HA_ADDRESS;
+        log.warn("shard {}: waits for the master's HA address (haAddress)", shardId);
+    }
+
+
+
+    /**
+     * on an opened channel: connect, exchange the handshake frames and judge the ack, all
+     * bounded by one deadline. Every rejection leaves its reason in lastReject; the caller
+     * owns the channel until a ticket wins it.
+     */
+    private HandshakeTicket connectAndExchange(SocketChannel channel, String address) throws IOException {
+        long deadline = System.currentTimeMillis() + HAProtocol.HANDSHAKE_TIMEOUT_MS;
+        if (!connectWithin(channel, address, deadline)) {
+            return HandshakeTicket.rejected();
+        }
+
+        long slaveMaxOffset = commitLogStore.getMaxOffset(shardId);
+        HandshakeAck ack = exchangeHandshake(channel, address, slaveMaxOffset, deadline);
+
+        // no ack at all: the exchange itself didn't go through, exchangeHandshake recorded why
+        if (null == ack) {
+            return HandshakeTicket.rejected();
+        }
+        // an ack that says no: the master refused this slave, the verdict is worth recording
+        if (ack.status() != HandshakeStatus.OK) {
+            recordRejectedAck(ack, address, slaveMaxOffset);
+            return HandshakeTicket.rejected();
+        }
+
+        this.lastReject = null;
+        return HandshakeTicket.accepted(channel, address, slaveMaxOffset, ack);
     }
 
     private boolean connectWithin(SocketChannel channel, String address, long deadline) throws IOException {
-        SocketAddress socketAddress = NetworkUtil.toSocketAddress(address);
-        if (!channel.connect(socketAddress)
-            && !NetworkUtil.waitConnected(channel, deadline)) {
-            lastReject = "CONNECT_FAILED: not connected within " + HAProtocol.HANDSHAKE_TIMEOUT_MS + "ms";
-            return false;
+        if (channel.connect(NetworkUtil.toSocketAddress(address))) {
+            return true;
         }
-        return true;
+        // the connection is still in flight on a non-blocking channel: wait it out, bounded
+        if (NetworkUtil.waitConnected(channel, deadline)) {
+            return true;
+        }
+        lastReject = "CONNECT_FAILED: not connected within " + HAProtocol.HANDSHAKE_TIMEOUT_MS + "ms";
+        return false;
     }
 
     /**
