@@ -129,12 +129,7 @@ public class CommitLogTransfer extends ServiceThread {
             return;
         }
 
-        long minOffset = commitLogStore.getMinOffset(shardId);
-        if (nextTransferOffset < minOffset) {
-            // the data the slave still needs was deleted on the master: fail fast instead of hanging
-            log.error("slave {} of shard {} is behind the earliest offset the master holds: next={}, min={}",
-                connection.getClientAddress(), shardId, nextTransferOffset, minOffset);
-            connection.close();
+        if (closeIfDataExpired()) {
             return;
         }
 
@@ -152,14 +147,7 @@ public class CommitLogTransfer extends ServiceThread {
             return;
         }
 
-        long physicalStart = result.getStartOffset();
-        long headerOffset = codec.encode(physicalStart);
-        this.nextTransferOffset = codec.encode(physicalStart + size);
-        result.getByteBuffer().limit(size);
-        this.selectedBuffer = result;
-
-        writeHeaderBuffer(headerOffset, size);
-        this.transferDone = transferData();
+        sendFrame(result, size);
     }
 
     private int calculateSize(SelectedMappedBuffer result) {
@@ -227,15 +215,21 @@ public class CommitLogTransfer extends ServiceThread {
 
         writeBody();
 
-        boolean result = !this.headerBuffer.hasRemaining()
-            && !this.selectedBuffer.getByteBuffer().hasRemaining();
+        boolean result = !headerBuffer.hasRemaining()
+            && !selectedBuffer.getByteBuffer().hasRemaining();
 
-        if (!this.selectedBuffer.getByteBuffer().hasRemaining()) {
-            this.selectedBuffer.release();
-            this.selectedBuffer = null;
-        }
+        releaseEmptyBuffer();
 
         return result;
+    }
+
+    private void releaseEmptyBuffer() {
+        if (this.selectedBuffer.getByteBuffer().hasRemaining()) {
+            return;
+        }
+
+        this.selectedBuffer.release();
+        this.selectedBuffer = null;
     }
 
     private void writeHeader() throws Exception {
@@ -280,5 +274,36 @@ public class CommitLogTransfer extends ServiceThread {
 
     private int socketChannelWrite(ByteBuffer buffer) throws IOException {
         return connection.getSocketChannel().write(buffer);
+    }
+
+    /**
+     * the slave needs data the master already deleted: fail fast instead of hanging
+     *
+     * @return true when the connection was closed here
+     */
+    private boolean closeIfDataExpired() {
+        long minOffset = commitLogStore.getMinOffset(shardId);
+        if (nextTransferOffset >= minOffset) {
+            return false;
+        }
+        log.error("slave {} of shard {} is behind the earliest offset the master holds: next={}, min={}",
+            connection.getClientAddress(), shardId, nextTransferOffset, minOffset);
+        connection.close();
+        return true;
+    }
+
+    /**
+     * frame the selected data and start pushing it: the header names the encoded offset,
+     * the body travels through transferData until drained
+     */
+    private void sendFrame(SelectedMappedBuffer result, int size) throws Exception {
+        long physicalStart = result.getStartOffset();
+        long headerOffset = codec.encode(physicalStart);
+        this.nextTransferOffset = codec.encode(physicalStart + size);
+        result.getByteBuffer().limit(size);
+        this.selectedBuffer = result;
+
+        writeHeaderBuffer(headerOffset, size);
+        this.transferDone = transferData();
     }
 }

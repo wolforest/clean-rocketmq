@@ -103,32 +103,8 @@ public class SlaveOffsetReceiver extends ServiceThread {
      * @return false when the connection is broken
      */
     private boolean readReports() {
-        SocketChannel channel = connection.getSocketChannel();
-        int emptyCount = 0;
-
-        // fill the buffer as long as it has room, then hand the leftovers to the next slice
-        while (readBuffer.hasRemaining()) {
-            int readSize;
-            try {
-                readSize = channel.read(readBuffer);
-            } catch (IOException e) {
-                log.error("{} read error", getServiceName(), e);
-                return false;
-            }
-
-            if (readSize < 0) {
-                log.info("slave {} closed the connection", connection.getClientAddress());
-                return false;
-            }
-            if (0 == readSize) {
-                if (++emptyCount >= EMPTY_READS_BEFORE_YIELD) {
-                    break;
-                }
-                continue;
-            }
-
-            lastReadTime = System.currentTimeMillis();
-            consumeReports();
+        if (!drainSocket(connection.getSocketChannel())) {
+            return false;
         }
 
         // keep the bytes that don't form a complete report yet
@@ -150,5 +126,41 @@ public class SlaveOffsetReceiver extends ServiceThread {
 
         processPosition += unread - unread % HAProtocol.REPORT_SIZE;
         connection.onSlaveAck(readBuffer.getLong(processPosition - HAProtocol.REPORT_SIZE));
+    }
+
+    /**
+     * fill the buffer as long as it has room, feeding every complete report it holds
+     *
+     * @return false when the connection is broken
+     */
+    private boolean drainSocket(SocketChannel channel) {
+        int emptyCount = 0;
+        while (readBuffer.hasRemaining()) {
+            int readSize = readChannel(channel);
+            if (readSize < 0) {
+                log.info("slave {} closed the connection", connection.getClientAddress());
+                return false;
+            }
+
+            if (0 == readSize) {
+                if (++emptyCount >= EMPTY_READS_BEFORE_YIELD) {
+                    break;
+                }
+                continue;
+            }
+
+            lastReadTime = System.currentTimeMillis();
+            consumeReports();
+        }
+        return true;
+    }
+
+    private int readChannel(SocketChannel channel) {
+        try {
+            return channel.read(readBuffer);
+        } catch (IOException e) {
+            log.error("{} read error", getServiceName(), e);
+            return -1;
+        }
     }
 }
