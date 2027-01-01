@@ -54,22 +54,26 @@ public class SlaveOffsetReceiver extends ServiceThread {
     @Override
     public void run() {
         try {
+            if (!registerForRead()) {
+                return;
+            }
+
             receive();
         } catch (Exception e) {
             log.error("{} ended with an exception", getServiceName(), e);
         } finally {
-            // the connection doesn't outlive the thread that reads it
-            IOUtil.closeQuietly(selector);
-            connection.close();
-            log.info("{} ended, shard={}", getServiceName(), connection.getShardId());
+            releaseResources();
         }
     }
 
-    private void receive() throws Exception {
-        if (!registerForRead()) {
-            return;
-        }
+    private void releaseResources() {
+        // the connection doesn't outlive the thread that reads it
+        IOUtil.closeQuietly(selector);
+        connection.close();
+        log.info("{} ended, shard={}", getServiceName(), connection.getShardId());
+    }
 
+    private void receive() throws Exception {
         long housekeepingInterval = storeConfig.getHaHouseKeepingInterval();
         while (!isStopped() && !connection.isClosed()) {
             selector.select(SELECT_TIMEOUT_MS);

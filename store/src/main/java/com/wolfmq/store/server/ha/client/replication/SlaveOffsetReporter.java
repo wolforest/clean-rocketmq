@@ -64,7 +64,8 @@ public class SlaveOffsetReporter {
     public boolean report(SocketChannel channel, long slaveMaxOffset) {
         reportBuffer.position(0);
         reportBuffer.limit(HAProtocol.REPORT_SIZE);
-        reportBuffer.putLong(slaveMaxOffset).flip();
+        reportBuffer.putLong(slaveMaxOffset);
+        reportBuffer.flip();
 
         for (int i = 0; i < 3 && reportBuffer.hasRemaining(); i++) {
             if (!writeChannel(channel, slaveMaxOffset)) {
