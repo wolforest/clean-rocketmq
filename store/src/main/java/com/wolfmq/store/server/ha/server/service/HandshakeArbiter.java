@@ -111,11 +111,14 @@ public class HandshakeArbiter {
     public HandshakeAck buildAck(Handshake handshake, HandshakeResult result) {
         int shardId = null == handshake ? -1 : handshake.shardId();
         boolean knownShard = null != handshake && shardId >= 0 && shardId < shardRegistry.getShardCount();
+
+        long masterMinOffset = knownShard ? commitLogStore.getMinOffset(shardId) : -1;
+        long masterMaxOffset = knownShard ? commitLogStore.getMaxOffset(shardId) : -1;
         return new HandshakeAck(
             result.status(),
             shardId,
-            knownShard ? commitLogStore.getMinOffset(shardId) : -1,
-            knownShard ? commitLogStore.getMaxOffset(shardId) : -1,
+            masterMinOffset,
+            masterMaxOffset,
             shardRegistry.getMaxShardingNumber()
         );
     }

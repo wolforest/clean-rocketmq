@@ -143,10 +143,12 @@ public class HandshakeNegotiator {
 
     /** why the slave was refused, with both sides' held ranges for the diagnosis */
     private void logRejected(HandshakeResult result, Handshake handshake, HandshakeAck ack) {
+        // an undecodable frame carries no shard or offset to name
+        int shardId = null == handshake ? -1 : handshake.shardId();
+        long slaveMaxOffset = null == handshake ? -1 : handshake.slaveMaxOffset();
+
         log.error("slave {} rejected: status={}, shard={}, slaveMaxOffset={}, master[min={}, max={}]",
-            clientAddress, result.status(),
-            null == handshake ? -1 : handshake.shardId(),
-            null == handshake ? -1 : handshake.slaveMaxOffset(),
+            clientAddress, result.status(), shardId, slaveMaxOffset,
             ack.masterMinOffset(), ack.masterMaxOffset());
     }
 

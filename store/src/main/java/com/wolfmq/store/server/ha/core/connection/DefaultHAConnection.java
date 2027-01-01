@@ -47,10 +47,8 @@ public class DefaultHAConnection implements HAConnection {
         this.connectionPool = connectionPool;
         this.clientAddress = describe(socketChannel);
 
-        // constructed bound: this is the one place the shard gains the connection
-        shard.addConnection(this);
-
         initSocketChannel();
+        shard.addConnection(this);
     }
 
     @Override

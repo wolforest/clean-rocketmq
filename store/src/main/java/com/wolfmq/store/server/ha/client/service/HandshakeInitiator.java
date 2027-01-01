@@ -116,7 +116,7 @@ public class HandshakeInitiator {
         long slaveMaxOffset = commitLogStore.getMaxOffset(shardId);
         HandshakeAck ack = exchangeHandshake(channel, address, slaveMaxOffset, deadline);
 
-        if (isAckInvalid(ack, address, deadline)) {
+        if (isAckInvalid(ack, address, slaveMaxOffset)) {
             return HandshakeTicket.rejected();
         }
 

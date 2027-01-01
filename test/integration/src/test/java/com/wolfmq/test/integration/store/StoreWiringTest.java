@@ -38,7 +38,7 @@ import com.wolfmq.store.infra.file.AllocateMappedFileService;
 import com.wolfmq.store.infra.memory.TransientPool;
 import com.wolfmq.store.server.bootstrap.ComponentRegister;
 import com.wolfmq.store.server.bootstrap.StoreRegister;
-import com.wolfmq.store.server.ha.server.replication.CommitLogSynchronizer;
+import com.wolfmq.store.server.ha.server.replication.ReplicationCoordinator;
 import com.wolfmq.test.integration.ContextSnapshots;
 import com.wolfmq.test.integration.StoreProcess;
 import java.nio.file.Path;
@@ -52,7 +52,6 @@ import org.junit.jupiter.api.TestInstance;
 import org.junit.jupiter.api.io.TempDir;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -120,7 +119,7 @@ class StoreWiringTest {
         MQService.class,
         // timer, ha
         TimerService.class,
-        CommitLogSynchronizer.class
+        ReplicationCoordinator.class
     );
 
     @TempDir
