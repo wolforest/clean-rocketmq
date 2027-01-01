@@ -116,18 +116,27 @@ public class HandshakeInitiator {
         long slaveMaxOffset = commitLogStore.getMaxOffset(shardId);
         HandshakeAck ack = exchangeHandshake(channel, address, slaveMaxOffset, deadline);
 
-        // no ack at all: the exchange itself didn't go through, exchangeHandshake recorded why
-        if (null == ack) {
-            return HandshakeTicket.rejected();
-        }
-        // an ack that says no: the master refused this slave, the verdict is worth recording
-        if (ack.status() != HandshakeStatus.OK) {
-            recordRejectedAck(ack, address, slaveMaxOffset);
+        if (isAckInvalid(ack, address, deadline)) {
             return HandshakeTicket.rejected();
         }
 
         this.lastReject = null;
         return HandshakeTicket.accepted(channel, address, slaveMaxOffset, ack);
+    }
+
+    private boolean isAckInvalid(HandshakeAck ack, String address, long slaveMaxOffset) {
+        // no ack at all: the exchange itself didn't go through, exchangeHandshake recorded why
+        if (null == ack) {
+            return true;
+        }
+
+        // an ack that says no: the master refused this slave, the verdict is worth recording
+        if (ack.status() != HandshakeStatus.OK) {
+            recordRejectedAck(ack, address, slaveMaxOffset);
+            return true;
+        }
+
+        return false;
     }
 
     private boolean connectWithin(SocketChannel channel, String address, long deadline) throws IOException {

@@ -62,8 +62,6 @@ public class ConsumerManager {
         return updated;
     }
 
-
-
     public void unregister(ConsumerInfo consumerInfo) {
         ConsumerGroupInfo groupInfo = groupMap.get(consumerInfo.getGroupName());
         if (groupInfo == null) {
